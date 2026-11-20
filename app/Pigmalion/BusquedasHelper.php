@@ -262,6 +262,38 @@ class BusquedasHelper
 
     public static function resaltarPalabras($texto, $palabras): mixed
     {
+        if (! is_string($texto)) {
+            return $texto;
+        }
+
+        // Protegemos las URLs (y los constructs completos de imágenes) del markdown
+        // para que el resaltado no corrompa atributos (p. ej. "2020" dentro de
+        // /2020/.../image.jpeg), lo que rompía la renderización de imágenes.
+        $placeholders = [];
+
+        // 1) Imágenes markdown completas: ![alt](url) -> placeholder
+        $texto = preg_replace_callback(
+            '/!\[[^\]]*\]\([^)]*\)/',
+            function ($m) use (&$placeholders) {
+                $key = "\x00IMG" . count($placeholders) . "\x00";
+                $placeholders[$key] = $m[0];
+
+                return $key;
+            },
+            $texto
+        );
+
+        // 2) URLs de enlaces markdown: [text](url) -> [text](placeholder)
+        $texto = preg_replace_callback(
+            '/\]\(([^)]*)\)/',
+            function ($m) use (&$placeholders) {
+                $key = "\x00URL" . count($placeholders) . "\x00";
+                $placeholders[$key] = $m[1];
+
+                return '](' . $key . ')';
+            },
+            $texto
+        );
 
         // hacemos lo mismo que en formatearResultados, pero aplicado solo al texto
         $options = ['tagOptions' => ['class' => 'search-term']];
@@ -289,7 +321,14 @@ class BusquedasHelper
             $busqueda_secundaria = $words_secondary;
         }
 
-        return $h->highlightPonderated($texto, $busqueda_primaria, $busqueda_secundaria, 'em', $options);
+        $resultado = $h->highlightPonderated($texto, $busqueda_primaria, $busqueda_secundaria, 'em', $options);
+
+        // Restauramos las URLs/constructs protegidos
+        foreach ($placeholders as $key => $value) {
+            $resultado = str_replace($key, $value, $resultado);
+        }
+
+        return $resultado;
     }
 
     public static function limpiarResultados($resultados, $busqueda, $soloTitulo = false)
