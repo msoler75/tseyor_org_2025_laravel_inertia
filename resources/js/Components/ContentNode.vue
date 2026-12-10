@@ -61,8 +61,13 @@ const tag = computed(() => {
         if (esEnlaceCorto(href)) return "a";
 
         if (href.match(/https?:\/\/[^/]+/)?.[0] === myDomain) return Link;
-        if (!href.match(/^https?:\/\/[^/]+/))
-            // ya es un enlace relativo
+
+        // Solo rutas internas (/... o #...) usan navegación Inertia.
+        // mailto:, tel:, etc. deben renderizarse como <a> nativo: el componente
+        // Link de Inertia los pasa por mergeDataIntoQueryString(), que asume una
+        // ruta relativa y hace pathname.substring(1), recortando la primera
+        // letra del href (mailto:chile@... -> hile@...).
+        if (!href.match(/^https?:\/\/[^/]+/) && (href.startsWith("/") || href.startsWith("#")))
             return Link;
     }
 
