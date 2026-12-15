@@ -21,16 +21,13 @@
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                    <a href="#hero-stats" @click.prevent="scrollSeccion('hero-stats')" class="flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-primary text-primary-content font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group">
-                        Sigue explorando
-                        <ArrowDown class="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-                    </a>
-                    <Link href="/biblioteca" class="flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 hover:bg-base-200 font-bold text-xs transition-all uppercase tracking-widest shadow-sm">
-                        <BookOpen class="w-4 h-4 text-primary" />
-                        Biblioteca
-                    </Link>
-                    <Link v-if="hayProximosEventos" href="/eventos" class="flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 hover:bg-base-200 font-bold text-xs transition-all uppercase tracking-widest shadow-sm">
+                    <Link v-if="hayProximosEventos" href="/eventos" class="flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-primary text-primary-content font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                        <Calendar class="w-4 h-4" />
                         Eventos
+                    </Link>
+                    <Link href="/biblioteca" class="flex items-center justify-center gap-2 px-6 py-4 rounded-full font-bold text-xs uppercase tracking-widest transition-all" :class="hayProximosEventos ? 'bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 hover:bg-base-200 shadow-sm' : 'bg-primary text-primary-content hover:bg-primary/90 shadow-md transform hover:-translate-y-0.5 active:translate-y-0'">
+                        <BookOpen class="w-4 h-4" :class="hayProximosEventos ? 'text-primary' : ''" />
+                        Biblioteca
                     </Link>
                 </div>
             </div>
@@ -115,26 +112,17 @@
                 <p class="text-base-content/60 mt-3 text-sm leading-relaxed">
                     Las referencias de los Guías Estelares nos invitan a una transformación profunda: del individuo a la comunidad, del miedo al amor, de la separación a la unidad.
                 </p>
-                <figure class="mt-8 rounded-3xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/15 p-7 sm:p-9 max-w-3xl">
-                    <blockquote class="text-2xl sm:text-3xl font-display font-black text-base-content tracking-tight leading-tight">
-                        «No nos creáis, comprobadlo.»
-                    </blockquote>
-                    <figcaption class="mt-4 text-sm text-base-content/60 leading-relaxed">
-                        Así nos lo dicen los Guías Estelares. La creencia no sirve de nada, ni a favor ni en contra: lo que conduce es la experimentación y la comprobación propia.
-                    </figcaption>
-                </figure>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Link v-for="pagina in paginasFilosofia" :key="pagina.ruta" :href="pagina.ruta"
                     class="bg-base-100 rounded-3xl border border-base-300 overflow-hidden shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-300 flex flex-col justify-between h-full group">
                     <div>
-                        <div class="h-48 relative overflow-hidden bg-base-200">
+                        <div class="h-40 relative overflow-hidden bg-base-200">
                             <img :src="pagina.imagen+'?w=500'" :alt="pagina.titulo" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
                         </div>
                         <div class="p-5">
-                            <h4 class="font-display font-bold text-base-content text-lg mb-2">{{ pagina.titulo }}</h4>
-                            <p class="text-base-content/60 text-sm leading-relaxed font-light">{{ pagina.descripcion }}</p>
+                            <h4 class="font-display font-bold text-base-content text-lg">{{ pagina.titulo }}</h4>
                         </div>
                     </div>
                     <div class="p-5 pt-0">
@@ -147,53 +135,60 @@
 
             <div class="text-center mt-10">
                 <Link href="/filosofia" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-neutral-content font-bold text-xs uppercase tracking-widest hover:bg-primary/80 transition-all shadow-sm">
-                    Explorar todos los temas
+                    Ver nuestra filosofía
                     <ArrowRight class="w-4 h-4" />
                 </Link>
             </div>
         </div>
     </section>
 
-    <!-- ONG -->
-    <section id="ong" class="py-24 lg:py-32 bg-base-100">
+    <!-- Biblioteca -->
+    <section class="py-24 lg:py-32 bg-base-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-2 gap-12 items-center">
-                <div class="order-2 lg:order-1">
+                <div class="relative min-h-[300px] lg:min-h-[400px] rounded-2xl overflow-hidden bg-base-200 order-2 lg:order-1">
+                    <Image src="/almacen/medios/portada/biblioteca_tseyor_2026.jpg" alt="Biblioteca Tseyor"
+                        src-width="1448" src-height="1086"
+                        class="absolute inset-0 w-full h-full object-cover"
+                        loading="lazy" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                </div>
+
+                <div class="order-1 lg:order-2">
                     <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6">
-                        <HeartHandshake class="w-3.5 h-3.5" />
-                        ONG
+                        <BookOpen class="w-3.5 h-3.5" />
+                        Descarga libre
                     </div>
                     <h2 class="text-3xl sm:text-4xl font-display font-black text-base-content tracking-tight leading-tight mb-6">
-                        La filosofía en acción
+                        Biblioteca Tseyor
                     </h2>
                     <p class="text-base-content/60 leading-relaxed mb-8">
-                        Mundo Armónico TSEYOR es una ONG registrada que traduce las enseñanzas de los Guías Estelares en proyectos concretos: ayuda humanitaria, centros de meditación, difusión cultural y acompañamiento a personas en su camino de autoconocimiento. Todo con transparencia y sin ánimo de lucro.
+                        Cientos de libros en versión digital, audios de meditaciones, vídeos, psicografías y comunicados de los Guías Estelares. Todo de descarga libre y gratuita, sin registro ni condiciones.
                     </p>
 
                     <div class="grid grid-cols-2 gap-4 mb-8">
-                        <Link href="/ong" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
-                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.centros) }}</span>
-                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Centros<br/>activos</span>
+                        <Link href="/libros" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
+                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.libros) }}</span>
+                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Libros<br/>digitales</span>
                         </Link>
-                        <Link href="/ong" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
-                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.usuarios) }}</span>
-                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Voluntarios<br/>y miembros</span>
+                        <Link href="/audios" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
+                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.audios) }}</span>
+                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Audios<br/>disponibles</span>
+                        </Link>
+                        <Link href="/comunicados" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
+                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.comunicados) }}</span>
+                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Comunicados<br/>de guías</span>
+                        </Link>
+                        <Link href="/videos" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
+                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.videos) || '0' }}</span>
+                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Vídeos<br/>y más</span>
                         </Link>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <Link href="/ong" class="btn btn-primary rounded-xl px-6 shadow-md text-xs font-bold uppercase tracking-wider">
-                            Conoce la ONG
-                            <ArrowRight class="w-4 h-4" />
-                        </Link>
-                        <Link href="/centros" class="btn rounded-xl bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 text-xs font-bold uppercase tracking-wider px-6">
-                            Nuestros centros
-                        </Link>
-                    </div>
-                </div>
-
-                <div class="order-1 lg:order-2 relative min-h-[300px] lg:min-h-[400px] rounded-2xl overflow-hidden bg-base-200">
-                    <Carousel :images="ongImages" alt="ONG Tseyor" />
+                    <Link href="/biblioteca" class="inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider hover:text-base-content transition-colors">
+                        Acceder a la biblioteca completa
+                        <ArrowRight class="w-4 h-4" />
+                    </Link>
                 </div>
             </div>
         </div>
@@ -224,12 +219,9 @@
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-3">
-                        <Link href="/quienes-somos" class="btn btn-primary rounded-xl px-6 shadow-md text-xs font-bold uppercase tracking-wider">
+                        <Link href="/quienes-somos" class="btn rounded-xl bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 text-xs font-bold uppercase tracking-wider px-6 shadow-sm">
                             Conoce quiénes somos
                             <ArrowRight class="w-4 h-4" />
-                        </Link>
-                        <Link href="/ong" class="hidden btn rounded-xl bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 text-xs font-bold uppercase tracking-wider px-6">
-                            Proyectos de la ONG
                         </Link>
                     </div>
                 </div>
@@ -318,9 +310,6 @@
         </div>
 
         <div class="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-8 lg:pb-10 flex flex-wrap gap-2">
-            <Link href="/audios" class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-white text-xs font-bold uppercase tracking-wider transition-all">
-                Biblioteca de audios
-            </Link>
             <Link href="/meditaciones" class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl text-white text-xs font-bold uppercase tracking-wider transition-all">
                 Más meditaciones
             </Link>
@@ -330,54 +319,50 @@
         </div>
     </section>
 
-    <!-- Biblioteca -->
-    <section class="py-24 lg:py-32 bg-base-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-2 gap-12 items-center">
-                <div class="relative min-h-[300px] lg:min-h-[400px] rounded-2xl overflow-hidden bg-base-200 order-2 lg:order-1">
-                    <Image src="/almacen/medios/portada/biblioteca_tseyor_2026.jpg" alt="Biblioteca Tseyor"
-                        src-width="1448" src-height="1086"
-                        class="absolute inset-0 w-full h-full object-cover"
-                        loading="lazy" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+    <!-- Por dónde empezar -->
+    <section class="py-16 lg:py-20 bg-base-200/40 border-y border-base-200">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4">
+                    <Compass class="w-3.5 h-3.5" />
+                    Por dónde empezar
                 </div>
+                <h2 class="text-2xl sm:text-3xl font-display font-black text-base-content tracking-tight">
+                    Elige tu puerta de entrada
+                </h2>
+                <p class="text-base-content/60 mt-3 text-sm leading-relaxed">
+                    Dos caminos gratuitos para empezar a explorar, sin registro ni condiciones.
+                </p>
+            </div>
 
-                <div class="order-1 lg:order-2">
-                    <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6">
-                        <BookOpen class="w-3.5 h-3.5" />
-                        Biblioteca
-                    </div>
-                    <h2 class="text-3xl sm:text-4xl font-display font-black text-base-content tracking-tight leading-tight mb-6">
-                        Contenido libre y gratuito para tu camino
-                    </h2>
-                    <p class="text-base-content/60 leading-relaxed mb-8">
-                        Cientos de libros en versión digital, audios de meditaciones, vídeos, psicografías y comunicados de los Guías Estelares. Todo de descarga libre y gratuita, sin registro ni condiciones.
+            <div class="grid sm:grid-cols-2 gap-4">
+                <Link href="/cursos" class="group rounded-3xl border-2 border-primary bg-primary/5 p-6 hover:bg-primary/10 transition-all flex flex-col">
+                    <span class="inline-block self-start px-2.5 py-1 mb-3 text-[11px] font-bold tracking-widest uppercase bg-primary text-primary-content rounded-full">
+                        Recomendado
+                    </span>
+                    <h3 class="font-display font-black text-base-content text-xl mb-2">Curso Holístico</h3>
+                    <p class="text-base-content/60 text-sm leading-relaxed flex-1">
+                        Gratuito y tutelado: la filosofía, las herramientas de trabajo interior y el camino para integrarte en la comunidad.
                     </p>
-
-                    <div class="grid grid-cols-2 gap-4 mb-8">
-                        <Link href="/libros" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
-                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.libros) }}</span>
-                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Libros<br/>digitales</span>
-                        </Link>
-                        <Link href="/audios" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
-                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.audios) }}</span>
-                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Audios<br/>disponibles</span>
-                        </Link>
-                        <Link href="/comunicados" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
-                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.comunicados) }}</span>
-                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Comunicados<br/>de guías</span>
-                        </Link>
-                        <Link href="/videos" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
-                            <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.videos) || '0' }}</span>
-                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Vídeos<br/>y más</span>
-                        </Link>
-                    </div>
-
-                    <Link href="/biblioteca" class="inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider hover:text-base-content transition-colors">
-                        Acceder a la biblioteca completa
+                    <span class="mt-5 inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider group-hover:gap-3 transition-all">
+                        Conocer el curso
                         <ArrowRight class="w-4 h-4" />
-                    </Link>
-                </div>
+                    </span>
+                </Link>
+
+                <Link href="/biblioteca" class="group rounded-3xl border border-base-300 bg-base-100 p-6 hover:border-primary/40 hover:shadow-md transition-all flex flex-col">
+                    <span class="inline-block self-start px-2.5 py-1 mb-3 text-[11px] font-bold tracking-widest uppercase bg-base-200 text-base-content/60 rounded-full">
+                        A tu ritmo
+                    </span>
+                    <h3 class="font-display font-black text-base-content text-xl mb-2">Biblioteca TSEYOR</h3>
+                    <p class="text-base-content/60 text-sm leading-relaxed flex-1">
+                        Cientos de libros, audios y comunicados de descarga libre. Investiga por tu cuenta antes de decidir.
+                    </p>
+                    <span class="mt-5 inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider group-hover:gap-3 transition-all">
+                        Explorar contenidos
+                        <ArrowRight class="w-4 h-4" />
+                    </span>
+                </Link>
             </div>
         </div>
     </section>
@@ -483,19 +468,19 @@
         </div>
         <div class="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 class="text-3xl sm:text-4xl lg:text-5xl font-display font-black text-white tracking-tight leading-tight mb-6">
-                El primer paso es<br/>
-                <span class="text-white/80">decidir explorar</span>
+                «No nos creáis,<br/>
+                <span class="text-white/80">comprobadlo.»</span>
             </h2>
             <p class="text-white/70 text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-10">
-                El curso holístico es la puerta de entrada a la comunidad. En él conocerás la filosofía, las herramientas de trabajo interior y el camino para integrarte como voluntario en la ONG.
+                Más de 40 años de comunicados públicos y contenido libre para que examines la evidencia por ti mismo. Si algo de esto resuena, el curso gratuito es el siguiente paso.
             </p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/cursos" class="btn rounded-xl bg-white text-base-content border-0 hover:bg-base-200 px-8 font-bold text-xs uppercase tracking-wider shadow-lg transition-all duration-300 hover:-translate-y-0.5">
                     Conocer el curso
                     <ArrowRight class="w-4 h-4" />
                 </Link>
-                <Link href="/biblioteca" class="btn rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-all backdrop-blur-sm">
-                    Explorar contenidos libres
+                <Link href="/comunicados" class="btn rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-all backdrop-blur-sm">
+                    Leer comunicados
                 </Link>
             </div>
         </div>
@@ -511,21 +496,18 @@ import { getSrcUrl } from '@/composables/srcutils.js'
 
 import {
   ArrowRight,
-  ArrowDown,
   BookOpen,
   Calendar,
   ChevronDown,
   ChevronRight,
+  Compass,
   HelpCircle,
   Mail,
   Users,
   Stars,
-  HeartHandshake,
 } from 'lucide-vue-next'
 
 const player = usePlayer()
-
-const ongImages = Array.from({ length: 6 }, (_, i) => `/almacen/medios/portada/ong${i + 1}.jpg`)
 
 const scrollSeccion = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
