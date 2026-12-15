@@ -1,5 +1,7 @@
 # Rediseño de páginas principales TSEYOR
 
+> **⚠️ ESTADO (2026-12-15):** Histórico en lo que respecta a la PORTADA — sus prescripciones de orden, CTAs de hero y cierre («Orden optimizado», cierre con boletín, curso en el hero) fueron superadas por [ENFOQUE_VIGENTE.md](ENFOQUE_VIGENTE.md); ideas archivadas en [archivo/ORDENES_PORTADA_SUPERADOS.md](archivo/ORDENES_PORTADA_SUPERADOS.md). Sigue siendo referencia de objetivos, KPIs y specs de páginas interiores.
+
 Objetivo: reorganizar `/`, `/quienes-somos`, `/cursos` y `/filosofia` para que cada página tenga una función clara, reutilizando el contenido existente en `resources/js/Pages` y evitando una portada demasiado dispersa.
 
 Principio de conversión:
@@ -143,6 +145,8 @@ Recomendación de implementación:
 5. La segunda mitad de la home debe quedar para profundización, prueba social y retorno.
 
 No convertir los primeros cuatro módulos en cuatro pantallas completas. La home debe orientar rápido.
+
+> ⚠️ **Orden superado** → el orden vigente está en [ENFOQUE_VIGENTE.md](ENFOQUE_VIGENTE.md).
 
 Orden optimizado:
 

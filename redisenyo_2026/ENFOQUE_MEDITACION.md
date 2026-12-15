@@ -1,5 +1,7 @@
 # Enfoque Meditación — Autodescubrimiento, Trabajo Interior y Hermandad
 
+> **⚠️ ESTADO (2026-12-15):** **VIGENTE** para la filosofía de meditación y el rol del curso («las secciones preparan, el curso integra»). **SUPERADO** para el orden de la portada y el checklist de home («El viaje del visitante en portada», «Reordenar secciones…», «El CTA final debe reforzar Inscríbete al curso»): ver [ENFOQUE_VIGENTE.md](ENFOQUE_VIGENTE.md); ideas archivadas en [archivo/ORDENES_PORTADA_SUPERADOS.md](archivo/ORDENES_PORTADA_SUPERADOS.md).
+
 Este documento complementa y extiende `REDISENO.md`, `BRANDING.md` y `MENU_REORGANIZACION.md`. Corrige y reemplaza la versión anterior del enfoque de meditación.
 
 ## ⚠️ Corrección fundamental
@@ -248,6 +250,8 @@ Esa es la función de la portada: **no vender el curso, sino hacer evidente por 
 - Pueblos/asentamientos — para Sección Pueblos Tseyor.
 
 ### Checklist de implementación
+
+> ⚠️ **Orden de portada superado** → el orden vigente está en [ENFOQUE_VIGENTE.md](ENFOQUE_VIGENTE.md).
 
 #### Home (Portada2.vue)
 - [ ] Reordenar secciones: Hero → Stats → Guías → Medita → Comunidad → Filosofía → (resto)
