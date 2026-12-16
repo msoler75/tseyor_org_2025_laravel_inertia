@@ -58,3 +58,5 @@ skill*
 /storage/indexes_test
 # Local server scripts (not part of the project)
 /actualizar-php-cve.sh
+# External patch, not part of this repo
+/parche_psicografias/
