@@ -231,7 +231,7 @@
                     <div class="flex flex-wrap items-center justify-center gap-4">
                         <Link
                             href="/donar"
-                            class="btn rounded-full bg-white text-base-content border-0 hover:bg-base-200 px-8 shadow-lg font-bold text-xs uppercase tracking-widest transition-all duration-300 transform hover:-translate-y-0.5 hover:scale-105"
+                            class="btn rounded-full bg-white text-black border-0 hover:bg-neutral-100 px-8 shadow-lg font-bold text-xs uppercase tracking-widest transition-all duration-300 transform hover:-translate-y-0.5 hover:scale-105"
                         >
                             Donar ahora
                             <Icon icon="ph:heart-duotone" class="text-lg" />

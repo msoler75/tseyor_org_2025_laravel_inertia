@@ -48,6 +48,7 @@
 
 @theme {
     --breakpoint-xs: 475px;
+    --color-primary-fill: oklch(0.52 0.14 254);
     --font-sans: "Hanken Grotesk", "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     --font-weight-bold: 600;

@@ -44,7 +44,7 @@ const props = defineProps({
 
 const iconClasses = (color) => {
     const map = {
-        primary: 'bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white',
+        primary: 'bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-content',
         secondary: 'bg-secondary/10 text-secondary group-hover:bg-secondary group-hover:text-white',
         accent: 'bg-accent/10 text-accent group-hover:bg-accent group-hover:text-white',
         warning: 'bg-warning/10 text-warning group-hover:bg-warning group-hover:text-white',
