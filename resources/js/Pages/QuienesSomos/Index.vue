@@ -305,48 +305,48 @@
                             </div>
 
                             <div class="space-y-4">
-                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                                         ¿Qué es el grupo Tseyor?
                                         <ChevronDown class="w-5 h-5 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                                     </summary>
-                                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
+                                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
                                         Somos una comunidad de personas que compartimos un camino de autoconocimiento basado en la filosofía que nos transmiten nuestros Guías Estelares. Sin líderes, sin jerarquías, sin dogmas.
                                     </p>
                                 </details>
-                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                                         ¿Es esto una secta?
                                         <ChevronDown class="w-5 h-5 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                                     </summary>
-                                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
+                                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
                                         No. No tenemos líderes, no hay dependencia jerárquica, no hay aportaciones económicas obligatorias, no hay aislamiento ni control. Cada persona es libre de explorar a su ritmo. Puedes informarte con total libertad.
                                     </p>
                                 </details>
-                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                                         ¿Qué tipo de personas forman parte?
                                         <ChevronDown class="w-5 h-5 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                                     </summary>
-                                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
+                                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
                                         De todo tipo. Familias, profesionales, estudiantes, jubilados. Lo que compartimos es la curiosidad por el autodescubrimiento y las ganas de construir un mundo más armónico. No necesitas ningún perfil especial.
                                     </p>
                                 </details>
-                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                                         ¿Hay que pagar algo?
                                         <ChevronDown class="w-5 h-5 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                                     </summary>
-                                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
+                                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
                                         No. Todo el conocimiento es gratuito: libros, comunicados, meditaciones, cursos. La ONG se sostiene con colaboraciones voluntarias. No hay cuotas ni tarifas obligatorias para participar.
                                     </p>
                                 </details>
-                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                                <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                                         ¿Cómo puedo empezar?
                                         <ChevronDown class="w-5 h-5 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                                     </summary>
-                                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
+                                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
                                         La puerta de entrada es el <Link :href="route('cursos')" class="text-primary hover:underline font-medium">curso holístico</Link>, gratuito y tutelado. También puedes explorar la <Link :href="route('biblioteca')" class="text-primary hover:underline font-medium">biblioteca</Link> con cientos de libros gratis, o visitar un centro cercano para conocer el grupo en persona.
                                     </p>
                                 </details>

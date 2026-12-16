@@ -17,7 +17,7 @@
                 </h1>
 
                 <p class="text-lg md:text-xl text-base-content/90 leading-relaxed mb-8 max-w-2xl font-light">
-                    Somos una ONG que, guiada por la comunicación directa con los Guías Estelares de la Confederación de Mundos Habitados, explora el despertar de la consciencia y la creación de Sociedades Armónicas. Sin dogmas, sin líderes, sin atajos.
+                    Somos una ONG guiada por la comunicación directa con los Guías Estelares de la Confederación de Mundos Habitados. Exploramos el despertar de la consciencia y la creación de Sociedades Armónicas. Sin dogmas, sin líderes, sin atajos.
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
@@ -39,7 +39,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
             <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-base-content/50">
                 <span class="font-bold uppercase tracking-wider text-[11px] text-base-content/30">Comunidad</span>
-                <span class="inline-flex items-center gap-1.5"><span class="font-black text-base-content font-display text-lg">+40</span> años de comunicación</span>
+                <span class="inline-flex items-center gap-1.5"><span class="font-black text-base-content font-display text-lg">+40</span> años de comunicación con los Guías</span>
                 <span class="w-1 h-1 rounded-full bg-base-300"></span>
                 <span class="inline-flex items-center gap-1.5"><span class="font-black text-base-content font-display text-lg">{{ formatearNumero(stats.usuarios) }}</span> miembros</span>
                 <span class="w-1 h-1 rounded-full bg-base-300"></span>
@@ -76,7 +76,7 @@
                         Son seres de la <strong>Confederación de Mundos Habitados de la Galaxia</strong> que, desde hace más de 40 años, se comunican con nuestro canalizador <strong>Chac-Mool Puente</strong> a través de la <strong>telepatía externa</strong>. Su mensaje es claro: estamos en un momento de cambio y la humanidad está llamada a despertar.
                     </p>
                     <p class="text-base-content/60 leading-relaxed mb-8">
-                        No piden fe ni devoción. Solo ofrecen referencias para que cada persona <strong>compruebe por sí misma</strong>. Sus comunicados están documentados públicamente desde 1988.
+                        No pretenden que nadie les crea. Dan referencias para <strong>enseñarnos a aprender</strong>.
                     </p>
 
                     <div class="flex flex-col sm:flex-row gap-3">
@@ -109,32 +109,24 @@
                 <h2 class="text-3xl sm:text-4xl font-display font-black text-base-content tracking-tight">
                     Las enseñanzas que nos transmiten
                 </h2>
-                <p class="text-base-content/60 mt-3 text-sm leading-relaxed">
-                    Las referencias de los Guías Estelares nos invitan a una transformación profunda: del individuo a la comunidad, del miedo al amor, de la separación a la unidad.
-                </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Link v-for="pagina in paginasFilosofia" :key="pagina.ruta" :href="pagina.ruta"
-                    class="bg-base-100 rounded-3xl border border-base-300 overflow-hidden shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-300 flex flex-col justify-between h-full group">
-                    <div>
-                        <div class="h-40 relative overflow-hidden bg-base-200">
-                            <img :src="pagina.imagen+'?w=500'" :alt="pagina.titulo" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
-                        </div>
-                        <div class="p-5">
-                            <h4 class="font-display font-bold text-base-content text-lg">{{ pagina.titulo }}</h4>
-                        </div>
-                    </div>
-                    <div class="p-5 pt-0">
-                        <span class="text-xs font-bold text-primary flex items-center gap-1 hover:text-base-content transition-colors uppercase tracking-wider">
-                            Saber más <ChevronRight class="w-3 h-3" />
+                    class="group relative block rounded-3xl overflow-hidden aspect-[4/3] sm:aspect-[4/5] bg-base-200 shadow-sm hover:shadow-xl hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-all duration-300">
+                    <img :src="pagina.imagen+'?w=700'" :alt="pagina.titulo" class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500 ease-out" loading="lazy" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+                    <div class="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3">
+                        <h4 class="font-display font-bold text-white text-lg leading-snug text-shadow-sm">{{ pagina.titulo }}</h4>
+                        <span aria-hidden="true" class="shrink-0 w-9 h-9 rounded-full bg-white/15 border border-white/30 backdrop-blur-sm text-white flex items-center justify-center transition-all duration-300 group-hover:bg-primary group-hover:border-primary group-hover:translate-x-0.5">
+                            <ArrowRight class="w-4 h-4" />
                         </span>
                     </div>
                 </Link>
             </div>
 
             <div class="text-center mt-10">
-                <Link href="/filosofia" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-neutral-content font-bold text-xs uppercase tracking-widest hover:bg-primary/80 transition-all shadow-sm">
+                <Link href="/filosofia" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-content font-bold text-xs uppercase tracking-widest hover:bg-primary/80 transition-all shadow-sm">
                     Ver nuestra filosofía
                     <ArrowRight class="w-4 h-4" />
                 </Link>
@@ -177,16 +169,16 @@
                         </Link>
                         <Link href="/comunicados" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
                             <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.comunicados) }}</span>
-                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Comunicados<br/>de guías</span>
+                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Comunicados<br/>de los Guías</span>
                         </Link>
                         <Link href="/videos" class="flex items-center gap-3 p-4 rounded-xl bg-base-200/50 hover:bg-primary/5 border border-base-200 hover:border-primary/20 transition-all group">
                             <span class="text-2xl font-display font-black text-primary">{{ formatearNumero(stats.videos) || '0' }}</span>
-                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Vídeos<br/>y más</span>
+                            <span class="text-xs font-bold text-base-content/50 uppercase tracking-wider leading-tight">Vídeos<br/>disponibles</span>
                         </Link>
                     </div>
 
                     <Link href="/biblioteca" class="inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider hover:text-base-content transition-colors">
-                        Acceder a la biblioteca completa
+                        Ver la biblioteca completa
                         <ArrowRight class="w-4 h-4" />
                     </Link>
                 </div>
@@ -207,7 +199,7 @@
                         Un camino que se recorre acompañado
                     </h2>
                     <p class="text-base-content/60 leading-relaxed mb-8">
-                        En TSEYOR no caminas solo. Somos personas que, tuteladas por los Guías Estelares, compartimos, aprendemos y crecemos juntas en busca del despertar de la consciencia. Cada cual desde su singularidad, todas hacia un mismo horizonte.
+                        En Tseyor no caminas solo. Somos personas tuteladas por los Guías Estelares que comparten lo aprendido y crecen juntas. Cada cual desde su singularidad, hacia un mismo horizonte.
                     </p>
 
                     <div class="flex items-center gap-2 mb-8">
@@ -245,14 +237,14 @@
     </section>
 
     <!-- Medita ahora -->
-    <section class="relative bg-base-900 overflow-hidden min-h-[660px] lg:min-h-[740px] flex flex-col">
+    <section class="relative bg-base-200 overflow-hidden min-h-[660px] lg:min-h-[740px] flex flex-col">
         <div class="absolute inset-0">
             <Image src="/almacen/medios/portada/mujer_meditando.jpg" alt=""
                 src-width="2172" src-height="724"
                 :quality="50"
                 class="w-full h-full object-cover"
                 style="object-position: 25% center" />
-            <div class="absolute inset-0 bg-gradient-to-r from-base-content/80 via-base-content/40 to-base-content/20"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-black/20"></div>
         </div>
 
         <div class="relative flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
@@ -267,10 +259,10 @@
                         Conecta con tu universo interior
                     </h2>
                     <p class="text-white/60 text-sm leading-relaxed mb-6">
-                        Meditaciones y reflexiones de nuestros Guías Estelares para el autoconocimiento y el despertar de la consciencia.
+                        Meditaciones y reflexiones de nuestros Guías Estelares para el autoconocimiento y la expansión de la consciencia.
                     </p>
 
-                    <button @click="toggleMeditacion" class="w-full flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl bg-white text-base-content font-bold text-xs uppercase tracking-wider shadow-md hover:bg-base-200 transition-all cursor-pointer">
+                    <button @click="toggleMeditacion" class="w-full flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-wider shadow-md hover:bg-neutral-100 transition-all cursor-pointer">
                         <svg v-if="esMeditacionActiva && player.state === 'playing'" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
                         <svg v-else class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                         <template v-if="esMeditacionActiva && player.state === 'playing'">Escuchando</template>
@@ -325,14 +317,11 @@
             <div class="text-center mb-10">
                 <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4">
                     <Compass class="w-3.5 h-3.5" />
-                    Por dónde empezar
+                    Dos caminos
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-display font-black text-base-content tracking-tight">
-                    Elige tu puerta de entrada
+                    Por dónde empezar
                 </h2>
-                <p class="text-base-content/60 mt-3 text-sm leading-relaxed">
-                    Dos caminos gratuitos para empezar a explorar, sin registro ni condiciones.
-                </p>
             </div>
 
             <div class="grid sm:grid-cols-2 gap-4">
@@ -354,9 +343,9 @@
                     <span class="inline-block self-start px-2.5 py-1 mb-3 text-[11px] font-bold tracking-widest uppercase bg-base-200 text-base-content/60 rounded-full">
                         A tu ritmo
                     </span>
-                    <h3 class="font-display font-black text-base-content text-xl mb-2">Biblioteca TSEYOR</h3>
+                    <h3 class="font-display font-black text-base-content text-xl mb-2">Biblioteca Tseyor</h3>
                     <p class="text-base-content/60 text-sm leading-relaxed flex-1">
-                        Cientos de libros, audios y comunicados de descarga libre. Investiga por tu cuenta antes de decidir.
+                        Descarga libre: libros, audios y comunicados. Investiga por tu cuenta antes de decidir.
                     </p>
                     <span class="mt-5 inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider group-hover:gap-3 transition-all">
                         Explorar contenidos
@@ -378,62 +367,60 @@
                 <h2 class="text-3xl sm:text-4xl font-display font-black text-base-content tracking-tight leading-tight">
                     Respuestas a tus dudas
                 </h2>
-                <p class="text-base-content/60 mt-3 text-sm leading-relaxed">
-                    Lo que siempre quisiste saber y nunca te atreviste a preguntar.
-                </p>
             </div>
 
             <div class="space-y-3">
-                <details class="group rounded-xl bg-base-100 border border-base-200 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base-content text-sm">
-                        ¿Cómo se comunican los Guías Estelares con vosotros?
+                <details class="group rounded-xl bg-base-100 border border-base-200 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base-content text-sm">
+                        ¿Cómo se comunican los Guías Estelares con ustedes?
                         <ChevronDown class="w-4 h-4 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
-                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
-                        A través de nuestro <Referencia r="canalizador">canalizador</Referencia> <Referencia r="Chac-Mool Puente">Chac-Mool Puente</Referencia> mediante la <Referencia r="telepatía externa">telepatía externa</Referencia>. Este proceso lleva más de 40 años documentándose y está disponible públicamente en la web. No hay trance ni pérdida de consciencia — es una comunicación lúcida y verificable.
+                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
+                        A través de nuestro <Referencia r="canalizador">canalizador</Referencia> <Referencia r="Chac-Mool Puente">Chac-Mool Puente</Referencia> mediante la <Referencia r="telepatía externa">telepatía externa</Referencia>. Este proceso lleva décadas documentándose y está disponible públicamente en la web. No hay trance ni pérdida de consciencia — es una comunicación lúcida y verificable.
                     </p>
                 </details>
-                <details class="group rounded-xl bg-base-100 border border-base-200 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base-content text-sm">
+                <details class="group rounded-xl bg-base-100 border border-base-200 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base-content text-sm">
                         ¿De verdad existe contacto extraterrestre?
                         <ChevronDown class="w-4 h-4 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
-                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
-                        Es una pregunta legítima. No te pedimos que creas, sino que <strong>examines la evidencia</strong>: más de 40 años de comunicados públicos, cientos de libros, psicografías y testimonios de personas que han vivido este proceso. Cada cual debe llegar a sus propias conclusiones a través de la experimentación personal.
+                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
+                        Es una pregunta legítima. No te pedimos que creas, sino que <strong>revises la evidencia</strong>: comunicados públicos, cientos de libros, psicografías y testimonios de personas que han vivido este proceso. Cada cual llega a sus propias conclusiones.
                     </p>
                 </details>
-                <details class="group rounded-xl bg-base-100 border border-base-200 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base-content text-sm">
+                <details class="group rounded-xl bg-base-100 border border-base-200 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base-content text-sm">
                         ¿Es Tseyor una religión?
                         <ChevronDown class="w-4 h-4 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
-                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
+                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
                         No. No hay dogmas, ni credo que suscribir, ni líder al que obedecer: puedes ser ateo, agnóstico, espiritual o religioso. Respetamos todas las religiones porque la verdad no es propiedad de nadie: está en lo más profundo de cada uno. En Tseyor llamamos <em>religare</em> a ese encuentro con nuestra naturaleza espiritual, cuántica y divina.
                     </p>
                 </details>
-                <details class="group rounded-xl bg-base-100 border border-base-200 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base-content text-sm">
+                <details class="group rounded-xl bg-base-100 border border-base-200 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base-content text-sm">
                         ¿Hay que pagar algo? ¿Hay compromiso?
                         <ChevronDown class="w-4 h-4 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
-                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
-                        No tenemos ánimo de lucro. Consultar los contenidos en línea —libros y audios en versión digital— y hacer nuestro curso es gratuito: sin suscripciones, pagos ocultos ni permanencia. La participación es la que implica aportar: los eventos presenciales se costean compartiendo los gastos de alojamiento y manutención, y quienes quieren ser socios de la asociación colaboran con una cuota voluntaria, libremente.
+                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
+                        No tenemos ánimo de lucro. Consultar los contenidos en línea —libros y audios en versión digital— y hacer el curso es gratuito: sin suscripciones, pagos ocultos ni permanencia. En los eventos presenciales se comparten los gastos de alojamiento y manutención, y quienes quieren ser socios de la asociación colaboran con una cuota voluntaria.
                     </p>
                 </details>
-                <details class="group rounded-xl bg-base-100 border border-base-200 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
-                    <summary class="flex items-center justify-between gap-4 font-display font-bold text-base-content text-sm">
+                <details class="group rounded-xl bg-base-100 border border-base-200 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
+                    <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base-content text-sm">
                         ¿Cómo puedo empezar?
                         <ChevronDown class="w-4 h-4 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
-                    <p class="mt-4 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
-                        La puerta de entrada recomendada es el <Link href="/cursos" class="text-primary hover:underline">curso holístico</Link>: es gratuito, tutelado y te da el contexto completo. También puedes explorar la <Link href="/biblioteca" class="text-primary hover:underline">biblioteca</Link> o escuchar las <Link href="/audios" class="text-primary hover:underline">meditaciones</Link>.
+                    <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-100 pt-4">
+                        La opción recomendada es el <Link href="/cursos" class="text-primary hover:underline">curso holístico</Link>: es gratuito, tutelado y te da el contexto completo. También puedes explorar la <Link href="/biblioteca" class="text-primary hover:underline">biblioteca</Link> o escuchar las <Link href="/audios" class="text-primary hover:underline">meditaciones</Link>.
                     </p>
                 </details>
             </div>
 
             <div class="text-center mt-10">
-                <Link href="/preguntas-frecuentes" class="text-xs font-bold text-primary hover:text-base-content transition-colors uppercase tracking-wider">
-                    Ver todas las preguntas →
+                <Link href="/preguntas-frecuentes" class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-base-content transition-colors uppercase tracking-wider">
+                    Ver todas las preguntas
+                    <ArrowRight class="w-4 h-4" />
                 </Link>
             </div>
         </div>
@@ -447,10 +434,10 @@
                 Boletín
             </div>
             <h2 class="text-3xl sm:text-4xl font-display font-black text-base-content tracking-tight leading-tight mb-4">
-                Mantente al día
+                Lo nuevo, en tu correo
             </h2>
             <p class="text-base-content/60 text-sm max-w-xl mx-auto mb-8 leading-relaxed">
-                Recibe puntualmente en tu correo las últimas actualizaciones de comunicados, nuevos libros en PDF y la programación de nuestros próximos encuentros virtuales.
+                Recibe los nuevos comunicados, los libros en PDF y la programación de nuestros próximos encuentros.
             </p>
             <Suscribe class="mx-auto"/>
         </div>
@@ -464,7 +451,7 @@
                 :debug="true"
                 src-width="1916" src-height="821"
                 class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/85 to-primary/80"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-primary-fill/90 via-primary-fill/85 to-primary-fill/80"></div>
         </div>
         <div class="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 class="text-3xl sm:text-4xl lg:text-5xl font-display font-black text-white tracking-tight leading-tight mb-6">
@@ -472,10 +459,10 @@
                 <span class="text-white/80">comprobadlo.»</span>
             </h2>
             <p class="text-white/70 text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-10">
-                Más de 40 años de comunicados públicos y contenido libre para que examines la evidencia por ti mismo. Si algo de esto resuena, el curso gratuito es el siguiente paso.
+                Lo importante es la experimentación personal. Ahora puedes iniciar tu viaje de exploración: el curso gratuito es el mejor paso.
             </p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link href="/cursos" class="btn rounded-xl bg-white text-base-content border-0 hover:bg-base-200 px-8 font-bold text-xs uppercase tracking-wider shadow-lg transition-all duration-300 hover:-translate-y-0.5">
+                <Link href="/cursos" class="btn rounded-xl bg-white text-black border-0 hover:bg-neutral-100 px-8 font-bold text-xs uppercase tracking-wider shadow-lg transition-all duration-300 hover:-translate-y-0.5">
                     Conocer el curso
                     <ArrowRight class="w-4 h-4" />
                 </Link>
@@ -499,7 +486,6 @@ import {
   BookOpen,
   Calendar,
   ChevronDown,
-  ChevronRight,
   Compass,
   HelpCircle,
   Mail,

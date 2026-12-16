@@ -221,48 +221,48 @@
                 <h2 class="text-3xl sm:text-4xl font-display font-black tracking-tight mb-10 text-center">Preguntas frecuentes</h2>
 
                 <div class="space-y-4">
-                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden">
-                        <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden">
+                        <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                             ¿Cuánto tiempo dura el curso?
                             <ChevronDown class="w-5 h-5 text-base-content/40 shrink-0 transition-transform group-open:rotate-180" />
                         </summary>
-                        <p class="mt-4 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
+                        <p class="mx-5 pb-5 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
                             Son 7 capítulos que se leen en grupo al ritmo que marque la dinámica del grupo. No hay una duración fija: puede ser desde unas pocas semanas hasta varios meses, según la frecuencia de las reuniones.
                         </p>
                     </details>
-                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden">
-                        <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden">
+                        <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                             ¿Necesito conocimientos previos?
                             <ChevronDown class="w-5 h-5 text-base-content/40 shrink-0 transition-transform group-open:rotate-180" />
                         </summary>
-                        <p class="mt-4 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
+                        <p class="mx-5 pb-5 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
                             Ninguno. El curso es la puerta de entrada. No se requiere experiencia previa en meditación, filosofía ni ningún conocimiento especial. Solo ganas de explorar y compartir.
                         </p>
                     </details>
-                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden">
-                        <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden">
+                        <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                             ¿Qué son los Guías Estelares?
                             <ChevronDown class="w-5 h-5 text-base-content/40 shrink-0 transition-transform group-open:rotate-180" />
                         </summary>
-                        <p class="mt-4 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
+                        <p class="mx-5 pb-5 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
                             Seres de otros mundos que se comunican con el grupo TSEYOR desde hace más de 40 años. Su mensaje promueve el despertar de la conciencia, la <Referencia>hermandad galáctica</Referencia> y las <Referencia>Sociedades Armónicas</Referencia>. En el curso los conocerás a través del libro y las sesiones grupales.
                         </p>
                     </details>
-                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden">
-                        <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden">
+                        <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                             ¿Qué consigo al finalizar el curso?
                             <ChevronDown class="w-5 h-5 text-base-content/40 shrink-0 transition-transform group-open:rotate-180" />
                         </summary>
-                        <p class="mt-4 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
+                        <p class="mx-5 pb-5 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
                             Al completar el curso, recibes tu <Referencia r="nombre simbolico">nombre simbólico</Referencia> dentro de TSEYOR, un nombre que los Guías Estelares te otorgan y que representa tu esencia. También pasas a formar parte de la comunidad TSEYOR si así lo deseas.
                         </p>
                     </details>
-                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 p-5 cursor-pointer [&_summary::-webkit-details-marker]:hidden">
-                        <summary class="flex items-center justify-between gap-4 font-display font-bold text-base">
+                    <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden">
+                        <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer select-none font-display font-bold text-base">
                             ¿Qué pasa después de inscribirme?
                             <ChevronDown class="w-5 h-5 text-base-content/40 shrink-0 transition-transform group-open:rotate-180" />
                         </summary>
-                        <p class="mt-4 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
+                        <p class="mx-5 pb-5 text-sm text-base-content/75 leading-relaxed border-t border-base-200/60 pt-4">
                             Te pondrás en contacto con el grupo más cercano a tu zona o con el grupo online. Ellos te indicarán cuándo comienza la próxima lectura grupal y cómo incorporarte. No hay fechas fijas: el curso arranca cuando hay un grupo listo.
                         </p>
                     </details>
@@ -369,7 +369,7 @@
                             Empezamos cuando recibimos solicitudes de tu zona, online o presencial. Sin compromiso, sin dogmas, sin coste. Solo tú y tu experiencia.
                         </p>
                         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                            <Link :href="route('cursos.inscripcion.nueva')" class="whitespace-nowrap w-full sm:w-auto px-8 py-4 rounded-full bg-white text-base-content font-bold text-xs uppercase tracking-widest shadow-lg transition-all duration-300 hover:bg-base-200 hover:shadow-xl transform hover:-translate-y-0.5 hover:scale-105 active:translate-y-0">
+                            <Link :href="route('cursos.inscripcion.nueva')" class="whitespace-nowrap w-full sm:w-auto px-8 py-4 rounded-full bg-white text-black font-bold text-xs uppercase tracking-widest shadow-lg transition-all duration-300 hover:bg-neutral-100 hover:shadow-xl transform hover:-translate-y-0.5 hover:scale-105 active:translate-y-0">
                                 Inscribirme gratis
                                 <ArrowRight class="w-4 h-4 inline ml-1.5 -mt-0.5" />
                             </Link>

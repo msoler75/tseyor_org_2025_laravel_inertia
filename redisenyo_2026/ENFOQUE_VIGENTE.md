@@ -32,15 +32,15 @@ Orden actual de `resources/js/Pages/Portada.vue` (11 bloques):
 |---|---------|---------|--------------|
 | 1 | **Hero** — marca + «Somos una ONG»; CTAs: **Eventos** (primario, solo si hay próximos) + **Biblioteca** (secundario; primario si no hay eventos) | Identidad en 5 s + primer clic | El tráfico social llega buscando eventos; el menú es demasiada fricción. Sin «Sigue explorando» (navegación, no conversión) y **sin CTA de curso**. |
 | 2 | **Barra de datos** (+40 años, miembros, libros, comunicados, audios) | Prueba social inmediata | Refuerza la promesa del hero antes de profundizar. |
-| 3 | **Guías Estelares** (CTAs a `/guias` y `/comunicados`) | El diferencial ET | Explica la afirmación del hero y mitiga escepticismo («sin dogmas», «documentado desde 1988»). Posición fija: origen ANTES de cualquier práctica. |
+| 3 | **Guías Estelares** (CTAs a `/guias` y `/comunicados`) | El diferencial ET | Explica la afirmación del hero y mitiga escepticismo («sin dogmas», «más de 40 años»). Posición fija: origen ANTES de cualquier práctica. |
 | 4 | **Filosofía** («Las enseñanzas que nos transmiten») | Método de verificación | Tarjetas aligeradas (imagen h-40 + título + «Saber más»). Botón «Ver nuestra filosofía» → `/filosofia`. |
 | 5 | **Biblioteca Tseyor** (pill «Descarga libre») | Contenido = investiga por tu cuenta | Renombrada y movida aquí (antes ocupaba el sitio de la ONG). El pill no es H2 para evitar tartamudeo. |
 | 6 | **Comunidad** («Un camino que se recorre acompañado») | Confianza humana | Fotos reales de personas = contenido de mayor valor de confianza. |
 | 7 | **Medita ahora** (reproductor en página; chips «Más meditaciones» + «Radio TSEYOR 24h») | Primera práctica | Solo tras contexto completo. Sin chip «Biblioteca de audios» (duplicaba la sección 5). |
-| 8 | **Banda «Por dónde empezar»** («Elige tu puerta de entrada»): **Curso Holístico** (pill «Recomendado», borde primario) + **Biblioteca** (pill «A tu ritmo») | Orientación: menú de caminos | Va a `/cursos` (informativo), no es petición de inscripción. A 2 secciones de la Biblioteca funciona como recordatorio, no duplicado. Copy: «Dos caminos gratuitos para empezar a explorar, sin registro ni condiciones.» |
+| 8 | **Banda** — pill «Dos caminos» + H2 **«Por dónde empezar»**: **Curso Holístico** (pill «Recomendado», borde primario) + **Biblioteca** (pill «A tu ritmo») | Orientación: menú de caminos | Va a `/cursos` (informativo), no es petición de inscripción. A 2 secciones de la Biblioteca funciona como recordatorio, no duplicado. Sin subcopy: la gratuidad ya la dicen las tarjetas («Gratuito y tutelado», «descarga libre»). |
 | 9 | **FAQ** | Manejo de objeciones | ¿Cómo se comunican? ¿Existe contacto extraterrestre? ¿Es religión? ¿Hay que pagar? ¿Cómo empezar? |
 | 10 | **Newsletter** | Retención | Para quien aún no está listo. Ya no es el cierre. |
-| 11 | **CTA final = MANIFIESTO** — titular: «No nos creáis,<br/>comprobadlo.» (blanco, segunda línea a `text-white/80`); CTAs: **[Conocer el curso] → `/cursos`** (primario, blanco) + **[Leer comunicados] → `/comunicados`** (secundario) | Identidad de marca + decisión | La banda es el menú práctico; el final es identidad + decisión. *Peak-end* mantiene el KPI al final sin duplicar la banda. Subcopy: «Más de 40 años de comunicados públicos y contenido libre para que examines la evidencia por ti mismo. Si algo de esto resuena, el curso gratuito es el siguiente paso.» |
+| 11 | **CTA final = MANIFIESTO** — titular: «No nos creáis,<br/>comprobadlo.» (blanco, segunda línea a `text-white/80`); CTAs: **[Conocer el curso] → `/cursos`** (primario, blanco) + **[Leer comunicados] → `/comunicados`** (secundario) | Identidad de marca + decisión | La banda es el menú práctico; el final es identidad + decisión. *Peak-end* mantiene el KPI al final sin duplicar la banda. Subcopy: «Lo importante es la experimentación personal. Ahora puedes iniciar tu viaje de exploración: el curso gratuito es el mejor paso.» |
 
 ## Decisiones por sección
 
@@ -54,7 +54,7 @@ Orden actual de `resources/js/Pages/Portada.vue` (11 bloques):
 | **Botón de Filosofía** | «Ver nuestra filosofía» → `/filosofia`. |
 | **Biblioteca renombrada y movida** | Antes: «Contenido libre y gratuito para tu camino» en el sitio de la ONG. Ahora: «Biblioteca Tseyor» en posición 5, con pill «Descarga libre». |
 | **Chips de Medita** | «Más meditaciones» + «Radio TSEYOR 24h». Se eliminó «Biblioteca de audios» por duplicar la sección 5. |
-| **Banda «Por dónde empezar»** | 2 tarjetas: Curso Holístico (pill «Recomendado», borde primario) y Biblioteca (pill «A tu ritmo»). Es ORIENTACIÓN (menú de caminos), no petición de inscripción. Copy: «Dos caminos gratuitos para empezar a explorar, sin registro ni condiciones.» Ubicada entre Medita y FAQ. |
+| **Banda «Por dónde empezar»** (pill «Dos caminos») | 2 tarjetas: Curso Holístico (pill «Recomendado», borde primario) y Biblioteca (pill «A tu ritmo»). Es ORIENTACIÓN (menú de caminos), no petición de inscripción. Sin subcopy (la gratuidad ya está en las tarjetas). Ubicada entre Medita y FAQ. |
 | **Cierre = manifiesto** | Reemplazó a «El primer paso es decidir explorar» (duplicaba la banda). Ver fila 11 de la tabla de orden. |
 | **Jerarquía de CTAs** | Estilo primario (fondo `primary` / blanco sobre fondo `primary`) reservado a rutas de conversión: hero Eventos, sección Guías, tarjeta de curso de la banda, CTA final. CTAs de identidad («Conoce quiénes somos», «Conoce la ONG») usan estilo neutro. Sin botones ocultos. |
 | **Sección ONG («La filosofía en acción») eliminada** | Quitada del template el 2026-12-15: débil sin fotografías reales (Comunidad ya tiene las fotos reales). **Condición de restauración:** cuando exista material fotográfico real. La información ONG sigue cubierta por el hero («Somos una ONG»), la FAQ y la barra de datos. |
@@ -63,11 +63,11 @@ Orden actual de `resources/js/Pages/Portada.vue` (11 bloques):
 
 | Elemento | Decisión |
 |----------|----------|
-| Barra de datos | Franja inmediata bajo el hero: +40 años de comunicación, miembros, libros, comunicados, audios (números reales, no inventados). |
+| Barra de datos | Franja inmediata bajo el hero: +40 años de comunicación con los Guías, miembros, libros, comunicados, audios (números reales, no inventados). |
 | Pill de Biblioteca | «Descarga libre» como pill/eyebrow, **no** como H2, para no tartamudear con el título de la sección. |
 | Título de Filosofía | «Las enseñanzas que nos transmiten»; tarjetas aligeradas a imagen `h-40` + título + «Saber más». |
 | Chips de Medita | «Más meditaciones» y «Radio TSEYOR 24h». Sin «Biblioteca de audios» (duplicaba la sección 5). |
-| Tarjeta Biblioteca de la banda | Título «Biblioteca TSEYOR», copy «Cientos de libros, audios y comunicados de descarga libre. Investiga por tu cuenta antes de decidir», enlace «Explorar contenidos» → `/biblioteca`. |
+| Tarjeta Biblioteca de la banda | Título «Biblioteca Tseyor», copy «Descarga libre: libros, audios y comunicados. Investiga por tu cuenta antes de decidir», enlace «Explorar contenidos» → `/biblioteca`. |
 | Tarjeta Curso de la banda | Título «Curso Holístico», copy «Gratuito y tutelado: la filosofía, las herramientas de trabajo interior y el camino para integrarte en la comunidad», enlace «Conocer el curso» → `/cursos`. |
 | Enlaces del manifiesto | Primario blanco → `/cursos`; secundario semitransparente → `/comunicados`. |
 | «Sigue explorando» | Eliminado del hero: era navegación, no conversión. |
@@ -96,7 +96,7 @@ La FAQ maneja las objeciones que la escalera narrativa deja abiertas antes de la
 - [ ] ¿De verdad existe contacto extraterrestre?
 - [ ] ¿Es Tseyor una religión?
 - [ ] ¿Hay que pagar algo? ¿Hay compromiso?
-- [ ] ¿Cómo puedo empezar? (puerta recomendada: curso holístico; alternativas: biblioteca y meditaciones)
+- [ ] ¿Cómo puedo empezar? (opción recomendada: curso holístico; alternativas: biblioteca y meditaciones)
 
 Enlace de cierre: «Ver todas las preguntas» → `/preguntas-frecuentes`.
 
