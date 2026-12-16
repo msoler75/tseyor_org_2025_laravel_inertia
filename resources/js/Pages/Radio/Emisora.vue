@@ -79,7 +79,9 @@
 
 
 <script setup>
-const { isDark } = useTheme();
+import { storeToRefs } from 'pinia'
+
+const { isDark } = storeToRefs(useTheme());
 
 const selectors = useSelectors()
 

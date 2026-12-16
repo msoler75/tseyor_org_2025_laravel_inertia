@@ -1,35 +1,38 @@
 <template>
     <!-- Hero -->
-    <section id="hero" class="relative overflow-hidden py-16 md:pt-24"
-    :style="styleHero"
-    >
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-            <div class="max-w-2xl bg-base-100/90 backdrop-blur-xs rounded-4xl p-7 relative mt-12">
-
-                <img src="/almacen/medios/portada/libelula.png?w=180" alt="" class="absolute right-10 -top-18"/>
-
-                <div class="inline-block px-1 py-1.5 text-xs font-bold tracking-widest uppercase text-primary font-display">
-                    ONG
-                </div>
-
-                <h1 class="text-4xl sm:text-5xl md:text-6xl font-display font-black tracking-tight leading-[1.1] mb-8">
-                    <span class="text-mundo-armonico">MUNDO ARMÓNICO </span> <br class="hidden sm:inline" /><span class="text-primary">TSEYOR</span>
-                </h1>
-
-                <p class="text-lg md:text-xl text-base-content/90 leading-relaxed mb-8 max-w-2xl font-light">
-                    Somos una ONG guiada por la comunicación directa con los Guías Estelares de la Confederación de Mundos Habitados. Exploramos el despertar de la consciencia y la creación de Sociedades Armónicas. Sin dogmas, sin líderes, sin atajos.
-                </p>
-
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                    <Link v-if="hayProximosEventos" href="/eventos" class="flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-primary text-primary-content font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
-                        <Calendar class="w-4 h-4" />
-                        Eventos
-                    </Link>
-                    <Link href="/biblioteca" class="flex items-center justify-center gap-2 px-6 py-4 rounded-full font-bold text-xs uppercase tracking-widest transition-all" :class="hayProximosEventos ? 'bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 hover:bg-base-200 shadow-sm' : 'bg-primary text-primary-content hover:bg-primary/90 shadow-md transform hover:-translate-y-0.5 active:translate-y-0'">
-                        <BookOpen class="w-4 h-4" :class="hayProximosEventos ? 'text-primary' : ''" />
-                        Biblioteca
-                    </Link>
-                </div>
+    <section id="hero" class="relative overflow-hidden w-full aspect-[3242/1216] min-h-[300px]">
+        <div class="absolute inset-0" :style="estiloFondo(fondoA)"></div>
+        <div class="absolute top-[13%] left-1/2 -translate-x-1/2 w-[65%] flex flex-col items-center text-center">
+            <h1 class="font-montserrat font-extrabold leading-[1.05] whitespace-nowrap mb-4 text-[clamp(32px,4.3vw,88px)] text-[#e98a13]">
+                MUNDO ARMÓNICO
+            </h1>
+            <div class="font-montserrat font-[700] leading-[1.1] tracking-[0.42em] pl-[0.42em] text-[clamp(26px,3.5vw,72px)] text-[#2471c5]">
+                TSEYOR
+            </div>
+            <p class="font-lora italic font-semibold leading-[1.15] mt-[0.15em] mb-[0.65em] text-[clamp(12px,1.6vw,32px)] text-[#0758a9]">
+                Comunicación con los Guías Estelares,<br />
+                autoconocimiento y Sociedades Armónicas.
+            </p>
+            <div class="flex flex-wrap justify-center gap-[22px]">
+                <Link v-if="hayProximosEventos" href="/eventos" class="flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-primary text-primary-content font-montserrat font-[700] text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M16 3v4M8 3v4M3 10h18" />
+                        <path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" />
+                    </svg>
+                    Eventos
+                </Link>
+                <Link href="/biblioteca" class="flex items-center justify-center gap-2 px-6 py-4 rounded-full font-montserrat font-[700] text-xs uppercase tracking-widest transition-all" :class="hayProximosEventos ? 'bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 hover:bg-base-200 shadow-sm' : 'bg-primary text-primary-content hover:bg-primary/90 shadow-md transform hover:-translate-y-0.5 active:translate-y-0'">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M12 7v14" />
+                        <path d="M3 18V5a2 2 0 0 1 2-2h2c2.2 0 4 .8 5 2 1-1.2 2.8-2 5-2h2a2 2 0 0 1 2 2v13h-4c-2.2 0-4 .8-5 2-1-1.2-2.8-2-5-2H3z" />
+                    </svg>
+                    Biblioteca
+                </Link>
             </div>
         </div>
     </section>
@@ -138,12 +141,23 @@
     <section class="py-24 lg:py-32 bg-base-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-2 gap-12 items-center">
-                <div class="relative min-h-[300px] lg:min-h-[400px] rounded-2xl overflow-hidden bg-base-200 order-2 lg:order-1">
-                    <Image src="/almacen/medios/portada/biblioteca_tseyor_2026.jpg" alt="Biblioteca Tseyor"
-                        src-width="1448" src-height="1086"
-                        class="absolute inset-0 w-full h-full object-cover"
+                <div class="relative min-h-[300px] lg:min-h-[400px] rounded-2xl overflow-hidden bg-base-200 order-2 lg:order-1 lens-frame cursor-zoom-in"
+                    :class="{ 'lens-zoom': lensZoom }"
+                    @mousemove="lensMove" @mouseleave="lensLeave">
+                    <Image src="/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg" alt="Biblioteca Tseyor"
+                        src-width="1152" src-height="864" :sharpen="7" :quality="90" :request-scale="1.8"
+                        class="absolute inset-0 w-full h-full object-cover lens-img lens-layer"
                         loading="lazy" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                    <div class="lens-layer absolute inset-0">
+                        <svg class="w-full h-full" viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid slice"
+                            role="img" aria-label="Mapa interactivo de la Biblioteca Tseyor">
+                            <a v-for="h in mapaBiblioteca" :key="h.title" :href="h.href" :title="h.title"
+                                @click.prevent="irA(h.href)">
+                                <polygon class="hotspot" :points="h.points" />
+                            </a>
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="order-1 lg:order-2">
@@ -476,7 +490,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { Link } from '@inertiajs/vue3'
+import { Link, router } from '@inertiajs/vue3'
 import Suscribe from "@/Components/Suscribe.vue"
 import usePlayer from '@/Stores/player.js'
 import { getSrcUrl } from '@/composables/srcutils.js'
@@ -484,7 +498,6 @@ import { getSrcUrl } from '@/composables/srcutils.js'
 import {
   ArrowRight,
   BookOpen,
-  Calendar,
   ChevronDown,
   Compass,
   HelpCircle,
@@ -498,6 +511,53 @@ const player = usePlayer()
 const scrollSeccion = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
+
+const lensZoom = ref(false)
+let lensRect = null
+
+const lensMove = (e) => {
+    const el = e.currentTarget
+    if (!lensRect) lensRect = el.getBoundingClientRect()
+    const px = Math.max(0, Math.min(1, (e.clientX - lensRect.left) / lensRect.width))
+    const py = Math.max(0, Math.min(1, (e.clientY - lensRect.top) / lensRect.height))
+    el.style.setProperty('--lens-px', px.toFixed(4))
+    el.style.setProperty('--lens-py', py.toFixed(4))
+    lensZoom.value = true
+}
+
+const lensLeave = () => {
+    lensZoom.value = false
+    lensRect = null
+}
+
+const irA = (url) => router.visit(url)
+
+const mapaBiblioteca = [
+    { href: '/filosofia', title: 'Cuadro de las montañas', points: '116,13 263,31 263,198 116,208' },
+    { href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '282,25 631,36 626,281 285,297' },
+    { href: '/quienes-somos', title: 'Tseyor: Unidad, Armonía, Sabiduría, Amor, Servicio', points: '767,0 854,0 850,240 767,245' },
+    { href: '/audios', title: 'Audios y meditaciones', points: '384,264 416,214 483,197 553,205 591,246 588,303 552,324 470,315 415,317 386,294' },
+    { href: '/libros/cafe-trascendental', title: 'Un café con Tseyor', points: '877,374 960,374 962,395 991,397 985,461 954,469 945,485 883,485' },
+    { href: '/libros/atlantes-en-un-parentesis', title: 'Atlantes en un paréntesis', points: '18,266 56,257 98,274 99,482 54,491 25,472' },
+    { href: '/libros/autodescubrimiento', title: 'Autodescubrimiento', points: '65,256 105,252 140,272 142,480 99,485 98,274' },
+    { href: '/libros/adn-y-cromosomas', title: 'ADN y Consciencia', points: '113,252 156,250 189,270 190,475 142,480 140,272' },
+    { href: '/libros/el-hermanamiento', title: 'El hermanamiento', points: '163,250 201,247 233,267 234,471 190,475 189,270' },
+    { href: '/libros/las-sociedades-armonicas', title: 'Las sociedades armónicas', points: '208,247 245,245 276,265 277,467 234,471 233,267' },
+    { href: '/libros/dar-dar-dar', title: 'DAR, DAR, DAR', points: '251,245 287,244 316,262 316,464 277,467 276,265' },
+    { href: '/libros/orbes-o-xendras-vehiculos-interdimensionales', title: 'Orbes o Xendras: Vehículos interdimensionales', points: '343,292 595,297 596,343 375,351 344,328' },
+    { href: '/libros/el-amor-la-clave-hermetica-de-la-transmutacion', title: 'El Amor. La clave hermética de la transmutación', points: '344,329 375,351 596,343 596,383 376,393 345,367' },
+    { href: '/libros/particulas-filosoficas-desde-las-estrellas-nos-dicen', title: '777 Partículas filosóficas: Desde las estrellas nos dicen...', points: '345,368 376,393 596,383 595,421 376,434 345,405' },
+    { href: '/libros/los-cuentos-de-tseyor', title: 'Cuentos de Tseyor', points: '345,406 376,434 595,421 595,453 376,467 346,436' },
+    { href: '/libros/pulsar-sanador-de-tseyor', title: 'Pulsar Sanador de Tseyor', points: '617,323 803,328 831,355 831,389 617,382' },
+    { href: '/libros/la-alimentacion-y-las-semillas-de-alto-rendimiento', title: 'La alimentación y las semillas de alto rendimiento', points: '617,382 831,389 831,422 617,414' },
+    { href: '/libros/la-regeneracion-de-cuerpos-y-mentes', title: 'La Regeneración de Cuerpos y Mentes', points: '617,414 831,422 831,452 617,443' },
+    { href: '/libros/los-muulasterios-de-tseyor', title: 'Los Muulasterios de Tseyor', points: '617,443 831,452 831,477 617,467' },
+    { href: '/libros/aium-om', title: 'Aium Om. Un Gran maestro cósmico', points: '16,506 203,489 285,652 283,671 75,709 16,527' },
+    { href: '/libros/viajes-en-el-tiempo', title: 'Viajes en el tiempo. Desatomización y teletransportación', points: '234,487 407,474 484,631 483,650 303,689 234,507' },
+    { href: '/libros/unidad-en-la-diversidad', title: 'Unidad en la diversidad', points: '428,473 590,464 660,614 657,633 494,668 428,492' },
+    { href: '/libros/cosas-de-nuestro-corazon-poesia-y-prosa-de-todos-nosotros', title: 'Cosas de nuestro corazón. Poesía y prosa de todos nosotros', points: '604,482 762,474 845,638 844,656 677,679 604,503' },
+    { href: '/libros/el-rescate-adimensional-como-se-realiza-y-sus-relaciones', title: 'El rescate adimensional', points: '790,491 941,484 1000,602 1000,664 865,680 790,512' },
+]
 
 const props = defineProps({
     hayProximosEventos: Boolean,
@@ -563,20 +623,22 @@ const tiempoActual = computed(() => formatoDuracion(player.currentTime))
 const duracionTotal = computed(() => formatoDuracion(player.duration))
 
 
-const styleHero = ref({})
+const fondoA = ref('')
 
-onMounted(()=>{
-    styleHero.value = {background: 'url(/almacen/medios/portada/portada_tseyor_2026_hero.jpg?w='+screen.width*1.2+') center center', 'background-size': 'cover'}
+const estiloFondo = (url) =>
+    url ? { background: 'url(' + url + ') center center', 'background-size': 'cover' } : {}
+
+const urlFondoHero = () =>
+    '/almacen/medios/portada/portada_2027.jpeg?w=' + Math.min(Math.round(screen.width * 1.2), 3242)
+
+onMounted(() => {
+    fondoA.value = urlFondoHero()
 })
 
 
 </script>
 
 <style scoped>
-.text-mundo-armonico {
-    color: #f08015;
-}
-
 @keyframes waveform {
   0%, 100% { transform: scaleY(0.4); opacity: 0.4; }
   50% { transform: scaleY(1); opacity: 1; }
@@ -608,5 +670,57 @@ onMounted(()=>{
 .waveform-leave-to {
   opacity: 0;
   transform: translateY(-10px);
+}
+
+.lens-frame {
+    --lens-s: 0;
+    --lens-px: 0.5;
+    --lens-py: 0.5;
+    --lens-zoom: 1.8;
+    transition: --lens-s 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        --lens-px 0.15s ease-out,
+        --lens-py 0.15s ease-out;
+}
+
+.lens-frame.lens-zoom {
+    --lens-s: 1;
+}
+
+.lens-frame :deep(.lens-layer) {
+    scale: calc(1 + var(--lens-s) * (var(--lens-zoom) - 1));
+    translate: calc((0.5 - var(--lens-px)) * (var(--lens-zoom) - 1) * var(--lens-s) * 100%)
+        calc((0.5 - var(--lens-py)) * (var(--lens-zoom) - 1) * var(--lens-s) * 100%);
+}
+
+.lens-frame :deep(.lens-img) {
+    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hotspot {
+    fill: rgba(255, 255, 255, 0);
+    stroke: rgba(255, 255, 255, 0);
+    stroke-width: 2;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.hotspot:hover {
+    fill: rgba(56, 189, 248, 0.22);
+    stroke: rgba(255, 255, 255, 0.85);
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lens-frame {
+        transition: none;
+    }
+}
+</style>
+
+<style>
+@property --lens-s {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
 }
 </style>

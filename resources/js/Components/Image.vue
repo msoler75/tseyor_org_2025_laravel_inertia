@@ -98,6 +98,10 @@ const props = defineProps({
         type: [Number, String],
         default: null
     },
+    requestScale: {
+        type: Number,
+        default: 1
+    },
     debug: {
         type: Boolean,
         default: false,
@@ -262,9 +266,10 @@ function init() {
         const hasH = h && !Number.isNaN(h);
         if (hasW || hasH) {
             dbg(`→ (3) width=${props.width}x${props.height} (deseadas) → putSrcImage(?w=&h=)`)
+            const rs = props.requestScale > 0 ? props.requestScale : 1
             let qs = "";
-            if (hasW) qs += "w=" + w;
-            if (hasH) qs += (qs ? "&" : "") + "h=" + h;
+            if (hasW) qs += "w=" + Math.round(w * rs);
+            if (hasH) qs += (qs ? "&" : "") + "h=" + Math.round(h * rs);
             return putSrcImage(
                 imageSrc.value + "?" + qs +
                 (props.quality ? "&q=" + props.quality : "") +
@@ -365,12 +370,13 @@ async function putImageWithSize(widthOp, heightOp) {
         dbg(`→ mismas dimensiones que original, putSrcImage sin redimension`)
         return putSrcImage(imageSrc.value);
     }
+    const rs = props.requestScale > 0 ? props.requestScale : 1
     var src =
         imageSrc.value +
         "?w=" +
-        Math.round(parseFloat(widthOp)) +
+        Math.round(parseFloat(widthOp) * rs) +
         "&h=" +
-        Math.round(parseFloat(heightOp))
+        Math.round(parseFloat(heightOp) * rs)
         + (props.quality ? '&q='+props.quality : '')
         + (props.sharpen != null ? '&sharp='+props.sharpen : '')
     dbg(`→ URL construida: ${src}`)

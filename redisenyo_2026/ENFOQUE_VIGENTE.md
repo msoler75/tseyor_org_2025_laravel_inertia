@@ -30,7 +30,7 @@ Orden actual de `resources/js/Pages/Portada.vue` (11 bloques):
 
 | # | Sección | Función | Por qué aquí |
 |---|---------|---------|--------------|
-| 1 | **Hero** — marca + «Somos una ONG»; CTAs: **Eventos** (primario, solo si hay próximos) + **Biblioteca** (secundario; primario si no hay eventos) | Identidad en 5 s + primer clic | El tráfico social llega buscando eventos; el menú es demasiada fricción. Sin «Sigue explorando» (navegación, no conversión) y **sin CTA de curso**. |
+| 1 | **Hero** — banner panorámico con texto superpuesto (sin tarjeta): «MUNDO ARMÓNICO / TSEYOR» + «Comunicación con los Guías Estelares, autoconocimiento y Sociedades Armónicas.»; CTAs: **Eventos** (primario, solo si hay próximos) + **Biblioteca** (secundario; primario si no hay eventos) | Identidad en 5 s + primer clic | El tráfico social llega buscando eventos; el menú es demasiada fricción. Sin «Sigue explorando» (navegación, no conversión) y **sin CTA de curso**. |
 | 2 | **Barra de datos** (+40 años, miembros, libros, comunicados, audios) | Prueba social inmediata | Refuerza la promesa del hero antes de profundizar. |
 | 3 | **Guías Estelares** (CTAs a `/guias` y `/comunicados`) | El diferencial ET | Explica la afirmación del hero y mitiga escepticismo («sin dogmas», «más de 40 años»). Posición fija: origen ANTES de cualquier práctica. |
 | 4 | **Filosofía** («Las enseñanzas que nos transmiten») | Método de verificación | Tarjetas aligeradas (imagen h-40 + título + «Saber más»). Botón «Ver nuestra filosofía» → `/filosofia`. |
@@ -57,7 +57,7 @@ Orden actual de `resources/js/Pages/Portada.vue` (11 bloques):
 | **Banda «Por dónde empezar»** (pill «Dos caminos») | 2 tarjetas: Curso Holístico (pill «Recomendado», borde primario) y Biblioteca (pill «A tu ritmo»). Es ORIENTACIÓN (menú de caminos), no petición de inscripción. Sin subcopy (la gratuidad ya está en las tarjetas). Ubicada entre Medita y FAQ. |
 | **Cierre = manifiesto** | Reemplazó a «El primer paso es decidir explorar» (duplicaba la banda). Ver fila 11 de la tabla de orden. |
 | **Jerarquía de CTAs** | Estilo primario (fondo `primary` / blanco sobre fondo `primary`) reservado a rutas de conversión: hero Eventos, sección Guías, tarjeta de curso de la banda, CTA final. CTAs de identidad («Conoce quiénes somos», «Conoce la ONG») usan estilo neutro. Sin botones ocultos. |
-| **Sección ONG («La filosofía en acción») eliminada** | Quitada del template el 2026-12-15: débil sin fotografías reales (Comunidad ya tiene las fotos reales). **Condición de restauración:** cuando exista material fotográfico real. La información ONG sigue cubierta por el hero («Somos una ONG»), la FAQ y la barra de datos. |
+| **Sección ONG («La filosofía en acción») eliminada** | Quitada del template el 2026-12-15: débil sin fotografías reales (Comunidad ya tiene las fotos reales). **Condición de restauración:** cuando exista material fotográfico real. La información ONG sigue cubierta por la FAQ y la barra de datos. |
 
 ### Detalle de decisiones menores
 

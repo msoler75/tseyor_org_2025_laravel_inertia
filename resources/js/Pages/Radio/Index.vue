@@ -111,8 +111,6 @@ const ui = useUi()
 const player = ui.player
 player.autoplay = true
 
-const { isDark } = useTheme()
-
 const base = '/almacen/medios/logos/radio_tseyor'
 const lightLogo = base + '.png'
 const darkLogo = base + '_dark.png'
