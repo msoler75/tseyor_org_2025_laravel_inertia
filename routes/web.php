@@ -273,7 +273,8 @@ Route::get('quienes-somos', function () {
                 'descripcion' => $e->descripcion,
                 'fecha' => $e->published_at ? date('j M Y', strtotime($e->published_at)) : '',
             ]),
-        'testimonios' => array_slice(Testimonios::all(), 0, 3),
+        // 3 testimonios aleatorios en cada visita (evita siempre los mismos).
+        'testimonios' => collect(Testimonios::all())->shuffle()->take(3)->all(),
     ])
         ->withViewData(SEO::get('quienes-somos'));
 })->name('quienes-somos');

@@ -36,3 +36,14 @@ y el spec `/quienes-somos` de `REDISENO.md` (líneas 477-760).
 - Verificación: `php -l` (3 archivos) OK; `npm test` 47/47; `npm run build` ✓ (28.9s).
 - RDD assess: `medium` / `under_budget` / `review_due: false` (sin ceremonia de review).
 - Commit: `19a648e9` — `feat(quienes-somos): pase de copy segun ideario — ONG en texto principal, CTAs y testimonios reales` (push `86a97a87..19a648e9`).
+
+## Ronda 2 (feedback del usuario, 2026-12-16)
+- [x] T7 — Transiciones entre secciones convertidas en enlaces navegables
+       (eyebrow "Siguiente" + gancho sin comillas + destino con flecha), ya que
+       el spec (REDISENO:169) pide elementos visuales de conexión, no citas.
+- [x] T8 — Copy Chac-Mool sin ambigüedad de liderazgo: rol definido por función
+       ("él recibe las transmisiones y las transcribe"), autoridad ubicada en los
+       Guías Estelares, cero negaciones (marco REDISENO:590 "nuestro hermano/labor").
+- [x] T9 — Testimonios aleatorios por carga (shuffle server-side de 3 sobre 15),
+       respetando spec (REDISENO:407 "evitar carruseles automáticos rápidos").
+- Verificación ronda 2: `php -l` OK; `npm test` 47/47; `npm run build` ✓ (18.0s).

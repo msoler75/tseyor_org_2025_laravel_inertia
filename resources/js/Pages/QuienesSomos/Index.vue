@@ -159,13 +159,13 @@
                                     Chac-Mool Puente
                                 </h2>
                                 <p class="text-base-content/75 leading-relaxed mb-4">
-                                    Los comunicados con los Guías Estelares son conversaciones interdimensionales realizadas
-                                    telepáticamente por <strong>Chac-Mool Puente</strong>, canalizador de TSEYOR e
-                                    intermediario entre los dos mundos, preparado para esta labor desde hace más de 40 años.
+                                    Los comunicados con los Guías Estelares son conversaciones interdimensionales que
+                                    Chac-Mool Puente canaliza telepáticamente. Lleva más de 40 años preparándose para
+                                    esta labor de intermediario entre los dos mundos: él recibe las transmisiones y las transcribe.
                                 </p>
                                 <p class="text-base-content/75 leading-relaxed mb-6">
-                                    Conversaciones con la Confederación de Mundos Habitados de la Galaxia para impulsar
-                                    sociedades sin líderes y la auténtica libertad del individuo.
+                                    Son comunicados grupales de la Confederación de Mundos Habitados de la Galaxia
+                                    para crear sociedades sin líderes y impulsar la auténtica libertad del individuo.
                                 </p>
                                 <div class="flex flex-col sm:flex-row gap-3">
                                     <Link href="/comunicados" class="btn btn-primary rounded-full px-8 shadow-lg whitespace-nowrap transition-all duration-300 transform hover:-translate-y-0.5 hover:scale-105 active:translate-y-0">
@@ -180,14 +180,26 @@
                         </div>
 
                         <!-- Transición -->
-                        <div class="flex gap-3 mt-16 pt-6 border-t border-base-200/60">
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                                <Icon icon="ph:chat-circle-duotone" class="text-primary text-sm" />
+                        <a
+                            href="#comunidad"
+                            @click.prevent="scrollASeccion('comunidad')"
+                            class="group flex gap-3 mt-16 pt-6 border-t border-base-200/60 text-left"
+                        >
+                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/20 transition-colors">
+                                <Icon icon="ph:arrow-down-duotone" class="text-primary text-sm" />
                             </div>
-                            <p class="text-sm text-base-content/50 italic leading-relaxed">
-                                "Y esta comunidad, ¿cómo se organiza? ¿qué vida tiene?"
-                            </p>
-                        </div>
+                            <div>
+                                <span class="block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-1 font-display">
+                                    Siguiente
+                                </span>
+                                <p class="text-sm text-base-content/50 italic leading-relaxed group-hover:text-base-content/70 transition-colors">
+                                    ¿Cómo se organiza esta comunidad?
+                                </p>
+                                <span class="block mt-1 text-xs font-bold uppercase tracking-widest text-primary group-hover:text-base-content transition-colors">
+                                    Vida comunitaria →
+                                </span>
+                            </div>
+                        </a>
                     </article>
 
                     <!-- Comunidad -->
@@ -257,14 +269,26 @@
                         </div>
 
                         <!-- Transición -->
-                        <div class="flex gap-3 mt-16 pt-6 border-t border-base-200/60">
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                                <Icon icon="ph:chat-circle-duotone" class="text-primary text-sm" />
+                        <a
+                            href="#donde-estamos"
+                            @click.prevent="scrollASeccion('donde-estamos')"
+                            class="group flex gap-3 mt-16 pt-6 border-t border-base-200/60 text-left"
+                        >
+                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/20 transition-colors">
+                                <Icon icon="ph:arrow-down-duotone" class="text-primary text-sm" />
                             </div>
-                            <p class="text-sm text-base-content/50 italic leading-relaxed">
-                                "Todo esto suena bien… ¿dónde puedo encontraros?"
-                            </p>
-                        </div>
+                            <div>
+                                <span class="block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-1 font-display">
+                                    Siguiente
+                                </span>
+                                <p class="text-sm text-base-content/50 italic leading-relaxed group-hover:text-base-content/70 transition-colors">
+                                    Todo esto suena bien… ¿dónde puedo encontraros?
+                                </p>
+                                <span class="block mt-1 text-xs font-bold uppercase tracking-widest text-primary group-hover:text-base-content transition-colors">
+                                    Dónde estamos →
+                                </span>
+                            </div>
+                        </a>
                     </article>
 
                     <!-- Dónde estamos -->
@@ -308,14 +332,26 @@
                         </div>
 
                         <!-- Transición -->
-                        <div class="flex gap-3 mt-16 pt-6 border-t border-base-200/60">
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                                <Icon icon="ph:chat-circle-duotone" class="text-primary text-sm" />
+                        <a
+                            href="#testimonios"
+                            @click.prevent="scrollASeccion('testimonios')"
+                            class="group flex gap-3 mt-16 pt-6 border-t border-base-200/60 text-left"
+                        >
+                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/20 transition-colors">
+                                <Icon icon="ph:arrow-down-duotone" class="text-primary text-sm" />
                             </div>
-                            <p class="text-sm text-base-content/50 italic leading-relaxed">
-                                "¿Y qué dicen los que ya llevan tiempo en el camino?"
-                            </p>
-                        </div>
+                            <div>
+                                <span class="block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-1 font-display">
+                                    Siguiente
+                                </span>
+                                <p class="text-sm text-base-content/50 italic leading-relaxed group-hover:text-base-content/70 transition-colors">
+                                    ¿Y qué dicen los que ya llevan tiempo en el camino?
+                                </p>
+                                <span class="block mt-1 text-xs font-bold uppercase tracking-widest text-primary group-hover:text-base-content transition-colors">
+                                    Testimonios →
+                                </span>
+                            </div>
+                        </a>
                     </article>
 
                     <!-- Testimonios -->
@@ -357,14 +393,26 @@
                         </div>
 
                         <!-- Transición -->
-                        <div class="flex gap-3 mt-16 pt-6 border-t border-base-200/60">
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                                <Icon icon="ph:chat-circle-duotone" class="text-primary text-sm" />
+                        <a
+                            href="#preguntas"
+                            @click.prevent="scrollASeccion('preguntas')"
+                            class="group flex gap-3 mt-16 pt-6 border-t border-base-200/60 text-left"
+                        >
+                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/20 transition-colors">
+                                <Icon icon="ph:arrow-down-duotone" class="text-primary text-sm" />
                             </div>
-                            <p class="text-sm text-base-content/50 italic leading-relaxed">
-                                "Tengo algunas dudas todavía…"
-                            </p>
-                        </div>
+                            <div>
+                                <span class="block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-1 font-display">
+                                    Siguiente
+                                </span>
+                                <p class="text-sm text-base-content/50 italic leading-relaxed group-hover:text-base-content/70 transition-colors">
+                                    Tengo algunas dudas todavía…
+                                </p>
+                                <span class="block mt-1 text-xs font-bold uppercase tracking-widest text-primary group-hover:text-base-content transition-colors">
+                                    Preguntas frecuentes →
+                                </span>
+                            </div>
+                        </a>
                     </article>
 
                     <!-- Preguntas frecuentes -->
