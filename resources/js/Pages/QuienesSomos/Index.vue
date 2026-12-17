@@ -1,18 +1,27 @@
 <template>
+    <PageEx image="/almacen/medios/paginas/quienes_somos2.jpg">
+
+    <template #header>
+    <div class="flex justify-between mb-4">
+            <span></span>
+            <Share />
+        </div>
+
+        <div class="container max-w-lg mx-auto text-center mb-48">
+                    <h1 class="text-shadow-[0_0_10px_rgba(239,250,255,1),0_0_20px_rgba(239,250,255,1),0_0_40px_rgba(239,250,255,1),0_0_80px_rgba(239,250,255,1),0_0_120px_rgba(239,250,255,1),0_0_10px_rgba(255,255,255,1)]">QUIÉNES Somos</h1>
+                </div>
+    </template>
+
     <Sections height="550">
 
         <!-- 1. Hero -->
         <Section>
             <div class="container mx-auto px-4 py-24 md:py-32">
                 <div class="text-center max-w-5xl mx-auto">
-                    <span class="inline-block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-6 font-display">
-                        Quiénes Somos
-                    </span>
-
-                    <h1 class="text-5xl sm:text-6xl lg:text-7xl font-display font-black leading-[1.08] tracking-tight text-balance">
+                    <h2>
                         Personas como tú,
                         <span class="text-primary">en busca de respuestas</span>
-                    </h1>
+                    </h2>
 
                     <p class="text-base sm:text-lg text-base-content/75 max-w-3xl mx-auto mt-8 leading-relaxed">
                         Gente corriente de todas las edades y procedencias, unida por una misma inquietud:
@@ -409,6 +418,7 @@
         </Section>
 
     </Sections>
+</PageEx>
 </template>
 
 <script setup>

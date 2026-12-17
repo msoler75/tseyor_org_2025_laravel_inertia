@@ -1,14 +1,16 @@
 <template>
+<PageEx image="/almacen/medios/paginas/filosofia2.jpg">
 
-<div class="absolute top-0 right-0 w-full h-96 opacity-30 pointer-events-none z--10">
-    <img src="/almacen/medios/paginas/filosofia2_dark.png" class="w-full h-full object-cover" alt="" />
-    <div class="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-base-200"></div>
-</div>
-
-    <div class="container flex justify-between mx-auto px-4 py-8 md:py-12">
+    <template #header>
+   <div class="flex justify-between mb-4">
         <span></span>
         <Share />
     </div>
+
+     <div class="container max-w-lg mx-auto text-center  mb-48">
+                <h1 class="text-shadow-[0_0_10px_rgba(239,250,255,1),0_0_20px_rgba(239,250,255,1)]">Filosofía TSEYOR</h1>
+            </div>
+        </template>
 
     <Sections height="550" class="z-10 relative">
 
@@ -16,11 +18,8 @@
         <Section>
             <div class="container mx-auto px-4 py-24 md:py-32">
                 <div class="text-center max-w-5xl mx-auto">
-                    <span class="inline-block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-6 font-display">
-                        Filosofía TSEYOR
-                    </span>
 
-                    <h1 class="text-5xl sm:text-6xl lg:text-7xl font-display font-black leading-[1.08] tracking-tight text-balance">
+                    <h1 class="font-display font-black leading-[1.08] tracking-tight text-balance">
                         Una visión del despertar
                         <span class="text-primary">humano y cósmico</span>
                     </h1>
@@ -372,7 +371,7 @@
         </Section>
 
     </Sections>
-
+</PageEx>
 </template>
 
 <script setup>

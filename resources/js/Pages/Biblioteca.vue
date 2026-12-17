@@ -1,41 +1,41 @@
 <template>
-    <Page>
+    <PageEx image="/almacen/medios/paginas/biblioteca2c.jpg">
 
-        <PageHeader>
-        <div class="flex justify-between mb-20">
-            <span/>
-            <Share />
-        </div>
+        <template #header>
+            <div class="flex justify-between mb-4">
+                <span/>
+                <Share />
+            </div>
 
-        <!-- Encabezado -->
-         <TitleInfo title="Biblioteca Tseyor" label-info="¿qué es?">
-                <div>La Biblioteca Tseyor es el resultado de más de 1800 diálogos <Referencia r="telepatía">
-                telepáticos</Referencia> con seres humanos de la <Referencia>Confederación de Mundos Habitados
-                de la Galaxia</Referencia>, transmitidos a través de <Referencia>Chac-Mool Puente</Referencia>,
-                <Referencia r="canalización">canalizador</Referencia> de Tseyor.
-                </div>
-                <div>Estas denominadas <q>conversaciones interdimensionales</q> o comunicados se han transcrito en
-                    textos que inspiran libros, monografías, vídeos y audios.</div>
-                <div>Todos los materiales han sido publicados y están preservados por la
-                    <Referencia>Universidad Tseyor de Granada</Referencia> para mantener la integridad del mensaje
-                    original y sus obras impresas están registradas por la asociación <Referencia>TSEYOR Centro de
-                    Estudios Socioculturales</Referencia>.</div>
-         </TitleInfo>
+            <!-- Encabezado -->
+            <TitleInfo title="Biblioteca Tseyor" label-info="¿qué es?" classes="max-w-lg mx-auto text-center flex-col !mb-0"
+            title-classes="text-shadow-[0_0_10px_rgba(239,250,255,1),0_0_20px_rgba(239,250,255,1),0_0_40px_rgba(239,250,255,1),0_0_80px_rgba(239,250,255,1),0_0_120px_rgba(239,250,255,1),0_0_10px_rgba(255,255,255,1)]">
+                    <div>La Biblioteca Tseyor es el resultado de más de 1800 diálogos <Referencia r="telepatía">
+                    telepáticos</Referencia> con seres humanos de la <Referencia>Confederación de Mundos Habitados
+                    de la Galaxia</Referencia>, transmitidos a través de <Referencia>Chac-Mool Puente</Referencia>,
+                    <Referencia r="canalización">canalizador</Referencia> de Tseyor.
+                    </div>
+                    <div>Estas denominadas <q>conversaciones interdimensionales</q> o comunicados se han transcrito en
+                        textos que inspiran libros, monografías, vídeos y audios.</div>
+                    <div>Todos los materiales han sido publicados y están preservados por la
+                        <Referencia>Universidad Tseyor de Granada</Referencia> para mantener la integridad del mensaje
+                        original y sus obras impresas están registradas por la asociación <Referencia>TSEYOR Centro de
+                        Estudios Socioculturales</Referencia>.</div>
+            </TitleInfo>
 
+            <div class="mb-48"/>
+        </template>
 
-         </PageHeader>
-
-        <PageWide>
+        <PageWide class="pb-12">
 
             <!-- Contenedor de Categorías -->
             <GridAppear class="mt-12 grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Categoría: Libros -->
-                <Link :href="seccion.url" v-for="seccion of secciones" :key="seccion.title" class="card bg-base-100 p-6 rounded-lg shadow-md relative group
+                <Link :href="seccion.url" v-for="seccion of seccionesPrincipales" :key="seccion.title" class="rounded-lg border-none shadow-md relative group
                 transition duration-300  hover:shadow-lg antialiased
                 lg:opacity-80 hover:opacity-100
                 ">
-
-
+                <CardContent image-left :image="seccion.image" class="h-full">
                 <h2 class="flex items-center gap-3 text-2xl font-semibold mb-2 group-hover:text-secondary!">
                     <Icon :icon="seccion.icon" />
                     {{ seccion.title }}
@@ -47,23 +47,92 @@
                         seccion.collection ? seccion.collection : seccion.title.toLowerCase() }}</span>
                     <Icon icon="ph-arrow-right" />
                 </div>
+                </CardContent>
                 </Link>
 
             </GridAppear>
 
         </PageWide>
-    </Page>
+
+         <Section class="bg-base-300 mt-12 py-12">
+            <PageWide>
+                <h2>Novedades</h2>
+
+                <GridAppear class="max-w-[100vw] gap-4
+                grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]
+                sm:grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]
+                xl:grid-cols-[repeat(auto-fill,minmax(28rem,1fr))]
+                ">
+                    <CardContent v-for="contenido in novedades" :key="contenido.slug" image-left
+                        :title="contenido.titulo + (contenido.visibilidad == 'B' ? ' (borrador)' : contenido.visibilidad == 'O' ? ' (privado)' : '')"
+                        :draft="contenido.visibilidad != 'P'" :image="contenido.imagen"
+                        :href="'/' + contenido.coleccion + '/' + contenido.slug_ref" :tag="traducir(contenido.coleccion)"
+                        :description="contenido.descripcion" :date="contenido.fecha" class="max-w-full"
+                        description-class="max-h-[15ch]" />
+                </GridAppear>
+
+                <div class="mt-4 flex justify-end"><Link href="/novedades" class="flex gap-2 text-primary font-lora">Ver todas las novedades<ChevronRight/></Link></div>
+           </PageWide>
+        </Section>
+
+        <Section class="mt-12 py-12">
+            <PageWide>
+                <h2>Otros contenidos</h2>
+
+                <GridAppear class="mt-12 grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Categoría: Libros -->
+                    <Link :href="seccion.url" v-for="seccion of seccionesSecundariasComputed" :key="seccion.title" class="card bg-base-100 p-4 rounded-lg shadow-md relative group
+                    transition duration-300  hover:shadow-lg antialiased
+                    lg:opacity-80 hover:opacity-100
+                    ">
+
+                    <h3 class="flex items-center gap-3 text-2xl font-semibold mb-2 group-hover:text-secondary!">
+                        <Icon :icon="seccion.icon" />
+                        {{ seccion.title }}
+                    </h3>
+
+                    <p class="opacity-70 group-hover:opacity-100 mb-4">{{ seccion.descripcion }}</p>
+                    <div class="flex justify-end gap-4 items-center opacity-50 group-hover:opacity-100 mt-auto">
+                        <span :class="seccion.count ? 'opacity-50' : 'opacity-0'">{{ seccion.count }} {{
+                            seccion.collection ? seccion.collection : seccion.title.toLowerCase() }}</span>
+                        <Icon icon="ph-arrow-right" />
+                    </div>
+                    </Link>
+                </GridAppear>
+            </PageWide>
+        </Section>
+
+        <Section class="bg-stone-800 mt-12 py-16">
+            <PageWide class="text-center">
+
+                <h3 class="font-monserrat leading-[1.05] text-[clamp(20px,3.3vw,66px)] font-extrabold  text-stone-200">Escucha nuestra Radio Tseyor</h3>
+                <p class="text-stone-400">
+                Relájate y sintoniza nuestra radio 24/7 y escucha comunicados, entrevistas y talleres que nutren el espíritu
+                </p>
+
+                <div class="flex justify-center">
+                    <Link class="btn btn-primary" href="/radio">Escucha Radio Tseyor</Link>
+                </div>
+
+                <Image src="/almacen/medios/paginas/biblioteca/escucha_radio_tseyor.png" class="-translate-y-12 rounded-3xl pointer-events-none"/>
+
+            </PageWide>
+        </Section>
+    </PageEx>
 </template>
 
 <script setup>
+import { ChevronRight } from 'lucide-vue-next'
+import traducir from '@/composables/traducciones'
+
 const props = defineProps({
-    stats: Object
+    stats: Object,
+    novedades: Object
 })
 
-
-
-const secciones = ref([
+const seccionesPrincipales = ref([
     {
+        image: '/almacen/medios/paginas/biblioteca/comunicados.jpg',
         title: 'Comunicados',
         descripcion: 'Transcripciones y audios de las conversaciones interdimensionales mantenidas con los hermanos del cosmos. Descubre los mensajes y enseñanzas compartidos por nuestros guías estelares.',
         url: route('comunicados'),
@@ -71,6 +140,7 @@ const secciones = ref([
         count: computed(() => props.stats ? props.stats.comunicados : 0)
     },
     {
+         image: '/almacen/medios/paginas/biblioteca/libros.jpg',
         title: 'Libros',
         descripcion: 'Explora nuestra colección de libros que contienen material genuino de Tseyor. Profundiza en los conocimientos y enseñanzas de nuestra filosofía.',
         url: route('libros'),
@@ -78,6 +148,7 @@ const secciones = ref([
         count: computed(() => props.stats ? props.stats.libros : 0)
     },
     {
+         image: '/almacen/medios/paginas/biblioteca/audios.jpg',
         title: 'Audios',
         descripcion: 'Sumérgete en nuestros talleres, meditaciones, cuentos y canciones. Disfruta de estos recursos auditivos y viaja por el universo.',
         url: route('audios'),
@@ -85,19 +156,22 @@ const secciones = ref([
         count: computed(() => props.stats ? props.stats.audios : 0)
     },
     {
+         image: '/almacen/medios/paginas/biblioteca/videos.jpg',
         title: 'Vídeos',
         url: route('videos'),
         descripcion: 'Visita nuestro canal de YouTube y descubre los vídeos que comparten las actividades, eventos y enseñanzas de Tseyor.',
         icon: "ph:youtube-logo-duotone",
         count: computed(() => props.stats ? props.stats.videos : 0)
     },
+])
+
+const seccionesSecundarias = ref([
     {
         title: 'Meditaciones',
         url: route('meditaciones'),
         descripcion: 'Encuentra guías de meditación y talleres en texto y audio que te ayudarán a conectar con tu esencia interior.',
         icon: "ph:file-text-duotone",
-        count: computed(() => props.stats ? props.stats.meditaciones : 0)
-
+        count: computed(() => props.stats ? props.stats.meditaciones : 0),
     },
     {
         title: 'Psicografias',
@@ -113,13 +187,15 @@ const secciones = ref([
         icon: 'ph:flower-duotone',
         count: computed(() => props.stats ? props.stats.galerias : 0),
         collection: 'galerías',
+         hidden: true
     },
     {
         title: 'Radio Tseyor',
         url: route('radio'),
         descripcion: 'Sintoniza nuestra radio 24/7 y escucha comunicados, entrevistas y talleres que nutren el espíritu.',
         icon: "ph:radio-duotone",
-        count: 0
+        count: 0,
+        hidden: true
     },
         {
         title: 'Blogs',
@@ -137,4 +213,6 @@ const secciones = ref([
         count: 0
     },
 ])
+
+const seccionesSecundariasComputed = computed(()=> seccionesSecundarias.value.filter(x=>!x.hidden))
 </script>

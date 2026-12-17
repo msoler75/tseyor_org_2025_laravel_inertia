@@ -28,9 +28,11 @@ export default defineConfig({
   server: {
     host: true,
     hmr: {
-      host: 'vite.164.68.107.151.sslip.io',
-      clientPort: 443,
-      protocol: 'wss',
+      // Local: Vite dev server en localhost:5173 (ws).
+      // Para el VPS, volver a: host 'vite.164.68.107.151.sslip.io', clientPort 443, protocol 'wss'
+      host: 'localhost',
+      clientPort: 5173,
+      protocol: 'ws',
     },
     watch: {
       ignored: ['**/vendor/**', '**/storage/**', '**/tests/**', '**/.git/**'],

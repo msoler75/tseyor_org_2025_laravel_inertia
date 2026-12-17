@@ -258,6 +258,13 @@
         @apply leading-none;
     }
 
+.page-extra .page-header h1 {
+    @apply mb-4 font-montserrat font-extrabold uppercase leading-[1.05] text-[clamp(20px,3.3vw,66px)];
+    }
+
+    .page-extra .page-header p {
+        @apply font-lora italic font-light leading-[1.15] my-4 text-[clamp(16px,1.5vw,24px)] text-[#0758a9] text-center;
+    }
 }
 
 

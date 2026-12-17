@@ -1,28 +1,28 @@
 <template>
-    <Page>
+    <PageEx>
 
-        <PageHeader>
-        <div class="flex justify-between mb-20">
-            <Back :href="route('novedades')">Novedades</Back>
-            <div class="flex gap-2">
-                <Share />
-                <AdminLinks modelo="evento" necesita="administrar social"  />
+        <template #header>
+            <div class="flex justify-between mb-4">
+                <Back :href="route('novedades')">Novedades</Back>
+                <div class="flex gap-2">
+                    <Share />
+                    <AdminLinks modelo="evento" necesita="administrar social"  />
+                </div>
             </div>
-        </div>
 
-        <div class="container mx-auto">
-            <h1>Eventos</h1>
-            <p>Cursos y encuentros de la comunidad Tseyor a los que puedes acudir.</p>
-        </div>
+            <div class="container max-w-lg mx-auto text-center">
+                <h1>Eventos</h1>
+                <Ruler/>
+                <p>Cursos y encuentros de la comunidad Tseyor a los que puedes acudir.</p>
+            </div>
+        </template>
 
-        <div class="flex justify-end mb-5">
-            <SearchInput placeholder="Buscar eventos..."/>
-        </div>
+        <PageWide class="pt-4">
+            <div class="flex justify-end mb-5">
+                  <SearchInput placeholder="Buscar eventos..."/>
+              </div>
 
-        </PageHeader>
-
-        <PageWide>
-        <div class="w-full flex gap-5 flex-wrap md:flex-nowrap">
+            <div class="w-full flex gap-5 flex-wrap md:flex-nowrap -translate-y-24">
 
 <!--
     <Categorias v-if="false" :categorias="categorias" :url="route('eventos')" select-breakpoint="md"
@@ -49,7 +49,7 @@
                 </div>
 
                 <div v-if="eventosProximos.length > 0" :class="eventosEnCurso.length > 0 ? 'mt-8' : ''">
-                    <h2 v-if="eventosEnCurso.length > 0" class="text-xl font-semibold mb-4">Próximos eventos</h2>
+                    <h2 v-if="eventosEnCurso.length > 0" class="text-2xl font-semibold mb-4">Próximos eventos</h2>
                     <div class="grid gap-4"
                         :style="{ 'grid-template-columns': `repeat(auto-fill, minmax(min(24rem, 100%), 1fr))` }">
                         <CardEvent v-for="contenido in eventosProximos" :key="contenido.id"
@@ -65,7 +65,7 @@
 
                 <div v-if="eventosPasados.length > 0" class="mt-8">
                     <div class="my-6 border-t border-base-200"></div>
-                    <h2 class="text-xl font-semibold mb-4">Eventos pasados</h2>
+                    <h2 class="text-2xl font-semibold mb-4">Eventos pasados</h2>
                     <div class="grid gap-4"
                         :style="{ 'grid-template-columns': `repeat(auto-fill, minmax(min(24rem, 100%), 1fr))` }">
                         <CardEvent v-for="contenido in eventosPasados" :key="`eventosPasados-${contenido.id}`"
@@ -87,7 +87,7 @@
 
         </div>
         </PageWide>
-    </Page>
+    </PageEx>
 </template>
 
 

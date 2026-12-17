@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Contenido;
 use App\Models\Audio;
 use App\Models\Centro;
 use App\Models\Contacto;
@@ -233,10 +234,23 @@ class PaginasController extends Controller
 
     public function biblioteca()
     {
+
+        // no aparecen en novedades
+        $colecciones_excluidas = ['comunicados', 'eventos', 'audios', 'paginas', 'informes', 'normativas', 'audios', 'meditaciones', 'terminos', /* 'lugares', */ 'guias', 'experiencias'];
+
+        $campos = ['slug_ref', 'titulo', 'imagen', 'descripcion', 'fecha', 'coleccion', 'visibilidad'];
+
+        $novedades = Contenido::select($campos)
+                ->publicado()
+                ->whereNotIn('coleccion', $colecciones_excluidas)
+                ->latest('updated_at')
+                ->take(4)
+                ->get();
+
         return Inertia::render(
             'Biblioteca',
             [
-                'stats' => Cache::remember('stats_biblioteca', now()->addDay(), function () {
+                'stats' => Cache::remember('stats_biblioteca', now()->addDay(), function () use ($novedades){
                     return [
                         'comunicados' => Comunicado::publicado()->count(),
                         'libros' => Libro::publicado()->count(),
@@ -245,8 +259,9 @@ class PaginasController extends Controller
                         'videos' => Video::publicado()->count(),
                         'meditaciones' => Meditacion::publicado()->count(),
                         'psicografias' => Psicografia::count(),
-                            ];
-                }),
+                        ];
+                        }),
+                'novedades' =>$novedades
             ]
         )
             ->withViewData(SEO::get('biblioteca'));

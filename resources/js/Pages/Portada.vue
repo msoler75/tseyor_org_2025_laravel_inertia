@@ -3,18 +3,24 @@
     <section id="hero" class="relative overflow-hidden w-full aspect-[3242/1216] min-h-[300px]">
         <div class="absolute inset-0" :style="estiloFondo(fondoA)"></div>
         <div class="absolute top-[13%] left-1/2 -translate-x-1/2 w-[65%] flex flex-col items-center text-center">
-            <h1 class="font-montserrat font-extrabold leading-[1.05] whitespace-nowrap mb-4 text-[clamp(32px,4.3vw,88px)] text-[#e98a13]">
+            <h1 class="font-montserrat font-extrabold leading-[1.05] whitespace-nowrap mb-2
+
+            text-[clamp(32px,4.3vw,88px)]
+           bg-linear-to-b from-yellow-500 to-secondary bg-clip-text text-transparent
+           "
+            ">
                 MUNDO ARMÓNICO
             </h1>
+
             <div class="font-montserrat font-[700] leading-[1.1] tracking-[0.42em] pl-[0.42em] text-[clamp(26px,3.5vw,72px)] text-[#2471c5]">
                 TSEYOR
             </div>
-            <p class="font-lora italic font-semibold leading-[1.15] mt-[0.15em] mb-[0.65em] text-[clamp(12px,1.6vw,32px)] text-[#0758a9]">
+            <p class="font-lora italic font-semibold leading-[1.15] my-4 text-[clamp(10px,1.4vw,24px)] text-[#0758a9]">
                 Comunicación con los Guías Estelares,<br />
                 autoconocimiento y Sociedades Armónicas.
             </p>
             <div class="flex flex-wrap justify-center gap-[22px]">
-                <Link v-if="hayProximosEventos" href="/eventos" class="flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-primary text-primary-content font-montserrat font-[700] text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                <Link v-if="true||hayProximosEventos" href="/eventos" class="flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-primary text-primary-content font-montserrat font-[700] text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                         aria-hidden="true">
@@ -24,7 +30,7 @@
                     </svg>
                     Eventos
                 </Link>
-                <Link href="/biblioteca" class="flex items-center justify-center gap-2 px-6 py-4 rounded-full font-montserrat font-[700] text-xs uppercase tracking-widest transition-all" :class="hayProximosEventos ? 'bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 hover:bg-base-200 shadow-sm' : 'bg-primary text-primary-content hover:bg-primary/90 shadow-md transform hover:-translate-y-0.5 active:translate-y-0'">
+                <Link href="/biblioteca" class="flex items-center justify-center gap-2 px-6 py-4 rounded-full font-montserrat font-[700] text-xs uppercase tracking-widest transition-all" :class="1||hayProximosEventos ? 'bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 hover:bg-base-200 shadow-sm' : 'bg-primary text-primary-content hover:bg-primary/90 shadow-md transform hover:-translate-y-0.5 active:translate-y-0'">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                         aria-hidden="true">
