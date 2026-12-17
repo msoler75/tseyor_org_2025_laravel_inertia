@@ -24,14 +24,15 @@
                     </h2>
 
                     <p class="text-base sm:text-lg text-base-content/75 max-w-3xl mx-auto mt-8 leading-relaxed">
-                        Gente corriente de todas las edades y procedencias, unida por una misma inquietud:
-                        explorar quiénes somos realmente y hacia dónde vamos como humanidad.
+                        Mundo Armónico TSEYOR es una ONG sin ánimo de lucro que reúne a personas de todas las
+                        edades y procedencias con una misma inquietud: explorar quiénes somos realmente y
+                        hacia dónde vamos como humanidad.
                     </p>
 
                     <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-8">
                         <span class="inline-flex items-center gap-2 text-sm text-base-content/60">
                             <Icon icon="ph:check-circle-duotone" class="w-4 h-4 text-primary" />
-                            Personas diversas
+                            ONG sin ánimo de lucro
                         </span>
                         <span class="inline-flex items-center gap-2 text-sm text-base-content/60">
                             <Icon icon="ph:check-circle-duotone" class="w-4 h-4 text-primary" />
@@ -39,11 +40,11 @@
                         </span>
                         <span class="inline-flex items-center gap-2 text-sm text-base-content/60">
                             <Icon icon="ph:check-circle-duotone" class="w-4 h-4 text-primary" />
-                            En búsqueda
+                            Conocimiento gratuito
                         </span>
                         <span class="inline-flex items-center gap-2 text-sm text-base-content/60">
                             <Icon icon="ph:check-circle-duotone" class="w-4 h-4 text-primary" />
-                            Comunidad abierta
+                            Comunidad de miembros
                         </span>
                         <span class="inline-flex items-center gap-2 text-sm text-base-content/60">
                             <Icon icon="ph:check-circle-duotone" class="w-4 h-4 text-primary" />
@@ -53,16 +54,32 @@
 
                     <div class="max-w-3xl mx-auto mt-10 rounded-3xl bg-gradient-to-br from-primary/[0.07] to-base-100 border border-primary/10 px-7 py-6 sm:px-10 sm:py-8">
                         <p class="text-base-content/75 leading-relaxed">
-                            Sin líderes ni jerarquías. Sin dogmas ni creencias impuestas. Personas que creen en
-                            la <Referencia>unidad en la diversidad</Referencia> y trabajan activamente por
-                            la creación de las <Referencia>Sociedades Armónicas</Referencia>.
+                            Nuestras referencias provienen de los <Referencia>Guías Estelares</Referencia> de la
+                            Confederación de Mundos Habitados de la Galaxia, y las trabajamos desde la
+                            <Referencia>unidad en la diversidad</Referencia>, hacia las <Referencia>Sociedades Armónicas</Referencia>.
                         </p>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4 mt-10">
+                        <Link
+                            :href="route('origenes-de-tseyor')"
+                            class="btn btn-primary px-9 py-4 text-sm font-bold uppercase tracking-wider rounded-full shadow-lg hover:shadow-xl transition-all"
+                        >
+                            Conoce nuestros orígenes
+                            <Icon icon="ph:compass-duotone" class="text-lg" />
+                        </Link>
+                        <Link
+                            :href="route('cursos')"
+                            class="btn btn-secondary px-8 py-4 rounded-full"
+                        >
+                            Ver Curso Holístico
+                        </Link>
                     </div>
 
                     <a
                         href="#chac-mool"
                         @click.prevent="scrollASeccion('chac-mool')"
-                        class="inline-flex items-center gap-2 mt-10 text-xs font-bold uppercase tracking-[0.2em] text-primary hover:text-base-content transition-colors"
+                        class="inline-flex items-center gap-2 mt-8 text-xs font-bold uppercase tracking-[0.2em] text-primary hover:text-base-content transition-colors"
                     >
                         Conocer al canalizador
                         <Icon icon="ph:arrow-down-duotone" class="text-lg" />
@@ -142,13 +159,13 @@
                                     Chac-Mool Puente
                                 </h2>
                                 <p class="text-base-content/75 leading-relaxed mb-4">
-                                    Los comunicados con los Guías Estelares son conversaciones interdimensionales realizadas
-                                    telepáticamente por <strong>Chac-Mool Puente</strong>, canalizador de TSEYOR e
-                                    intermediario entre los dos mundos.
+                                    Los comunicados con los Guías Estelares son conversaciones interdimensionales que
+                                    Chac-Mool Puente canaliza telepáticamente. Lleva más de 40 años preparándose para
+                                    esta labor de intermediario entre los dos mundos: él recibe las transmisiones y las transcribe.
                                 </p>
                                 <p class="text-base-content/75 leading-relaxed mb-6">
-                                    Conversaciones con la Confederación de Mundos Habitados de la Galaxia para impulsar
-                                    sociedades sin líderes y la auténtica libertad del individuo.
+                                    Son comunicados grupales de la Confederación de Mundos Habitados de la Galaxia
+                                    para crear sociedades sin líderes y impulsar la auténtica libertad del individuo.
                                 </p>
                                 <div class="flex flex-col sm:flex-row gap-3">
                                     <Link href="/comunicados" class="btn btn-primary rounded-full px-8 shadow-lg whitespace-nowrap transition-all duration-300 transform hover:-translate-y-0.5 hover:scale-105 active:translate-y-0">
@@ -162,15 +179,6 @@
                             </div>
                         </div>
 
-                        <!-- Transición -->
-                        <div class="flex gap-3 mt-16 pt-6 border-t border-base-200/60">
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                                <Icon icon="ph:chat-circle-duotone" class="text-primary text-sm" />
-                            </div>
-                            <p class="text-sm text-base-content/50 italic leading-relaxed">
-                                "Y esta comunidad, ¿cómo se organiza? ¿qué vida tiene?"
-                            </p>
-                        </div>
                     </article>
 
                     <!-- Comunidad -->
@@ -205,7 +213,7 @@
                         <!-- Blog preview -->
                         <div class="border-t border-base-200/60 pt-10">
                             <div class="flex flex-col sm:flex-row items-baseline justify-between mb-8">
-                                <h3 class="text-xl font-display font-bold tracking-tight">Vida de la comunidad</h3>
+                                <h3 class="text-xl font-display font-bold tracking-tight">Últimas entradas</h3>
                                 <Link href="/entradas" class="text-xs font-bold text-primary flex items-center gap-1 hover:text-base-content transition-colors uppercase tracking-wider">
                                     Ver todo el blog
                                     <ArrowRight class="w-3.5 h-3.5" />
@@ -239,15 +247,6 @@
                             </div>
                         </div>
 
-                        <!-- Transición -->
-                        <div class="flex gap-3 mt-16 pt-6 border-t border-base-200/60">
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                                <Icon icon="ph:chat-circle-duotone" class="text-primary text-sm" />
-                            </div>
-                            <p class="text-sm text-base-content/50 italic leading-relaxed">
-                                "Todo esto suena bien… ¿dónde puedo encontraros?"
-                            </p>
-                        </div>
                     </article>
 
                     <!-- Dónde estamos -->
@@ -290,15 +289,46 @@
                             </div>
                         </div>
 
-                        <!-- Transición -->
-                        <div class="flex gap-3 mt-16 pt-6 border-t border-base-200/60">
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                                <Icon icon="ph:chat-circle-duotone" class="text-primary text-sm" />
-                            </div>
-                            <p class="text-sm text-base-content/50 italic leading-relaxed">
-                                "Tengo algunas dudas todavía…"
+                    </article>
+
+                    <!-- Testimonios -->
+                    <article id="testimonios" class="scroll-mt-24">
+                        <div class="max-w-3xl mb-8">
+                            <span class="inline-block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-4 font-display">
+                                Testimonios
+                            </span>
+                            <h2 class="text-3xl sm:text-4xl font-display font-black tracking-tight text-balance">
+                                Lo cuentan quienes ya están en el camino
+                            </h2>
+                            <p class="text-base-content/75 leading-relaxed mt-4">
+                                Personas de la comunidad comparten su experiencia en este camino de
+                                autodescubrimiento y hermandad.
                             </p>
                         </div>
+
+                        <div v-if="testimonios?.length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <figure v-for="testimonio in testimonios" :key="testimonio.nombre"
+                                class="flex flex-col gap-4 bg-base-100 p-6 rounded-2xl border border-base-200/80 shadow-sm">
+                                <Icon icon="ph:quotes-duotone" class="text-2xl text-primary/60" />
+                                <blockquote class="text-sm text-base-content/70 leading-relaxed grow">
+                                    {{ testimonio.frase }}
+                                </blockquote>
+                                <figcaption class="flex items-center gap-3 pt-3 border-t border-base-200/60">
+                                    <img :src="testimonio.imagen" :alt="testimonio.nombre"
+                                        class="w-10 h-10 rounded-full object-cover bg-base-200" loading="lazy" />
+                                    <div class="min-w-0">
+                                        <span class="block text-sm font-display font-bold truncate">{{ testimonio.nombre }}</span>
+                                        <span class="block text-xs text-base-content/50">{{ testimonio.pais }}</span>
+                                    </div>
+                                </figcaption>
+                            </figure>
+                        </div>
+
+                        <div v-else class="text-center py-12 rounded-2xl bg-base-200/30 border border-dashed border-base-300">
+                            <Icon icon="ph:chat-circle-duotone" class="text-3xl text-base-content/20 mx-auto mb-3" />
+                            <p class="text-sm text-base-content/40">Próximamente compartiremos aquí testimonios de la comunidad.</p>
+                        </div>
+
                     </article>
 
                     <!-- Preguntas frecuentes -->
@@ -320,7 +350,7 @@
                                         <ChevronDown class="w-5 h-5 text-base-content/30 shrink-0 transition-transform group-open:rotate-180" />
                                     </summary>
                                     <p class="mx-5 pb-5 text-sm text-base-content/60 leading-relaxed border-t border-base-200/60 pt-4">
-                                        Somos una comunidad de personas que compartimos un camino de autoconocimiento basado en la filosofía que nos transmiten nuestros Guías Estelares. Sin líderes, sin jerarquías, sin dogmas.
+                                        Somos una comunidad de personas que compartimos un camino de autoconocimiento basado en la filosofía que nos transmiten nuestros Guías Estelares.
                                     </p>
                                 </details>
                                 <details class="group rounded-2xl bg-base-100 border border-base-200/60 [&_summary::-webkit-details-marker]:hidden hover:border-primary/20 transition-colors">
@@ -385,16 +415,12 @@
                         <span class="text-primary">Es un camino que eliges recorrer.</span>
                     </h2>
 
-                    <div class="bg-gradient-to-br from-base-200/80 to-base-100 rounded-3xl p-8 sm:p-10 md:p-14 border border-base-300/30 text-left max-w-4xl mx-auto mt-12 space-y-6">
+                    <div class="bg-gradient-to-br from-base-200/80 to-base-100 rounded-3xl p-8 sm:p-10 md:p-14 border border-base-300/30 text-left max-w-4xl mx-auto mt-12">
                         <p class="text-base-content/75 leading-relaxed text-lg">
-                            No pedimos que creas en nada. Solo que tengas la curiosidad de explorar,
-            la honestidad de cuestionarte y las ganas de compartir con otros que, como tú,
-            buscan respuestas más allá de lo establecido.
-                        </p>
-                        <p class="text-base-content/75 leading-relaxed">
-                            No hay un "primer paso" obligatorio. Puedes empezar por el curso, por la
-                            biblioteca, por un centro, por un comunicado. Cada cual encuentra su puerta.
-                            Lo importante es decidir mirar.
+                            No pedimos que creas en nada: solo curiosidad de explorar, honestidad de cuestionarte
+                            y ganas de compartir con otros que, como tú, exploran las mismas preguntas. Puedes
+                            empezar por el curso, por la biblioteca, por un centro o por un comunicado —cada cual
+                            encuentra su puerta—. Lo importante es decidir mirar.
                         </p>
                     </div>
 
@@ -412,7 +438,16 @@
                         >
                             Conocer el curso
                         </Link>
+                        <Link
+                            :href="route('biblioteca')"
+                            class="btn btn-secondary px-8 py-4 rounded-full"
+                        >
+                            Explorar la biblioteca
+                        </Link>
                     </div>
+                    <p class="text-sm text-base-content/60 mt-6">
+                        Formar parte de la comunidad de miembros de la ONG empieza por el Curso Holístico, gratuito.
+                    </p>
                 </div>
             </div>
         </Section>
@@ -429,6 +464,7 @@ const claves = [
     { ancla: 'chac-mool', titulo: 'Chac-Mool Puente' },
     { ancla: 'comunidad', titulo: 'Vida comunitaria' },
     { ancla: 'donde-estamos', titulo: 'Dónde estamos' },
+    { ancla: 'testimonios', titulo: 'Testimonios' },
     { ancla: 'preguntas', titulo: 'Preguntas frecuentes' },
 ]
 
@@ -484,6 +520,10 @@ import { Link } from '@inertiajs/vue3'
 
 defineProps({
     entradasRecientes: {
+        type: Array,
+        default: () => [],
+    },
+    testimonios: {
         type: Array,
         default: () => [],
     },
