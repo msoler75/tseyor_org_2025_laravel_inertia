@@ -32,4 +32,7 @@ y el spec `/quienes-somos` de `REDISENO.md` (líneas 477-760).
 
 ## Progreso
 - Creado: 2026-12-16 (antes de la primera escritura de código).
-- Commit: pendiente.
+- T1-T6 completados: 2026-12-16.
+- Verificación: `php -l` (3 archivos) OK; `npm test` 47/47; `npm run build` ✓ (28.9s).
+- RDD assess: `medium` / `under_budget` / `review_due: false` (sin ceremonia de review).
+- Commit: `19a648e9` — `feat(quienes-somos): pase de copy segun ideario — ONG en texto principal, CTAs y testimonios reales` (push `86a97a87..19a648e9`).
