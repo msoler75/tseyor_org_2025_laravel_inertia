@@ -62,6 +62,7 @@ use App\Models\Inscripcion;
 use App\Models\Setting;
 use App\Pigmalion\SEO;
 use App\Services\MuularElectronico;
+use App\Services\Testimonios;
 use App\Services\TseyorCanva;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
@@ -272,6 +273,7 @@ Route::get('quienes-somos', function () {
                 'descripcion' => $e->descripcion,
                 'fecha' => $e->published_at ? date('j M Y', strtotime($e->published_at)) : '',
             ]),
+        'testimonios' => array_slice(Testimonios::all(), 0, 3),
     ])
         ->withViewData(SEO::get('quienes-somos'));
 })->name('quienes-somos');
