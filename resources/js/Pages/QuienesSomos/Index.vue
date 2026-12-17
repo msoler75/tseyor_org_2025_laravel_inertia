@@ -179,27 +179,6 @@
                             </div>
                         </div>
 
-                        <!-- Transición -->
-                        <a
-                            href="#comunidad"
-                            @click.prevent="scrollASeccion('comunidad')"
-                            class="group flex gap-3 mt-16 pt-6 border-t border-base-200/60 text-left"
-                        >
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/20 transition-colors">
-                                <Icon icon="ph:arrow-down-duotone" class="text-primary text-sm" />
-                            </div>
-                            <div>
-                                <span class="block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-1 font-display">
-                                    Siguiente
-                                </span>
-                                <p class="text-sm text-base-content/50 italic leading-relaxed group-hover:text-base-content/70 transition-colors">
-                                    ¿Cómo se organiza esta comunidad?
-                                </p>
-                                <span class="block mt-1 text-xs font-bold uppercase tracking-widest text-primary group-hover:text-base-content transition-colors">
-                                    Vida comunitaria →
-                                </span>
-                            </div>
-                        </a>
                     </article>
 
                     <!-- Comunidad -->
@@ -268,27 +247,6 @@
                             </div>
                         </div>
 
-                        <!-- Transición -->
-                        <a
-                            href="#donde-estamos"
-                            @click.prevent="scrollASeccion('donde-estamos')"
-                            class="group flex gap-3 mt-16 pt-6 border-t border-base-200/60 text-left"
-                        >
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/20 transition-colors">
-                                <Icon icon="ph:arrow-down-duotone" class="text-primary text-sm" />
-                            </div>
-                            <div>
-                                <span class="block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-1 font-display">
-                                    Siguiente
-                                </span>
-                                <p class="text-sm text-base-content/50 italic leading-relaxed group-hover:text-base-content/70 transition-colors">
-                                    Todo esto suena bien… ¿dónde puedo encontraros?
-                                </p>
-                                <span class="block mt-1 text-xs font-bold uppercase tracking-widest text-primary group-hover:text-base-content transition-colors">
-                                    Dónde estamos →
-                                </span>
-                            </div>
-                        </a>
                     </article>
 
                     <!-- Dónde estamos -->
@@ -331,27 +289,6 @@
                             </div>
                         </div>
 
-                        <!-- Transición -->
-                        <a
-                            href="#testimonios"
-                            @click.prevent="scrollASeccion('testimonios')"
-                            class="group flex gap-3 mt-16 pt-6 border-t border-base-200/60 text-left"
-                        >
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/20 transition-colors">
-                                <Icon icon="ph:arrow-down-duotone" class="text-primary text-sm" />
-                            </div>
-                            <div>
-                                <span class="block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-1 font-display">
-                                    Siguiente
-                                </span>
-                                <p class="text-sm text-base-content/50 italic leading-relaxed group-hover:text-base-content/70 transition-colors">
-                                    ¿Y qué dicen los que ya llevan tiempo en el camino?
-                                </p>
-                                <span class="block mt-1 text-xs font-bold uppercase tracking-widest text-primary group-hover:text-base-content transition-colors">
-                                    Testimonios →
-                                </span>
-                            </div>
-                        </a>
                     </article>
 
                     <!-- Testimonios -->
@@ -392,27 +329,6 @@
                             <p class="text-sm text-base-content/40">Próximamente compartiremos aquí testimonios de la comunidad.</p>
                         </div>
 
-                        <!-- Transición -->
-                        <a
-                            href="#preguntas"
-                            @click.prevent="scrollASeccion('preguntas')"
-                            class="group flex gap-3 mt-16 pt-6 border-t border-base-200/60 text-left"
-                        >
-                            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/20 transition-colors">
-                                <Icon icon="ph:arrow-down-duotone" class="text-primary text-sm" />
-                            </div>
-                            <div>
-                                <span class="block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-1 font-display">
-                                    Siguiente
-                                </span>
-                                <p class="text-sm text-base-content/50 italic leading-relaxed group-hover:text-base-content/70 transition-colors">
-                                    Tengo algunas dudas todavía…
-                                </p>
-                                <span class="block mt-1 text-xs font-bold uppercase tracking-widest text-primary group-hover:text-base-content transition-colors">
-                                    Preguntas frecuentes →
-                                </span>
-                            </div>
-                        </a>
                     </article>
 
                     <!-- Preguntas frecuentes -->

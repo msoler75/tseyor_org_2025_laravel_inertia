@@ -41,9 +41,14 @@ y el spec `/quienes-somos` de `REDISENO.md` (líneas 477-760).
 - [x] T7 — Transiciones entre secciones convertidas en enlaces navegables
        (eyebrow "Siguiente" + gancho sin comillas + destino con flecha), ya que
        el spec (REDISENO:169) pide elementos visuales de conexión, no citas.
+       → **revertido (T10)**: el usuario rechazó el formato "Siguiente" y pidió
+       eliminar por completo los encadenadores de sección; la navegación la cubre
+       el nav lateral `claves`.
 - [x] T8 — Copy Chac-Mool sin ambigüedad de liderazgo: rol definido por función
        ("él recibe las transmisiones y las transcribe"), autoridad ubicada en los
        Guías Estelares, cero negaciones (marco REDISENO:590 "nuestro hermano/labor").
 - [x] T9 — Testimonios aleatorios por carga (shuffle server-side de 3 sobre 15),
        respetando spec (REDISENO:407 "evitar carruseles automáticos rápidos").
+- [x] T10 — Los 4 bloques de transición eliminados por completo del template.
 - Verificación ronda 2: `php -l` OK; `npm test` 47/47; `npm run build` ✓ (18.0s).
+- Verificación T10: `npm test` 47/47; `npm run build` ✓ (27.9s); grep 0 "Siguiente"/0 "Transición".
