@@ -25,12 +25,13 @@
                     </h1>
 
                     <p class="text-base sm:text-lg text-base-content/80 max-w-3xl mx-auto mt-8 leading-relaxed">
-                        Reunimos a personas implicadas en el proyecto TSEYOR que colaboran, cada una desde sus capacidades,
-                        para impulsar ayuda humanitaria, formación, acompañamiento y cooperación.
+                        Mundo Armónico TSEYOR es una ONG sin ánimo de lucro. Reunimos a sus miembros, personas
+                        implicadas en el proyecto que colaboran, cada una desde sus capacidades, para impulsar
+                        ayuda humanitaria, formación, acompañamiento y cooperación.
                     </p>
 
                     <p class="text-base text-base-content/70 max-w-2xl mx-auto mt-4 leading-relaxed">
-                        Todos aportamos y todos seguimos aprendiendo. La filosofía se hace visible en la forma de servir,
+                        La filosofía se hace visible en la forma de servir,
                         relacionarnos y trabajar juntos por el bien común.
                     </p>
 
@@ -116,8 +117,9 @@
                         </h2>
 
                         <p class="text-base-content/80 leading-relaxed max-w-3xl mb-10">
-                            Entendemos la ayuda de una manera integral: atender necesidades concretas y, al mismo tiempo,
-                            favorecer el desarrollo humano, la autonomía, el equilibrio y el hermanamiento.
+                            Nuestra idea de ayuda es integral: promover el desarrollo humano, el despertar interior
+                            y la ayuda humanitaria en su vertiente material y espiritual, desde el conocimiento
+                            gratuito y la participación de los miembros.
                         </p>
 
                         <div class="grid sm:grid-cols-2 gap-5 max-w-3xl">
@@ -150,12 +152,11 @@
                     <!-- Proyectos -->
                     <article id="proyectos" class="scroll-mt-24">
                         <h2 class="text-3xl sm:text-4xl font-display font-black leading-[1.1] tracking-tight mb-6 text-balance">
-                            Distintas formas de una misma labor
+                            Lo que hacemos hoy
                         </h2>
 
                         <p class="text-base-content/80 leading-relaxed max-w-3xl mb-10">
-                            Las iniciativas cambian y crecen según las necesidades y las personas que participan, pero todas
-                            comparten un mismo sentido de servicio.
+                            Más allá de los fines, esto es lo que la comunidad mantiene en marcha.
                         </p>
 
                         <div class="grid sm:grid-cols-2 gap-5 max-w-3xl">
@@ -237,7 +238,7 @@
                             <Icon icon="ph:heart-duotone" class="text-lg" />
                         </Link>
                         <Link
-                            :href="route('cursos.inscripcion.nueva')"
+                            :href="route('contactos')"
                             class="btn rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs uppercase tracking-widest"
                         >
                             Quiero colaborar
@@ -271,7 +272,7 @@ const ongImages = Array.from({ length: 6 }, (_, i) => `/almacen/medios/portada/o
 
 const claves = [
     { ancla: 'mision', titulo: 'Nuestra misión' },
-    { ancla: 'proyectos', titulo: 'Proyectos activos' },
+    { ancla: 'proyectos', titulo: 'Lo que hacemos hoy' },
     { ancla: 'voluntariado', titulo: 'Voluntariado' },
 ]
 
@@ -338,47 +339,47 @@ defineProps({
 
 const ambitos = [
     {
-        titulo: 'Ayuda y acompañamiento',
-        texto: 'Apoyamos a personas y comunidades mediante recursos, alimentos, presencia cercana y acciones solidarias.',
+        titulo: 'Ayuda humanitaria',
+        texto: 'Promover la ayuda y el acompañamiento a personas y comunidades, en su vertiente material y espiritual.',
         icono: 'ph:hand-heart-duotone',
     },
     {
         titulo: 'Formación y divulgación',
-        texto: 'Compartimos conocimientos, talleres y materiales que favorecen el autoconocimiento y el desarrollo humano.',
+        texto: 'Difundir conocimiento gratuito, talleres y actividades que favorezcan el autoconocimiento y el desarrollo humano.',
         icono: 'ph:book-open-duotone',
     },
     {
         titulo: 'Salud, alimentación y equilibrio',
-        texto: 'Impulsamos iniciativas relacionadas con el bienestar integral, la alimentación y la sanación y autosanación.',
+        texto: 'Fomentar el bienestar integral: salud, alimentación consciente y equilibrio.',
         icono: 'ph:heartbeat-duotone',
     },
     {
         titulo: 'Cooperación y comunidad',
-        texto: 'Creamos espacios de encuentro y redes de colaboración basadas en el respeto, la hermandad y el bien común.',
+        texto: 'Crear espacios de encuentro y redes de colaboración basadas en el respeto, la hermandad y el bien común.',
         icono: 'ph:users-three-duotone',
     },
 ]
 
 const proyectos = [
     {
-        titulo: 'Encuentro y hermanamiento',
-        texto: 'Reuniones, convivencias y espacios en los que compartir experiencias, necesidades e iniciativas.',
+        titulo: 'Conocimiento libre',
+        texto: 'Biblioteca con libros y audios de libre descarga, comunicados y el Curso Holístico abierto a todos.',
+        icono: 'ph:book-open-duotone',
+    },
+    {
+        titulo: 'Comunidad y encuentros',
+        texto: 'Centros locales y encuentros presenciales y virtuales para compartir experiencias y estudiar la filosofía juntos.',
         icono: 'ph:users-duotone',
     },
     {
-        titulo: 'Formación, divulgación y creatividad',
-        texto: 'Cursos, talleres, publicaciones y actividades de arte, ciencia y expresión al servicio del desarrollo humano.',
+        titulo: 'Formación y divulgación',
+        texto: 'Cursos gratuitos, talleres, traducciones y publicaciones al servicio del desarrollo humano.',
         icono: 'ph:graduation-cap-duotone',
     },
     {
-        titulo: 'Salud y acompañamiento',
-        texto: 'Prácticas y espacios orientados al equilibrio, la sanación y autosanación y el apoyo cercano entre personas.',
-        icono: 'ph:shield-check-duotone',
-    },
-    {
-        titulo: 'Ayuda solidaria y cooperación',
-        texto: 'Alimentos, recursos y redes de colaboración para responder a necesidades concretas y apoyar proyectos comunitarios.',
-        icono: 'ph:globe-duotone',
+        titulo: 'Voluntariado y trabajo en equipo',
+        texto: 'Comisiones autogestionadas de difusión, centros, tecnología y ayuda humanitaria, donde cada persona aporta desde su talento.',
+        icono: 'ph:hand-heart-duotone',
     },
 ]
 </script>
