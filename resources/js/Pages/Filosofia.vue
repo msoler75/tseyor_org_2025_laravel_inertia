@@ -158,7 +158,14 @@
                             </p>
 
                         </div>
+
+                        <div class="w-full flex justify-center">
+                            <Image src="/almacen/medios/paginas/filosofia_meditacion_cr.png" class="h-[60vh]"/>
+                        </div>
+
                     </article>
+
+                    
 
                     <!-- Naturaleza del ser humano -->
                     <article id="naturaleza-humana" class="scroll-mt-24">
@@ -323,11 +330,16 @@
                     </article>
                 </div>
             </div>
+
+            <div class="w-full flex justify-center">
+                <Image src="/almacen/medios/paginas/filosofia_planta.png" class="h-[60vh]"/>
+            </div>
+
         </div>
 
         <!-- 7. Invitación final -->
         <Section>
-            <div class="container mx-auto px-4 py-24 md:py-32">
+            <div class="container mx-auto px-4 pb-24 md:pb-32">
                 <div class="max-w-5xl mx-auto text-center">
                     <span class="inline-block text-xs font-bold uppercase tracking-[0.3em] text-primary/60 mb-6 font-display">
                         Una invitación abierta
