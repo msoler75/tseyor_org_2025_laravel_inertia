@@ -52,3 +52,10 @@ y el spec `/quienes-somos` de `REDISENO.md` (líneas 477-760).
 - [x] T10 — Los 4 bloques de transición eliminados por completo del template.
 - Verificación ronda 2: `php -l` OK; `npm test` 47/47; `npm run build` ✓ (18.0s).
 - Verificación T10: `npm test` 47/47; `npm run build` ✓ (27.9s); grep 0 "Siguiente"/0 "Transición".
+
+## Resultado de revisión (RDD)
+- Assess slice `86a97a87..89ab8cf0` (5 archivos, 406 líneas): `medium` /
+  `slice_budget_reached` → preflight STATUS → consentimiento v3 presentado.
+- **Outcome: declined** por el usuario (opción 2, `declined_this_candidate`,
+  lineage `review-455d1c60358c9e69` cancelado sin registro). Solo este candidato;
+  las revisiones futuras siguen activas. La entrega sigue política ordinaria del repo.
