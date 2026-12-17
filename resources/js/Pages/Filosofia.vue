@@ -19,13 +19,14 @@
             <div class="container mx-auto px-4 py-24 md:py-32">
                 <div class="text-center max-w-5xl mx-auto">
 
-                    <h1 class="font-display font-black leading-[1.08] tracking-tight text-balance">
+                    <h2 class="font-display font-black leading-[1.08] tracking-tight text-balance">
                         Una visión del despertar
                         <span class="text-primary">humano y cósmico</span>
-                    </h1>
+                    </h2>
 
                     <p class="text-base sm:text-lg text-base-content/75 max-w-3xl mx-auto mt-8 leading-relaxed">
-                        La filosofía TSEYOR reúne las referencias transmitidas por los
+                        La filosofía TSEYOR, una filosofía de las estrellas, reúne las referencias
+                        transmitidas por los
                         <strong>Guías Estelares de la Confederación de Mundos Habitados de la Galaxia</strong>
                         acerca del ser humano, su origen, el momento de transformación que vive nuestro planeta
                         y las posibilidades de evolución de nuestra consciencia.
@@ -39,10 +40,26 @@
                         </p>
                     </div>
 
+                    <div class="flex flex-wrap justify-center gap-4 mt-10">
+                        <Link
+                            :href="route('cursos')"
+                            class="btn btn-primary px-9 py-4 text-sm font-bold uppercase tracking-wider rounded-full shadow-lg hover:shadow-xl transition-all"
+                        >
+                            Curso gratuito
+                            <Icon icon="ph:graduation-cap-duotone" class="text-lg" />
+                        </Link>
+                        <Link
+                            :href="route('biblioteca')"
+                            class="btn btn-secondary px-8 py-4 rounded-full"
+                        >
+                            Explorar la biblioteca
+                        </Link>
+                    </div>
+
                     <a
                         href="#vision-general"
                         @click.prevent="scrollAVision"
-                        class="inline-flex items-center gap-2 mt-10 text-xs font-bold uppercase tracking-[0.2em] text-primary hover:text-base-content transition-colors"
+                        class="inline-flex items-center gap-2 mt-8 text-xs font-bold uppercase tracking-[0.2em] text-primary hover:text-base-content transition-colors"
                     >
                         Descubrir la visión general
                         <Icon icon="ph:arrow-down-duotone" class="text-lg" />
@@ -124,21 +141,15 @@
                             <p class="text-lg text-base-content/80">
                                 Según los Guías Estelares, la humanidad se encuentra al final de un ciclo evolutivo
                                 y ante una profunda transformación de la consciencia. Este proceso forma parte del
-                                <strong>Plan Cósmico para la Tierra 1914-2054</strong> y conduce hacia una auténtica
-                                <strong>revolución de los sentidos y de la consciencia</strong>.
+                                <strong>Plan Cósmico para la Tierra 1914-2054</strong> y no es solo un cambio exterior,
+                                tecnológico o social: transforma nuestra forma de pensar, sentir y comprender la realidad.
                             </p>
 
                             <p>
-                                Los Guías Estelares anuncian la llegada del <strong>Rayo Sincronizador</strong>,
+                                Este mensaje anuncia la llegada del <strong>Rayo Sincronizador</strong>,
                                 una energía cósmica que elevará la vibración del universo y favorecerá un salto evolutivo.
-                                No se trataría únicamente de un cambio exterior, tecnológico o social, sino de una
-                                transformación profunda de nuestra forma de pensar, sentir y comprender la realidad.
-                            </p>
-
-                            <p>
-                                Los Guías de la Confederación acompañan a la humanidad aportando información,
-                                herramientas y referencias. Sin embargo, respetan completamente nuestro libre albedrío:
-                                no pueden realizar el trabajo por nosotros ni imponer el despertar.
+                                Viene acompañado de información, herramientas y referencias, pero respeta nuestro
+                                libre albedrío: nadie puede realizar el trabajo por nosotros ni imponer el despertar.
                             </p>
 
                             <p>
@@ -198,12 +209,10 @@
                                 <div class="flex gap-5 items-start">
                                     <Icon icon="ph:sparkle-duotone" class="text-3xl text-primary shrink-0 mt-1" />
                                     <p class="text-base-content/75">
-                                        Los Guías Estelares hablan también de capacidades hoy latentes: la extrapolación
-                                        del pensamiento, la navegación consciente por otras realidades, la clarividencia,
-                                        la regeneración del cuerpo y una creatividad capaz de actuar desde el mundo
-                                        adimensional. Es el proceso que TSEYOR denomina <strong>especialización</strong>:
-                                        el desarrollo consciente de esas facultades superiores, orientado al bien común
-                                        y a la transformación de uno mismo y del entorno.
+                                        El mensaje menciona también capacidades hoy latentes: la extrapolación
+                                        del pensamiento, la navegación consciente por otras realidades, la clarividencia
+                                        o la regeneración del cuerpo. Es el proceso que TSEYOR denomina <strong>especialización</strong>:
+                                        el desarrollo consciente de esas facultades, orientado al bien común.
                                     </p>
                                 </div>
                             </div>
@@ -231,7 +240,6 @@
                         </div>
 
                         <p class="text-base-content/75 mb-8 leading-relaxed max-w-3xl">
-                            El conocimiento intelectual de estas ideas no constituye por sí solo el despertar.
                             La propuesta es convertir la información recibida en experiencia consciente.
                         </p>
 
@@ -252,9 +260,6 @@
                                 los sueños, la extrapolación mental y otras herramientas transmitidas en TSEYOR.
                                 Sin embargo, ninguna técnica sustituye a la autoobservación cotidiana, la sinceridad y la
                                 transformación del propio pensamiento.
-                            </p>
-                            <p class="text-lg font-display font-bold text-primary mt-7">
-                                Conocer, experimentar, contrastar y obtener las propias conclusiones.
                             </p>
                         </div>
 
@@ -332,16 +337,13 @@
                         <span class="text-primary">Se trata de descubrir.</span>
                     </h2>
 
-                    <div class="bg-gradient-to-br from-base-200/80 to-base-100 rounded-3xl p-8 sm:p-10 md:p-14 border border-base-300/30 text-left max-w-4xl mx-auto mt-12 space-y-6">
+                    <div class="bg-gradient-to-br from-base-200/80 to-base-100 rounded-3xl p-8 sm:p-10 md:p-14 border border-base-300/30 text-left max-w-4xl mx-auto mt-12">
                         <p class="text-base-content/75 leading-relaxed text-lg">
                             TSEYOR ofrece una visión amplia del ser humano y del universo. Sus referencias pueden
-                            resultar nuevas, sorprendentes o difíciles de comprender inicialmente. No se pide aceptarlas
-                            de antemano ni renunciar al propio discernimiento.
-                        </p>
-                        <p class="text-base-content/75 leading-relaxed">
-                            La invitación es a conocerlas, mantenerlas como una posibilidad y emprender un proceso personal
-                            de interiorización y experimentación. Porque el verdadero conocimiento no nace de repetir lo que
-                            otros afirman, sino de descubrirlo conscientemente en uno mismo.
+                            resultar nuevas, sorprendentes o difíciles de comprender al principio: no se pide
+                            aceptarlas, sino conocerlas y mantenerlas como una posibilidad. Porque el verdadero
+                            conocimiento no nace de repetir lo que otros afirman, sino de descubrirlo
+                            conscientemente en uno mismo.
                         </p>
                     </div>
 
@@ -360,12 +362,26 @@
                             <Icon icon="ph:list-dashes-duotone" class="text-lg" />
                         </Link>
                         <Link
+                            :href="route('cursos')"
+                            class="btn btn-secondary px-8 py-4 rounded-full"
+                        >
+                            Curso gratuito
+                            <Icon icon="ph:graduation-cap-duotone" class="text-lg" />
+                        </Link>
+                        <Link
                             :href="route('biblioteca')"
                             class="btn btn-secondary px-8 py-4 rounded-full"
                         >
+                            <span class="badge badge-sm badge-outline">Descarga libre</span>
                             Explorar la biblioteca
                         </Link>
                     </div>
+                    <p class="text-sm text-base-content/60 mt-6">
+                        ¿Una palabra nueva?
+                        <Link :href="route('terminos')" class="text-primary font-medium hover:underline">
+                            Consulta el glosario de términos
+                        </Link>.
+                    </p>
                 </div>
             </div>
         </Section>
@@ -430,22 +446,18 @@ const claves = [
     {
         ancla: 'mensaje-cosmico',
         titulo: 'El cambio de era',
-        resumen: 'El mensaje de los Guías Estelares, el Plan Cósmico y la revolución de la consciencia.',
     },
     {
         ancla: 'naturaleza-humana',
         titulo: 'Quiénes somos realmente',
-        resumen: 'El ser humano como ser cósmico, multidimensional y conectado con el Absoluto.',
     },
     {
         ancla: 'comprobacion',
         titulo: 'El camino de autodescubrimiento',
-        resumen: 'Autoobservación, experimentación y verificación personal de las referencias.',
     },
     {
         ancla: 'sociedades-armonicas',
         titulo: 'Hacia las Sociedades Armónicas',
-        resumen: 'Hermandad, unidad en la diversidad y el camino hacia las Sociedades Armónicas.',
     },
 ]
 
@@ -455,7 +467,7 @@ const ideasMomento = [
     'Plan Cósmico',
     'Final de ciclo',
     'Rayo Sincronizador',
-    'Salto cuántico',
+    'Salto evolutivo',
 ]
 
 const ideasNaturaleza = [
@@ -477,7 +489,6 @@ const ideasCamino = [
 ]
 
 const ideasSociedad = [
-    'Amor',
     'Hermandad',
     'Unidad en la diversidad',
     'Retroalimentación',
