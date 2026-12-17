@@ -254,6 +254,7 @@ class Countries
 
     public static function getCountry($code)
     {
+        $code = strtoupper($code);
         return self::$list[$code] ?? $code;
     }
 

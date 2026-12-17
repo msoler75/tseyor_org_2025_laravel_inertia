@@ -77,13 +77,17 @@
                 </td>
                 <td class="sm:hidden py-3">
                     <div class="flex flex-col min-w-0" style="overflow-wrap: anywhere">
-                        <ConditionalLink v-if="item.tipo === 'disco'" :href="item.url" v-html="store.nombreItem(item)"
+                        <ConditionalLink v-if="item.tipo === 'disco'" :href="item.url"
                             class="cursor-pointer break-all" @click="store.clickDisk(item, $event)"
-                            :is-link="!store.seleccionando && !store.embed" />
+                            :is-link="!store.seleccionando && !store.embed">
+                            <span v-html="store.nombreItem(item)" />
+                        </ConditionalLink>
                         <ConditionalLink v-else-if="item.tipo === 'carpeta'" :href="item.url"
-                            v-html="store.nombreItem(item)" class="cursor-pointer break-all"
+                            class="cursor-pointer break-all"
                             :class="store.seleccionando ? 'pointer-events-none' : ''"
-                            @click="store.clickFolder(item, $event)" :is-link="!store.seleccionando && !store.embed" />
+                            @click="store.clickFolder(item, $event)" :is-link="!store.seleccionando && !store.embed">
+                            <span v-html="store.nombreItem(item)" />
+                        </ConditionalLink>
                         <div v-else-if="store.seleccionando" :title="item.nombre" v-html="store.nombreItem(item)" class="break-all" />
                         <a v-else :href="item.url" download v-html="store.nombreItem(item)"
                             :class="store.seleccionando ? 'pointer-events-none' : ''"
@@ -102,13 +106,17 @@
                     </div>
                 </td>
                 <td class="hidden sm:table-cell py-3 max-w-[24rem]">
-                    <ConditionalLink v-if="item.tipo === 'disco'" :href="item.url" v-html="store.nombreItem(item)"
+                    <ConditionalLink v-if="item.tipo === 'disco'" :href="item.url"
                         class="cursor-pointer py-3 hover:underline break-all" @click="store.clickDisk(item, $event)"
-                        :is-link="!store.seleccionando && !store.embed" />
+                        :is-link="!store.seleccionando && !store.embed">
+                        <span v-html="store.nombreItem(item)" />
+                    </ConditionalLink>
                     <ConditionalLink v-else-if="item.tipo === 'carpeta'" :href="item.url"
-                        v-html="store.nombreItem(item)" class="cursor-pointer py-3 hover:underline break-all"
+                        class="cursor-pointer py-3 hover:underline break-all"
                         :class="store.seleccionando ? 'pointer-events-none' : ''"
-                        @click="store.clickFolder(item, $event)" :is-link="!store.seleccionando && !store.embed" />
+                        @click="store.clickFolder(item, $event)" :is-link="!store.seleccionando && !store.embed">
+                        <span v-html="store.nombreItem(item)" />
+                    </ConditionalLink>
                     <span v-else-if="store.seleccionando" v-html="store.nombreItem(item)" class="break-all" />
                     <a v-else :href="item.url" download v-html="store.nombreItem(item)" class="py-3 hover:underline break-all"
                         :class="store.seleccionando ? 'pointer-events-none' : ''"

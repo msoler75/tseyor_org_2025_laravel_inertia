@@ -8,10 +8,15 @@
                 <Link v-else :key="`link-${key}`"
                     class="border-black/20 dark:border-white/20 mb-1 mr-1 px-4 py-3 focus:text-primary text-sm leading-4 hover:bg-base-100 border focus:border-primary rounded-xs"
                     :class="{ 'bg-primary': link.active, 'text-primary-content': link.active }" :href="link.url"
-                    v-html="link.label" preserve-page @click="handleClick" :preserve-scroll="preserveScroll"
+                    preserve-page @click="handleClick" :preserve-scroll="preserveScroll"
                     :preserve-state="preserveState" :replace="replace" :only="only"
                     @finish="emit('finish')"
-                     />
+                     >
+                    <!-- link.label trae entidades HTML (&laquo;, &raquo;...). v-html va en un span nativo
+                         (sin children) en vez de en el componente Link, para evitar el warning de Vue
+                         "innerHTML prop will override its children" (el Link custom siempre renderiza <slot/>). -->
+                    <span v-html="link.label" />
+                </Link>
             </template>
         </div>
     </div>

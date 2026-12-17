@@ -18,6 +18,8 @@ class EventosController extends Controller
     {
         $buscar = $request->input('buscar');
         $page = $request->input('page', 1);
+        $codigoPais = $request->input('pais', null);
+        if($codigoPais=='todos') $codigoPais = null;
 
         // Permiso para ver borradores
         $esEditor = optional(auth()->user())->can('administrar social');
@@ -46,6 +48,9 @@ class EventosController extends Controller
             $query->publicado();
         }
 
+        if($codigoPais)
+         $query->where('pais', $codigoPais);
+
         // paginar
         $resultados = $query
             ->paginate(EventosController::$ITEMS_POR_PAGINA, ['*'], 'page', $page);
@@ -56,21 +61,34 @@ class EventosController extends Controller
         if ($buscar) {
             $appends['buscar'] = $buscar;
         }
+        if ($codigoPais) {
+            $appends['pais'] = $codigoPais;
+        }
         if (! empty($appends)) {
             $resultados->appends($appends);
         }
 
-        $categorias = Evento::selectRaw('categoria as nombre, count(*) as total')
+         /*$categorias = Evento::selectRaw('categoria as nombre, count(*) as total')
             ->groupBy('categoria')
+            ->get();*/
+         $paises = Evento::selectRaw('pais as code, count(*) as total')
+            ->groupBy('pais')
             ->get();
+         foreach ($paises as $idx => $pais) {
+            // echo $evento->pais."<br>";
+            $pais->label = $pais->code ? Countries::getCountry($pais->code) : 'Todos';
+        }
+        //dd($paises->toArray());
 
         if ($buscar) {
             BusquedasHelper::formatearResultados($resultados, $buscar, false);
         }
 
+        //dd($resultados->toArray());
+
         foreach ($resultados as $idx => $evento) {
             // echo $evento->pais."<br>";
-            $evento->pais = Countries::getCountry($evento->pais);
+            $evento->paisNombre = Countries::getCountry($evento->pais);
         }
 
         // to-do: imprimir lista con [id_evento y pais]:
@@ -79,9 +97,11 @@ class EventosController extends Controller
 
         return Inertia::render('Eventos/Index', [
             'filtrado' => $buscar,
+            'paisElegido'=> $codigoPais,
             // 'categoriaActiva' => $categoria,
             'listado' => $resultados,
             // 'categorias' => $categorias
+            'paises'=> $paises
         ])
             ->withViewData(SEO::get('eventos'));
     }

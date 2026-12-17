@@ -27,12 +27,16 @@
                     @click="store.clickFile(item, $event)" :is-link="!store.seleccionando && !store.embed" />
 
                 <div class="text-sm text-center">
-                    <ConditionalLink v-if="item.tipo === 'disco'" :href="item.url" v-html="store.nombreItem(item)"
+                    <ConditionalLink v-if="item.tipo === 'disco'" :href="item.url"
                         class="py-1 hover:underline break-all" @click="store.clickDisk(item, $event)"
-                        :is-link="!store.seleccionando && !store.embed" />
+                        :is-link="!store.seleccionando && !store.embed">
+                        <span v-html="store.nombreItem(item)" />
+                    </ConditionalLink>
                     <ConditionalLink v-else-if="item.tipo === 'carpeta'" :href="item.url"
-                        v-html="store.nombreItem(item)" class="py-1 hover:underline break-all"
-                        @click="store.clickFolder(item, $event)" :is-link="!store.seleccionando && !store.embed" />
+                        class="py-1 hover:underline break-all"
+                        @click="store.clickFolder(item, $event)" :is-link="!store.seleccionando && !store.embed">
+                        <span v-html="store.nombreItem(item)" />
+                    </ConditionalLink>
                     <span v-else-if="store.seleccionando" v-html="store.nombreItem(item)" class="break-all"/>
                     <a v-else :href="item.url" download v-html="store.nombreItem(item)"
                         @click="store.clickFile(item, $event)" :is-link="!store.seleccionando && !store.embed"
