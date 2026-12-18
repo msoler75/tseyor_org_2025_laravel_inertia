@@ -35,6 +35,10 @@
 <script setup>
 import { useGoogleAnalytics } from '@/composables/useGoogleAnalytics.js'
 
+// El renderizador markdown (showdown+turndown, ~87 KB) solo hace falta cuando
+// el tooltip realmente se abre: fuera del camino crítico de la portada.
+const Content = defineAsyncComponent(() => import('@/Components/Content.vue'))
+
 const { trackUserEngagement } = useGoogleAnalytics()
 
 const props = defineProps({
