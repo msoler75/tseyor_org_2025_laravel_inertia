@@ -38,3 +38,11 @@ redundancias e incoherencias en `resources/js/Pages/Ong/Index.vue`.
   "Quiero colaborar" ×2 ambos a `route('contactos')`.
 - Corrección al revisor: `/donar` SÍ existe (ruta fallback `{ruta}` →
   PaginasController@show, final de routes/web.php) — el botón se mantuvo.
+
+## Resultado de revisión (RDD)
+- Assess inicial falló (`unassessable`, transitorio) → tratado como due.
+- Preflight STATUS (base `70428e44`, 2 archivos, 95 líneas) → consentimiento v3.
+- **Outcome: declined** por el usuario (opción 2, `declined_this_candidate`,
+  lineage `review-27a075181261d9e4` cancelado, sin registro). Solo este candidato;
+  revisiones futuras siguen activas. Entrega: política ordinaria del repo.
+- Commit: `27064cff` (rebase sobre `70428e44` que traía "imagenes en filosofia").
