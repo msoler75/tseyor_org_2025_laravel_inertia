@@ -635,7 +635,8 @@ const estiloFondo = (url) =>
     url ? { background: 'url(' + url + ') center center', 'background-size': 'cover' } : {}
 
 const urlFondoHero = () =>
-    '/almacen/medios/portada/portada_2027.jpeg?w=' + Math.min(Math.round(screen.width * 1.2), 3242)
+    // Versión pequeña (1600w, ~146KB) mientras se optimiza la imagen hero definitiva.
+    '/almacen/medios/portada/portada_2027_small.jpeg?w=' + Math.min(Math.round(screen.width * 1.2), 1600)
 
 onMounted(() => {
     fondoA.value = urlFondoHero()
