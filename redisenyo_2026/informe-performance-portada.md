@@ -79,9 +79,9 @@ Métricas Lighthouse (score, FCP, LCP, TBT, CLS, peso): ver §7 (baseline local)
 | Etapa | Fix aplicado | Commit |
 |---|---|---|
 | 1 | **SSR levantado de verdad** (no deshabilitado): `php artisan inertia:start-ssr` corriendo en :13714 + `@reboot` en crontab para sobrevivir reinicios | (operativo, sin código) |
-| 2 | `preload-helper` → chunk `components-pack` en `manualChunks` (`vite.config.js`) — vendor-markdown (825 KB) fuera del critical path | `b5ba20fa` |
-| 3 | Precache PWA con `globIgnores` (editor/admin) — 4.63 MB → 2.55 MB | `58d86921` |
-| 4 | Fuentes auto-hospedadas (`scripts/self-host-fonts.py` → `public/fonts/` + `resources/css/fonts.css`) + preload de 4 críticas; se eliminan las 2 hojas render-blocking de Google/Bunny del `<head>` | `78e4c7dd` |
+| 2 | `preload-helper` → chunk `components-pack` en `manualChunks` (`vite.config.js`) — vendor-markdown (825 KB) fuera del critical path | `dd1581db` |
+| 3 | Precache PWA con `globIgnores` (editor/admin) — 4.63 MB → 2.55 MB | `ce6645b9` |
+| 4 | Fuentes auto-hospedadas (`scripts/self-host-fonts.py` → `public/fonts/` + `resources/css/fonts.css`) + preload de 4 críticas; se eliminan las 2 hojas render-blocking de Google/Bunny del `<head>` | `597020ca` |
 
 ## 5. Metodología de medición
 - **Lighthouse CLI** (Chrome for Testing vía puppeteer) contra `https://164.68.107.151.sslip.io`

@@ -33,5 +33,5 @@ por ROI (1→4) con medición tipo Lighthouse antes/después de cada punto.
 
 ## Progreso
 - Creado: 2026-12-18 (antes de la primera escritura).
-- Commits: `b5ba20fa` (markdown), `58d86921` (PWA), `78e4c7dd` (fuentes) + docs.
+- Commits: `dd1581db` (markdown), `ce6645b9` (PWA), `597020ca` (fuentes) + docs.
 - Medición: baseline `lh-0-baseline.json`; etapas `lh-1..4*.json` en /tmp/opencode/.
