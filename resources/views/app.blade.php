@@ -55,8 +55,6 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin
         href="/fonts/google-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin
-        href="/fonts/google-0QI8MX1D_JOuMw_hLdO6T2wV9KnW-BQCoq92nA.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin
         href="/fonts/google-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin
         href="/fonts/google-ieVn2YZDLWuGJpnzaiwFXS9tYtpd59A.woff2">
