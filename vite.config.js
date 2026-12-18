@@ -304,6 +304,16 @@ export default defineConfig({
   manifestFilename: 'tseyor-manifest.v2.json',
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2,ttf,eot}'],
+        // El precache inicial no debe incluir mundo de editor ni admin:
+        // en la primera visita competían ~2.1 MB con el hero y las imágenes.
+        globIgnores: [
+          '**/admin-*',
+          '**/vendor-markdown-*',
+          '**/vendor-tiptap-*',
+          '**/TipTapEditor-*',
+          '**/dist-*',
+          '**/sql-*',
+        ],
         // Configuración específica para Laravel/Inertia.js SPA
         navigateFallback: null, // Deshabilita el fallback automático a index.html
         additionalManifestEntries: [
