@@ -56,6 +56,14 @@ export default defineConfig({
       } : undefined,
       output: isSSR ? {} : {
         manualChunks(id) {
+          // VITE PRELOAD-HELPER: módulo virtual que usan los dynamic imports.
+          // Si rolldown lo co-loca en un chunk pesado (vendor-markdown), el entry
+          // lo importa estáticamente y arrastra el chunk entero al critical path
+          // (825 KB en la portada). Chunk propio, minúsculo y compartido.
+          if (id.includes('preload-helper')) {
+            return 'components-pack';
+          }
+
           // ESTRATEGIA SIMPLIFICADA Y ROBUSTA
           // Solo separamos lo que realmente es pesado y no tiene dependencias circulares
 
