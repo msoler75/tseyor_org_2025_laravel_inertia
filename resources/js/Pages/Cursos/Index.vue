@@ -389,7 +389,6 @@
 
 import { ref } from 'vue'
 import { ArrowRight, CheckCircle2, Users, Star, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-vue-next'
-import { Link } from '@inertiajs/vue3'
 
 const props = defineProps({
     libro: {

@@ -65,7 +65,8 @@
 </template>
 
 <script setup>
-import { Link } from "@inertiajs/vue3";
+// Link se resuelve al Link global custom (Components/Link.vue): dispara el evento
+// 'link-clicked' para el fade de transitionPages.js. El Link de Inertia no lo hace.
 // import ConditionalLink from './ConditionalLink.vue'
 
 const emit = defineEmits(["folder"]);

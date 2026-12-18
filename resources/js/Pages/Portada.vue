@@ -496,7 +496,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { Link, router } from '@inertiajs/vue3'
+import { router } from '@inertiajs/vue3'
 import Suscribe from "@/Components/Suscribe.vue"
 import usePlayer from '@/Stores/player.js'
 import { getSrcUrl } from '@/composables/srcutils.js'

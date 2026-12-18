@@ -139,7 +139,7 @@
 
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
-import { Link } from '@inertiajs/vue3'
+import Link from '@/Components/Link.vue'
 import { useSortable } from '@vueuse/integrations/useSortable'
 
 const props = defineProps({
