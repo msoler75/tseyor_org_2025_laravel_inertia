@@ -51,12 +51,15 @@
     <!-- Explicit SplashScreen (helps some Windows/Edge variants) -->
     <meta name="msapplication-SplashScreen" content="/ic/windows11/SplashScreen.scale-100.png">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Montserrat:wght@300;700;800&family=Lora:ital,wght@1,600&display=swap">
-    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link rel="stylesheet" href="https://fonts.bunny.net/css2?family=Figtree:wght@400;800&display=fallback">
+    <!-- Fonts auto-hospedadas (scripts/self-host-fonts.py → resources/css/fonts.css) -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="/fonts/google-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="/fonts/google-0QI8MX1D_JOuMw_hLdO6T2wV9KnW-BQCoq92nA.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="/fonts/google-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="/fonts/google-ieVn2YZDLWuGJpnzaiwFXS9tYtpd59A.woff2">
 
     @if (false && request()->path() == '/')
         <link rel="preload" fetchpriority="high" as="image" href="/almacen/medios/paginas/galaxy.webp"
