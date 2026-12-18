@@ -317,7 +317,9 @@ export default defineConfig({
         // Configuración específica para Laravel/Inertia.js SPA
         navigateFallback: null, // Deshabilita el fallback automático a index.html
         additionalManifestEntries: [
-          { url: '/', revision: '1' }
+          // Revisión por build: sin esto, el '/' precacheado con revisión fija
+          // servía HTML viejo (con hashes de css ya borrados) hasta 24h después.
+          { url: '/', revision: String(Date.now()) }
         ],
         runtimeCaching: [
           {
