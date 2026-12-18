@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "vite",
     "dev-profile": "vite --profile",
-    "build": "vite build",
-    "build-all": "vite build && vite build --ssr",
+    "build": "vite build && node scripts/inline-entry-css.mjs",
+    "build-all": "vite build && node scripts/inline-entry-css.mjs && vite build --ssr",
     "build2": "npm run build-client && npm run build-server",
     "build-client": "vite build",
     "build-server": "vite build --ssr",
