@@ -634,9 +634,14 @@ const fondoA = ref('')
 const estiloFondo = (url) =>
     url ? { background: 'url(' + url + ') center center', 'background-size': 'cover' } : {}
 
+// [Pendiente de investigación — no borrar] Descarga adaptativa por pantalla en onMounted:
+// const urlFondoHero = () =>
+//     '/almacen/medios/portada/portada_2027_small.jpeg?w=' + Math.min(Math.round(screen.width * 1.2), 1600)
+// URL constante: debe coincidir exactamente con el <link rel="preload"> del blade
+// (solo en Portada) para que la imagen baje en paralelo con el HTML — sin esto,
+// el fondo solo empieza a descargar en onMounted y cuesta ~1.2s de LCP.
 const urlFondoHero = () =>
-    // Versión pequeña (1600w, ~146KB) mientras se optimiza la imagen hero definitiva.
-    '/almacen/medios/portada/portada_2027_small.jpeg?w=' + Math.min(Math.round(screen.width * 1.2), 1600)
+    '/almacen/medios/portada/portada_2027_small.jpeg?w=1600'
 
 onMounted(() => {
     fondoA.value = urlFondoHero()

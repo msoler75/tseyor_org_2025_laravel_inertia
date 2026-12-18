@@ -60,6 +60,11 @@
         href="/fonts/google-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin
         href="/fonts/google-ieVn2YZDLWuGJpnzaiwFXS9tYtpd59A.woff2">
+    @if (($page['component'] ?? '') === 'Portada')
+        <!-- Hero: la URL debe coincidir con urlFondoHero() en Portada.vue para que
+             el preload sirva sin descargas duplicadas (retraso de LCP ~1.2s → ~0). -->
+        <link rel="preload" as="image" href="/almacen/medios/portada/portada_2027_small.jpeg?w=1600">
+    @endif
 
     @if (false && request()->path() == '/')
         <link rel="preload" fetchpriority="high" as="image" href="/almacen/medios/paginas/galaxy.webp"
