@@ -112,6 +112,11 @@ texto primero). Es el cuello de botella que el usuario ya conocía — queda fue
 pero ahora es **el** techo de LCP: comprimirla (webp/avif, responsive) es el siguiente salto.
 
 ### Lecciones del camino
+- **SSR exige `npm run build-all` (cliente + SSR) y reiniciar el servicio** (`inertia:stop-ssr` +
+  `inertia:start-ssr`): `npm run build` solo reconstruye el cliente. Un bundle SSR stale pinta
+  markup viejo → `Hydration completed but contains mismatches` → las imágenes `absolute inset-0`
+  de las tarjetas escapan de su contenedor y tapan la página (bug reportado y resuelto el
+  18-dic: reconstruir `bootstrap/ssr/ssr.js` + reiniciar :13714).
 - `manualChunks` en vite 8/rolldown: el nombre nuevo para un id virtual (`\0vite/preload-helper.js`)
   se **ignora**; asignarlo a un chunk **existente** (`components-pack`) sí funciona.
 - `modulePreload: false` NO elimina el wrapper `__vitePreload`.
