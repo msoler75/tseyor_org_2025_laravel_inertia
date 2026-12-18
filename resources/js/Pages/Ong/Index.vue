@@ -90,6 +90,7 @@
                             v-for="(clave, index) in claves"
                             :key="clave.ancla"
                             :href="'#' + clave.ancla"
+                            @click.prevent="scrollASeccion(clave.ancla)"
                             :aria-current="activeSection === clave.ancla ? 'section' : undefined"
                             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-colors group"
                             :class="activeSection === clave.ancla ? 'bg-primary/10 text-primary' : 'hover:bg-base-200/60'"
@@ -276,38 +277,40 @@ const claves = [
     { ancla: 'voluntariado', titulo: 'Voluntariado' },
 ]
 
-function saltarASeccion(e) {
-    const id = e.target.value
-    const el = document.getElementById(id)
-    if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        history.replaceState(null, '', `#${id}`)
-    }
-}
+let spyObserver = null
 
+// Scroll suave a la sección y actualiza el hash SIN crear entradas de historial
+// y PRESERVANDO el state de Inertia (se pasa history.state tal cual a replaceState).
 function scrollASeccion(id) {
     const el = document.getElementById(id)
-    if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    history.replaceState(history.state, '', `#${id}`)
+}
+
+function saltarASeccion(e) {
+    scrollASeccion(e.target.value)
 }
 
 onMounted(() => {
     const articles = document.querySelectorAll('#contenido-principal article[id]')
     if (!articles.length) return
 
-    const observer = new IntersectionObserver((entries) => {
+    // Scroll-spy: sólo marca la sección activa en el menú. NO escribe el hash en
+    // la URL al hacer scroll: antes hacía replaceState(null, '', '#id') en cada
+    // sección, lo que machacaba el state de Inertia del entry actual (rompía el
+    // botón "atrás" y filtraba el hash a la página siguiente).
+    spyObserver = new IntersectionObserver((entries) => {
         for (const entry of entries) {
             if (entry.isIntersecting) {
                 activeSection.value = entry.target.id
-                history.replaceState(null, '', `#${entry.target.id}`)
             }
         }
     }, {
         rootMargin: '-80px 0px -60% 0px',
     })
 
-    articles.forEach(el => observer.observe(el))
+    articles.forEach(el => spyObserver.observe(el))
 
     const hash = window.location.hash.replace('#', '')
     if (hash) {
@@ -323,8 +326,18 @@ onMounted(() => {
     }
 })
 
+onBeforeUnmount(() => {
+    spyObserver?.disconnect()
+    // Al salir de la página quitamos el hash para que no se filtre a la siguiente
+    if (window.location.hash) {
+        history.replaceState(history.state, '', window.location.pathname + window.location.search)
+    }
+})
+
 import { ArrowRight } from 'lucide-vue-next'
-import { Link } from '@inertiajs/vue3'
+// <Link> se resuelve al Link global de la app (Components/Link.vue). No importamos
+// el Link de Inertia aquí: al hacerlo se pisaría el Link custom y no se dispararía
+// el evento 'link-clicked' que activa el fade de página en transitionPages.js.
 
 defineProps({
     estatutosUrl: {

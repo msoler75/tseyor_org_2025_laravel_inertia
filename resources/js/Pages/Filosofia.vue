@@ -99,6 +99,7 @@
                             v-for="(clave, index) in claves"
                             :key="clave.ancla"
                             :href="'#' + clave.ancla"
+                            @click.prevent="scrollASeccion(clave.ancla)"
                             :aria-current="activeSection === clave.ancla ? 'section' : undefined"
                             class="flex items-center gap-3 px-4 py-3 rounded-xl transition-colors group"
                             :class="activeSection === clave.ancla ? 'bg-primary/10 text-primary' : 'hover:bg-base-200/60'"
@@ -406,13 +407,19 @@
 
 const activeSection = ref('mensaje-cosmico')
 
-function saltarASeccion(e) {
-    const id = e.target.value
+let spyObserver = null
+
+// Scroll suave a la sección y actualiza el hash SIN crear entradas de historial
+// y PRESERVANDO el state de Inertia (se pasa history.state tal cual a replaceState).
+function scrollASeccion(id) {
     const el = document.getElementById(id)
-    if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        history.replaceState(null, '', `#${id}`)
-    }
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    history.replaceState(history.state, '', `#${id}`)
+}
+
+function saltarASeccion(e) {
+    scrollASeccion(e.target.value)
 }
 
 function scrollAVision() {
@@ -426,18 +433,21 @@ onMounted(() => {
     const articles = document.querySelectorAll('#vision-general article[id]')
     if (!articles.length) return
 
-    const observer = new IntersectionObserver((entries) => {
+    // Scroll-spy: sólo marca la sección activa en el menú. NO escribe el hash en
+    // la URL al hacer scroll: antes hacía replaceState(null, '', '#id') en cada
+    // sección, lo que machacaba el state de Inertia del entry actual (rompía el
+    // botón "atrás" y filtraba el hash a la página siguiente).
+    spyObserver = new IntersectionObserver((entries) => {
         for (const entry of entries) {
             if (entry.isIntersecting) {
                 activeSection.value = entry.target.id
-                history.replaceState(null, '', `#${entry.target.id}`)
             }
         }
     }, {
         rootMargin: '-80px 0px -60% 0px',
     })
 
-    articles.forEach(el => observer.observe(el))
+    articles.forEach(el => spyObserver.observe(el))
 
     // Leer hash inicial y hacer scroll
     const hash = window.location.hash.replace('#', '')
@@ -451,6 +461,14 @@ onMounted(() => {
         }
     } else {
         activeSection.value = articles[0].id
+    }
+})
+
+onBeforeUnmount(() => {
+    spyObserver?.disconnect()
+    // Al salir de la página quitamos el hash para que no se filtre a la siguiente
+    if (window.location.hash) {
+        history.replaceState(history.state, '', window.location.pathname + window.location.search)
     }
 })
 
