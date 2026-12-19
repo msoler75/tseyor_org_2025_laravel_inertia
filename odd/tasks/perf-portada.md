@@ -70,3 +70,17 @@ por ROI (1→4) con medición tipo Lighthouse antes/después de cada punto.
 - Probe final: src seteado en reposo (prefetch preparado), cv:auto activo,
   demora de imagen al llegar0ms, CLS0, iconify0, sin errores.
 - build-all + SSR restart (los templates cambiaron) +47/47.
+
+## T11 — rootMargin: A/B datos-driven3000 vs200 vs1000 (2026-02-19)
+- El revert a3000+a1dab3f3 bajó el score del usuario97→92 (y local59→44):
+  con src seteado en la primera carga, las imágenes below-fold entran en el
+  umbral de lazy del browser (~viewport+1250) y COMPITEN con el hero
+  (duración de descarga del hero:3.010ms en su corrida; probe: biblioteca
+  pedida a los1ms del load). SI2.5 = peor de su histórico (1.6-1.8).
+- Solución intermedia: rootMargin=1000px (~1 pantalla de lead). A/B local
+  mismo harness:200=(59, FCP1874, SI3009) |3000=(44, FCP2161, SI3762) |
+  **1000=(60, FCP1840, SI2609)** — mejor en todas.
+- Probe1000: biblioteca pedida a2.9s (fuera de la ventana crítica) con
+  demora0ms al llegar ✓, CLS0, iconify0,47/47.
+- Sweep de loading=lazy conservado (inerte con margins≤1000 — el src-set
+  gobierna — e higiene correcta por si se toca el margen de nuevo).

@@ -84,11 +84,12 @@ const props = defineProps({
     },
     rootMargin: {
         type: String,
-        // Prefetch amplio: el src se setea pronto y, junto a loading="lazy"
-        // nativo, el BROWSER decide la descarga con su umbral por conexión
-        // (da más ventaja en redes lentas). Un margen corto (200px) pisaba
-        // esa política y hacía llegar las imágenes tarde al llegar.
-        default: "3000px 0px 3000px 0px",
+        // 1000px = ~1 pantalla de prefetch: la imagen empieza a bajarse antes
+        // de llegar (menos espera al scrollear) pero FUERA de la ventana
+        // crítica — con3000px las imágenes below-fold se pedían ya en la
+        // primera carga y competían con el hero (score97→92 medido); con200
+        // no había prefetch y el scroll esperaba la descarga.
+        default: "1000px 0px 1000px 0px",
     },
     priority: {
         type: Boolean,
