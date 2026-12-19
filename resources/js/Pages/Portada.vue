@@ -62,7 +62,7 @@
     </div>
 
     <!-- Guías Estelares -->
-    <section id="guias-estelares" class="py-24 lg:py-32 bg-base-100">
+    <section id="guias-estelares" class="py-24 lg:py-32 bg-base-100 seccion-diferida">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-2 gap-12 items-center">
                 <div class="relative min-h-[300px] lg:min-h-[450px] rounded-2xl overflow-hidden bg-base-200 order-2 lg:order-1">
@@ -109,7 +109,7 @@
     </section>
 
     <!-- Filosofía -->
-    <section id="filosofia" class="py-24 bg-base-100">
+    <section id="filosofia" class="py-24 bg-base-100 seccion-diferida">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-14 flex flex-col items-center">
                 <div class="inline-block px-3 py-1 mb-4 text-xs font-bold tracking-widest uppercase bg-primary/10 text-primary rounded-full border border-primary/20 font-display">
@@ -144,7 +144,7 @@
     </section>
 
     <!-- Biblioteca -->
-    <section class="py-24 lg:py-32 bg-base-100">
+    <section class="py-24 lg:py-32 bg-base-100 seccion-diferida">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-2 gap-12 items-center">
                 <div class="relative min-h-[300px] lg:min-h-[400px] rounded-2xl overflow-hidden bg-base-200 order-2 lg:order-1 lens-frame cursor-zoom-in"
@@ -207,7 +207,7 @@
     </section>
 
     <!-- Comunidad -->
-    <section class="py-24 lg:py-32 bg-primary/5">
+    <section class="py-24 lg:py-32 bg-primary/5 seccion-diferida">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-5 gap-12 items-center">
                 <div class="lg:col-span-2">
@@ -257,7 +257,7 @@
     </section>
 
     <!-- Medita ahora -->
-    <section class="relative bg-base-200 overflow-hidden min-h-[660px] lg:min-h-[740px] flex flex-col">
+    <section class="relative bg-base-200 overflow-hidden min-h-[660px] lg:min-h-[740px] flex flex-col seccion-diferida">
         <div class="absolute inset-0">
             <Image src="/almacen/medios/portada/mujer_meditando.jpg" alt=""
                 src-width="2172" src-height="724"
@@ -332,7 +332,7 @@
     </section>
 
     <!-- Por dónde empezar -->
-    <section class="py-16 lg:py-20 bg-base-200/40 border-y border-base-200">
+    <section class="py-16 lg:py-20 bg-base-200/40 border-y border-base-200 seccion-diferida">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-10">
                 <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4">
@@ -377,7 +377,7 @@
     </section>
 
     <!-- FAQ -->
-    <section class="py-24 lg:py-32 bg-primary/5">
+    <section class="py-24 lg:py-32 bg-primary/5 seccion-diferida">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-14">
                 <div class="inline-flex items-center gap-2 bg-secondary/10 text-secondary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6">
@@ -447,7 +447,7 @@
     </section>
 
     <!-- Newsletter -->
-    <section class="py-24 bg-base-100">
+    <section class="py-24 bg-base-100 seccion-diferida">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6">
                 <Mail class="w-3.5 h-3.5" />
@@ -464,7 +464,7 @@
     </section>
 
     <!-- CTA final -->
-    <section class="relative py-24 lg:py-32 overflow-hidden">
+    <section class="relative py-24 lg:py-32 overflow-hidden seccion-diferida">
         <div class="absolute inset-0">
             <Image src="/almacen/medios/portada/final.jpg" alt=""
                 :quality="50"

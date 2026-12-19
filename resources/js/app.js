@@ -16,6 +16,12 @@ import { Icon, addCollection } from "@iconify/vue";
 // a api.iconify.design en runtime — si falta un icono, Iconify hace fallback.
 import iconCollections from '@/icon-collection.js';
 iconCollections.forEach((c) => addCollection(c));
+// Resto de colecciones (páginas concretas): import asíncrono YA — no bloquea
+// el pintado y llega antes de que las páginas se rendericen (si algo se
+// escapa, Iconify hace fallback a la API y luego se re-renderiza solo).
+import('@/icon-collection-resto.js')
+    .then((m) => m.default.forEach((c) => addCollection(c)))
+    .catch(() => { /* fallback a API en runtime */ });
 import { Head } from "@inertiajs/vue3";
 import useRoute from '@/composables/useRoute.js';
 import  useNav from '@/Stores/nav.js';
@@ -139,10 +145,13 @@ createInertiaApp({
       // app.config.globalProperties.$nav = useNav()
       app.component('LazyHydrate', LazyHydrationWrapper);
 
-      // Inicializar PWA
+      // Inicializar PWA — DIFFERIDO hasta que la página termine de cargar:
+      // el precache del SW (~2.5MB en la1ª visita) no debe competir con el
+      // hero ni con las imágenes de la primera pantalla.
       if (typeof window !== 'undefined') {
         const { initializePWA } = usePWA();
-        initializePWA();
+        if (document.readyState === 'complete') initializePWA();
+        else window.addEventListener('load', () => initializePWA(), { once: true });
 
         // Inicializar Google Analytics
         const { loadGoogleAnalytics, trackPageView, trackDownload } = useGoogleAnalytics();

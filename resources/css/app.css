@@ -1,6 +1,15 @@
 @import "./fonts.css";
 @import "tailwindcss";
 
+/* Secciones below-fold de la portada: el navegador omite su render hasta que
+   se acercan al viewport (mejora Speed Index) sin sacarlas del HTML — SEO
+   intacto. `auto` recuerda la altura real tras el primer render y evita
+   saltos de scrollbar. */
+.seccion-diferida {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
+}
+
 @plugin "@tailwindcss/typography";
 @plugin "@tailwindcss/forms";
 

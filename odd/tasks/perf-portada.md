@@ -35,3 +35,26 @@ por ROI (1→4) con medición tipo Lighthouse antes/después de cada punto.
 - Creado: 2026-12-18 (antes de la primera escritura).
 - Commits: `dd1581db` (markdown), `ce6645b9` (PWA), `597020ca` (fuentes) + docs.
 - Medición: baseline `lh-0-baseline.json`; etapas `lh-1..4*.json` en /tmp/opencode/.
+
+## Segunda ronda — priorización de la primera pantalla (2026-12-18)
+- [x] T7 — Image.vue: rootMargin por defecto3000px →200px: las imágenes
+       below-fold solo se piden al acercarse (biblioteca369KB etc. dejan de
+       competir con el hero). Verificado: sin scroll, solo se pide la guía
+       (que está en pantalla); verificación de que `loading="lazy"` y clases
+       SÍ se aplican en runtime (Vue3.5) — el reporte original de attrs
+       perdidos no se cumple, no hizo falta tocar $attrs.
+- [x] T8 — `content-visibility:auto` + `contain-intrinsic-size:auto 700px`
+       en las9 secciones below-fold (.seccion-diferida): el navegador salta
+       su render fuera de pantalla (SI) sin sacarlas del HTML (SEO).
+       Verificado con scroll real: todo se renderiza (imgs12/12…), capturas
+       full-page en blanco = artefacto de captura, no del usuario.
+- [x] T9 — Service Worker diferido a `load`: el precache (~2.5MB) no compite
+       en la primera visita. Verificado: "✅ Service Worker registrado" tras
+       load + registro directo OK (el fetch del sw no aparece en CDP — los
+       probes por requests son ciegos a SW; usar getRegistrations/consola).
+- Verificación: npm test47/47, build-all (cliente+SSR sincronizados —
+  OJO: editar Portada.vue exige build-all, no solo build, o hay mismatch),
+  CLS0, sin errores de consola.
+- Lighthouse local (throttled, caja cargada): SI3.889→3.009; LCP ruidoso
+  (varía ±1s entre corridas) — la validación final es el Lighthouse del
+  usuario sin throttling.

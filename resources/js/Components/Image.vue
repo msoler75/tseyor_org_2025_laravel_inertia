@@ -84,7 +84,10 @@ const props = defineProps({
     },
     rootMargin: {
         type: String,
-        default: "3000px 0px 3000px 0px", // Formato completo: top right bottom left
+        // 200px: la imagen real solo se pide cuando se acerca al viewport.
+        // Con3000px las imágenes below-fold competían con el hero en la
+        // primera visita (audit de entrega de imágenes ~769KB).
+        default: "200px 0px 200px 0px",
     },
     priority: {
         type: Boolean,
