@@ -18,6 +18,13 @@ export const useThemeStore = defineStore("theme", () => {
     const page = usePage()
     const initialTheme = page?.props?.initialTheme ?? "light"
     const initialDark = initialTheme === "dark" || initialTheme === "night"
+    // Último tema sincronizado con el servidor: si no cambió, NO se hace
+    // POST /update-theme en cada carga (antes era incondicional:1 request +
+    // promesa extra en TODAS las visitas). Cookies legacy ('dark'/'winter')
+    // quedan en null → se normalizan con el primer applyTheme.
+    let lastSyncedTheme = initialTheme === "night" || initialTheme === "light"
+        ? initialTheme
+        : null
     const isClient = typeof window !== "undefined"
     const initialFontSize = normalizeFontSize(page?.props?.initialFontSize, DEFAULT_FONT_SIZE)
 
@@ -80,6 +87,13 @@ export const useThemeStore = defineStore("theme", () => {
             console.warn("Error persisting theme locally:", error)
         }
 
+        // Sin cambios respecto a lo que ya tiene el servidor → nada que sincronizar
+        if (themeValue === lastSyncedTheme) {
+            return
+        }
+        const previousSync = lastSyncedTheme
+        lastSyncedTheme = themeValue
+
         try {
             fetch("/update-theme", {
                 method: "POST",
@@ -90,9 +104,11 @@ export const useThemeStore = defineStore("theme", () => {
                 },
                 body: JSON.stringify({ theme: themeValue }),
             }).catch(error => {
+                lastSyncedTheme = previousSync // reintentar en el próximo cambio
                 console.warn("Error updating theme on server:", error)
             })
         } catch (error) {
+            lastSyncedTheme = previousSync
             console.warn("Error sending theme update:", error)
         }
     }
