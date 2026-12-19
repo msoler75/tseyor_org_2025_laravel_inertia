@@ -113,7 +113,7 @@
                             @dragover.prevent="onDragOver(index)"
                             @drop="onDrop(index)"
                             @dragend="onDragEnd">
-                            <Icon icon="ph:grip-vertical" class="text-base-content/40 shrink-0" />
+                            <Icon icon="ph:dots-six-vertical" class="text-base-content/40 shrink-0" />
                             <input type="checkbox" class="checkbox checkbox-sm checkbox-primary"
                                 v-model="carpeta.visible" />
                             <div class="flex-1 min-w-0">

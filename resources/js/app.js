@@ -11,7 +11,11 @@ import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers";
 // import { usePage } from "@inertiajs/vue3";
 import { ZiggyVue } from "ziggy";
 import { Ziggy } from './ziggy.js'
-import { Icon } from "@iconify/vue";
+import { Icon, addCollection } from "@iconify/vue";
+// Iconos locales (generado por scripts/build-icon-collection.mjs): sin pedidos
+// a api.iconify.design en runtime — si falta un icono, Iconify hace fallback.
+import iconCollections from '@/icon-collection.js';
+iconCollections.forEach((c) => addCollection(c));
 import { Head } from "@inertiajs/vue3";
 import useRoute from '@/composables/useRoute.js';
 import  useNav from '@/Stores/nav.js';

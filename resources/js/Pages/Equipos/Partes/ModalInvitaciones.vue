@@ -33,7 +33,7 @@
                                                 </div>
                                                 <div v-else-if="user.invitacion"
                                                     class="btn bg-base-100 border-none pointer-events-none">
-                                                    <Icon icon="ph:check-circle-info" /> Ya invitado
+                                                    <Icon icon="ph:check-circle" /> Ya invitado
                                                 </div>
                                                 <div v-else class="btn" @click="agregarInvitado(user)">
                                                     Agregar

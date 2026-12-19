@@ -69,7 +69,7 @@ const iconType = computed(() => {
         return 'ph:file-txt-duotone';
 
     case 'sql':
-        return 'file-icons:database';
+        return 'ph:database';
 
     case 'js':
         return 'teenyicons:javascript-outline';
@@ -78,7 +78,7 @@ const iconType = computed(() => {
         return 'file-icons:typescript';
 
     case 'py':
-        return 'file-icons:python';
+        return 'fa6-brands:python';
 
     // Imágenes
     case 'svg':
