@@ -1,10 +1,22 @@
 <!DOCTYPE html>@php use Illuminate\Support\Facades\Cookie; @endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth"
     data-theme="{{ Cookie::get('theme', 'light') }}"
-    style="--text-base: {{ Cookie::get('fontSize', 22) }}px;">
+    style="--text-base: {{ Cookie::get('fontSize', 16) }}px;">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+        // Tamaño de fuente ANTES del primer pintado: si localStorage difiere de la
+        // cookie, se aplica aquí para que theme.js no salte el layout (CLS) al hidratar.
+        // Defaults alineados: Cookie fallback (16) == HandleInertiaRequests (16)
+        // == theme.js DEFAULT_FONT_SIZE (16).
+        (function () {
+            try {
+                var s = localStorage.getItem('tseyor_tamanyoFuente');
+                if (s) document.documentElement.style.setProperty('--text-base', s + 'px');
+            } catch (e) { /* sin storage: se pinta el valor de la cookie */ }
+        })();
+    </script>
     <meta name="view-transition" content="same-origin">
 
     @if(isset($noindex) && $noindex)
@@ -61,7 +73,8 @@
     @if (($page['component'] ?? '') === 'Portada')
         <!-- Hero: la URL debe coincidir con urlFondoHero() en Portada.vue para que
              el preload sirva sin descargas duplicadas (retraso de LCP ~1.2s → ~0). -->
-        <link rel="preload" as="image" href="/almacen/medios/portada/portada_2027_small.jpeg?w=1600">
+        <link rel="preload" as="image" fetchpriority="high"
+            href="/almacen/medios/portada/portada_2027_small.jpeg?w=1600">
     @endif
 
     @if (false && request()->path() == '/')
