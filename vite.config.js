@@ -7,8 +7,27 @@ import Components from "unplugin-vue-components/vite";
 import AutoImport from "unplugin-auto-import/vite";
 import { visualizer } from "rollup-plugin-visualizer";
 import { VitePWA } from "vite-plugin-pwa";
+import { generateIconCollections } from "./scripts/build-icon-collection.mjs";
 
 const isDev = process.env.NODE_ENV !== 'production';
+
+// Packs de iconos SIEMPRE al día: regenera resources/js/icon-collection*.js
+// en cada build de cliente y al arrancar el dev server (buildStart). Si creás
+// una página nueva o cambiás un icono, el próximo build lo recoge solo.
+// En build SSR no hace falta (las colecciones son del cliente).
+function iconosLocales() {
+  let isSsr = false;
+  return {
+    name: 'iconos-locales',
+    configResolved(config) {
+      isSsr = !!config.build?.ssr;
+    },
+    async buildStart() {
+      if (isSsr) return;
+      await generateIconCollections();
+    },
+  };
+}
 // import ssr from 'vite-plugin-ssr/plugin'
 // import commonjs from 'vite-plugin-commonjs';
 
@@ -187,6 +206,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    iconosLocales(),
     tailwindcss(),
     // Plugin para reemplazar TipTap con stub en SSR
     isSSR && {

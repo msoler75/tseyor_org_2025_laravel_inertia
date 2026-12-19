@@ -1,4 +1,9 @@
 <script setup>
+import { addCollection } from "@iconify/vue";
+// Iconos del editor: viven con ESTE chunk — solo se descargan al abrir un editor
+import iconosEditor from '@/icon-collection-editor.js';
+iconosEditor.forEach((c) => addCollection(c));
+
 const props = defineProps({
     editor: Object,
     mediaFolder: { type: String, default: 'medios' }

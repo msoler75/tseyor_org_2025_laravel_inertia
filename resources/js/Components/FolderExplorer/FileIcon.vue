@@ -6,7 +6,10 @@
 </template>
 
 <script setup>
-import { Icon } from "@iconify/vue";
+import { Icon, addCollection } from "@iconify/vue";
+// Iconos del explorador: viven en ESTE chunk — solo se descargan con /archivos
+import iconosArchivos from '@/icon-collection-archivos.js';
+iconosArchivos.forEach((c) => addCollection(c));
 
 const props = defineProps({
     url: String,

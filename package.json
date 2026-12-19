@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "vite",
     "dev-profile": "vite --profile",
-    "prebuild": "node scripts/build-icon-collection.mjs",
     "build": "vite build && node scripts/inline-entry-css.mjs",
     "build-all": "npm run build && vite build --ssr",
     "build2": "npm run build-client && npm run build-server",
