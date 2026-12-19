@@ -84,3 +84,16 @@ por ROI (1→4) con medición tipo Lighthouse antes/después de cada punto.
   demora0ms al llegar ✓, CLS0, iconify0,47/47.
 - Sweep de loading=lazy conservado (inerte con margins≤1000 — el src-set
   gobierna — e higiene correcta por si se toca el margen de nuevo).
+
+## T12 — TTLs de caché largos (2026-02-19)
+- Audit del usuario: "tiempos de caché eficientes — ahorro120KiB" (todo a1d).
+  Lighthouse NO usa umbral fijo: calcula probabilidad de re-visita dentro
+  del TTL (deciles UMA:168h=7d,8760h=1y) — más largo = mejor score.
+- Cambios: (1) self-host-fonts.py nombra los woff2 de bunny con hash de
+  CONTENIDO (bunny-…-6f0c09ba.woff2) → seguros con immutable; (2) script
+  caddy actualizado: /fonts→1y immutable, /almacen→90d (flujo del proyecto
+  renombra al reemplazar: portada_2027, Biblioteca_Tseyor_2027), con ruta
+  de upgrade sed1d→nuevos + validate antes de reload (probado en copia:
+  Valid configuration); (3) reservas métricas restauradas (corrí una vez con
+  python sin fontTools y se perdieron — re-corrido con venv ✓30+8).
+- Pendiente: usuario ejecuta `sudo scripts/caddy-cache-headers.sh` y re-mide.

@@ -1,23 +1,21 @@
 #!/usr/bin/env bash
-# Agrega cabeceras Cache-Control al sitio principal de producción y recarga Caddy.
+# TTLs de caché para assets estáticos de producción.
 #
 # Uso (requiere sudo):
 #   sudo scripts/caddy-cache-headers.sh
 #
-# Qué hace:
-#   1. Backup de /etc/caddy/Caddyfile con marca de fecha.
-#   2. Inserta en el bloque del sitio (164.68.107.151.sslip.io):
-#        /build/*   → public, max-age=31536000, immutable  (nombres con hash ✓)
-#        /fonts/*   → public, max-age=86400                (1 día)
-#        /almacen/* → public, max-age=86400                (1 día; puede regenerarse)
-#   3. `caddy validate` — aborta sin tocar nada si la config queda inválida.
-#   4. `caddy reload` (admin API en localhost:2019).
+# Reglas:
+#   /build/*   → public, max-age=31536000, immutable (nombres con hash ✓)
+#   /fonts/*   → public, max-age=31536000, immutable (los woff2 llevan hash
+#                de contenido desde scripts/self-host-fonts.py)
+#   /almacen/* → public, max-age=7776000 (90 días; el flujo del proyecto
+#                renombra la imagen al reemplazarla — portada_2027, etc.)
 #
-# Idempotente: si las cabeceras ya están, sale sin hacer nada.
+# Idempotente: si ya está con los valores nuevos, sale sin hacer nada.
+# Si encuentra la versión vieja (1d), la actualiza en su sitio.
 set -euo pipefail
 
 CONF=/etc/caddy/Caddyfile
-SITE='164.68.107.151.sslip.io {'
 STAMP=$(date +%Y%m%d-%H%M%S)
 BACKUP="$CONF.bak.$STAMP"
 
@@ -26,7 +24,9 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-if grep -q 'header /build/\* Cache-Control' "$CONF"; then
+# ¿Ya con los TTLs nuevos?
+if grep -q 'header /fonts/\* Cache-Control "public, max-age=31536000' "$CONF" \
+   && grep -q 'header /almacen/\* Cache-Control "public, max-age=7776000"' "$CONF"; then
     echo "Ya aplicado — nada que hacer."
     exit 0
 fi
@@ -34,17 +34,29 @@ fi
 cp "$CONF" "$BACKUP"
 echo "Backup creado: $BACKUP"
 
-awk -v site="$SITE" '
-    $0 == site {
-        print
-        print "    # caddy-cache-headers (scripts/caddy-cache-headers.sh, " strftime("%Y-%m-%d") ")"
-        print "    header /build/* Cache-Control \"public, max-age=31536000, immutable\""
-        print "    header /fonts/* Cache-Control \"public, max-age=86400\""
-        print "    header /almacen/* Cache-Control \"public, max-age=86400\""
-        next
-    }
-    { print }
-' "$BACKUP" > "$CONF"
+if grep -q 'header /fonts/\* Cache-Control' "$CONF"; then
+    # Upgrade desde la versión1d
+    sed -i \
+        -e 's|header /fonts/\* Cache-Control "public, max-age=86400"|header /fonts/* Cache-Control "public, max-age=31536000, immutable"|' \
+        -e 's|header /almacen/\* Cache-Control "public, max-age=86400"|header /almacen/* Cache-Control "public, max-age=7776000"|' \
+        "$CONF"
+    echo "TTLs actualizados: fonts1y immutable, almacen90d."
+else
+    # Instalación fresca
+    SITE='164.68.107.151.sslip.io {'
+    awk -v site="$SITE" '
+        $0 == site {
+            print
+            print "    # caddy-cache-headers (scripts/caddy-cache-headers.sh, " strftime("%Y-%m-%d") ")"
+            print "    header /build/* Cache-Control \"public, max-age=31536000, immutable\""
+            print "    header /fonts/* Cache-Control \"public, max-age=31536000, immutable\""
+            print "    header /almacen/* Cache-Control \"public, max-age=7776000\""
+            next
+        }
+        { print }
+    ' "$BACKUP" > "$CONF"
+    echo "Reglas insertadas."
+fi
 
 if ! caddy validate --config "$CONF" --adapter caddyfile > /tmp/caddy-validate.log 2>&1; then
     echo "VALIDACIÓN FALLIDA — restaurando backup:" >&2
@@ -54,6 +66,7 @@ if ! caddy validate --config "$CONF" --adapter caddyfile > /tmp/caddy-validate.l
 fi
 
 caddy reload --config "$CONF" --adapter caddyfile
-echo "OK — Caddy recargado con Cache-Control."
-echo "Verificar con:"
-echo "  curl -sI https://164.68.107.151.sslip.io/build/assets/app-DtHOYtcf.css | grep -i cache-control"
+echo "OK — Caddy recargado."
+echo "Verificar:"
+echo "  curl -sI https://164.68.107.151.sslip.io/fonts/google-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2 | grep -i cache-control"
+echo "  curl -sI 'https://164.68.107.151.sslip.io/almacen/medios/portada/portada_2027_small.jpeg?w=1600' | grep -i cache-control"

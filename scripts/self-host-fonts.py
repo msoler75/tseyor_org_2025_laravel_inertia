@@ -16,6 +16,7 @@ Uso:
 
 (sin fontTools se descargan las fuentes pero se avisa y se omiten los overrides)
 """
+import hashlib
 import pathlib
 import re
 import urllib.request
@@ -131,10 +132,19 @@ def main() -> None:
             if not match:
                 continue
             remote = match.group(1)
-            filename = f"{source}-{remote.split('/')[-1]}"
+            payload = fetch(remote, binary=True)
+            # bunny: nombre con hash de contenido → seguro con Cache-Control
+            # immutable de1 año (si Figtree cambia, cambia el nombre y no
+            # queda servido el archivo viejo desde la caché). Google ya
+            # sirve nombres con hash en gstatic.
+            if source == "bunny":
+                digest = hashlib.sha1(payload).hexdigest()[:8]
+                stem = remote.split("/")[-1].removesuffix(".woff2")
+                filename = f"{source}-{stem}-{digest}.woff2"
+            else:
+                filename = f"{source}-{remote.split('/')[-1]}"
             dest = FONTS_DIR / filename
             if not dest.exists():
-                payload = fetch(remote, binary=True)
                 dest.write_bytes(payload)
                 downloaded += len(payload)
             local_block = block.replace(
