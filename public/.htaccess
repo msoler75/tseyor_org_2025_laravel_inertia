@@ -11,12 +11,13 @@ LimitRequestBody 209715200
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Redirect imagenes con parámetros, para que pase por el controller
-    RewriteCond %{REQUEST_URI} !^/imagen [NC]
-    RewriteCond %{REQUEST_URI} !^/ic/ [NC]
-    RewriteCond %{REQUEST_URI} \.(jpg|jpeg|png|webp)$ [NC]
-    RewriteCond %{QUERY_STRING} ^(.*)$ [NC]
-    RewriteRule ^(.*)$ /imagen%{REQUEST_URI} [QSA,L]
+    # Imágenes CON parámetros (?w=, ?h=, ?q=…) → script liviano img.php:
+    # sin Laravel, sin sesión, sin cookies (una query MySQL menos por imagen).
+    # Sin parámetros → se sirven estáticas por Apache (regla inferior !-f).
+    # /imagen y /ic se excluyen: las rutas antiguas siguen yendo a Laravel.
+    RewriteCond %{QUERY_STRING} .
+    RewriteCond %{REQUEST_URI} !^/(imagen|ic)/ [NC]
+    RewriteRule \.(jpg|jpeg|png|webp)$ /img.php?__ruta=%{REQUEST_URI} [L,QSA]
 
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
