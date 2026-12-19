@@ -3,7 +3,7 @@
         <div class="w-full flex flex-wrap sm:flex-nowrap gap-5 justify-center items-center">
             <Image :src="equipo.imagen" alt="Imagen del equipo"
             :fallback="equipo_fallback"
-                class="w-[150px] h-[150px] object-cover rounded-lg" />
+                class="w-[150px] h-[150px] object-cover rounded-lg" loading="lazy" />
             <div
                 class="flex flex-col gap-5 justify-center items-center sm:justify-start sm:items-start text-center sm:text-left">
                 <h3 class="my-0">

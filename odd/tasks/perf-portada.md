@@ -58,3 +58,15 @@ por ROI (1→4) con medición tipo Lighthouse antes/después de cada punto.
 - Lighthouse local (throttled, caja cargada): SI3.889→3.009; LCP ruidoso
   (varía ±1s entre corridas) — la validación final es el Lighthouse del
   usuario sin throttling.
+
+## T10 — Revert rootMargin + sweep loading=lazy (2026-02-19)
+- Usuario cuestionó el pase3000→200 (investigación pedida). Conclusión:
+  con loading=lazy nativo activo, el browser gatesa bytes con umbral por
+  CONEXIÓN (más ventaja en lentas) — un margin fijo de200 pisaba esa
+  política y hacía llegar imágenes tarde en móvil. La competencia inicial
+  ya la resuelven cv:auto + preload hero + SW tras load.
+- Revert a "3000px 0px 3000px 0px" + sweep: loading="lazy" en los28 usos
+  de <Image> que lo tenían sin (22 archivos;30/30 total ahora ✓).
+- Probe final: src seteado en reposo (prefetch preparado), cv:auto activo,
+  demora de imagen al llegar0ms, CLS0, iconify0, sin errores.
+- build-all + SSR restart (los templates cambiaron) +47/47.

@@ -1,7 +1,7 @@
 <template>
     <div class="vue-image-shadow" :class="shadowClass" :style="shadowStyle">
         <Image class="vue-image-shadow-img" :src="finalSrc" :alt="alt" :width="width" :height="height" :style="imgStyle"
-        @loaded="emit('loaded')"/>
+        @loaded="emit('loaded')" loading="lazy" />
         <div class="vue-image-shadow-card" :style="cardStyle"/>
     </div>
 </template>

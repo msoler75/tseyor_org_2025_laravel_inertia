@@ -263,7 +263,7 @@
                 src-width="2172" src-height="724"
                 :quality="50"
                 class="w-full h-full object-cover"
-                style="object-position: 25% center" />
+                style="object-position: 25% center" loading="lazy" />
             <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-black/20"></div>
         </div>
 
@@ -470,7 +470,7 @@
                 :quality="50"
                 :debug="true"
                 src-width="1916" src-height="821"
-                class="w-full h-full object-cover" />
+                class="w-full h-full object-cover" loading="lazy" />
             <div class="absolute inset-0 bg-gradient-to-br from-primary-fill/90 via-primary-fill/85 to-primary-fill/80"></div>
         </div>
         <div class="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

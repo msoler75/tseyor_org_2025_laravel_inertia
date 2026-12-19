@@ -17,7 +17,7 @@
             <p class="lg:text-right text-gray-600 text-sm mb-2"> Última actualización:
                 <TimeAgo :date="contacto.updated_at" />
             </p>
-            <Image :src="contacto.imagen" class="inline-block mt-2 pb-6 max-h-[500px]"/>
+            <Image :src="contacto.imagen" class="inline-block mt-2 pb-6 max-h-[500px]" loading="lazy" />
 
             <p v-if="contacto.pais" class="text-lg"><strong>País:</strong> {{ contacto.pais }}</p>
             <p v-if="contacto.poblacion" class="text-lg"><strong>Población:</strong> {{ contacto.poblacion }}</p>

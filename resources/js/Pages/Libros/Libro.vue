@@ -27,8 +27,7 @@
                             class="object-contain rounded-xs sm:min-w-[300px] shadow-xl shadow-black/20"
                             :style="{
                                 'view-transition-name': `imagen-libro-${libro.id}`,
-                            }"
-                        />
+                            }" loading="lazy" />
                     </div>
         </PageHeader>
 
@@ -44,8 +43,7 @@
                         class="object-contain rounded-xs shadow-xl shadow-black/20"
                         :style="{
                             'view-transition-name': `imagen-libro-${libro.id}`,
-                        }"
-                    />
+                        }" loading="lazy" />
                 </div>
 
                 <div class="p-6 card shadow bg-base-100 animate-fade-in">

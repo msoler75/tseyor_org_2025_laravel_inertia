@@ -48,7 +48,7 @@
                         </div>
                     </div>
                     <div class="hidden justify-center [@media(min-width:870px)]:flex">
-                        <Image src="/almacen/medios/paginas/curso.png" src-width="373" src-height="482" alt="Curso Holístico Tseyor" class="max-h-96 object-contain drop-shadow-2xl" />
+                        <Image src="/almacen/medios/paginas/curso.png" src-width="373" src-height="482" alt="Curso Holístico Tseyor" class="max-h-96 object-contain drop-shadow-2xl" loading="lazy" />
                     </div>
                 </div>
             </div>
@@ -335,7 +335,7 @@
                             «{{ testimonio.frase }}»
                         </div>
                         <figcaption class="mt-5 pt-4 border-t border-base-200/60 flex items-center gap-3">
-                            <Image :src="testimonio.imagen" width="48" height="48" :alt="`Testimonio de ${testimonio.nombre}`" class="w-12 h-12 rounded-full object-cover shrink-0" />
+                            <Image :src="testimonio.imagen" width="48" height="48" :alt="`Testimonio de ${testimonio.nombre}`" class="w-12 h-12 rounded-full object-cover shrink-0" loading="lazy" />
                             <div class="min-w-0">
                                 <div class="font-display font-bold text-base leading-tight">{{ testimonio.nombre }}</div>
                                 <div class="text-sm text-base-content/80">{{ testimonio.pais }}</div>

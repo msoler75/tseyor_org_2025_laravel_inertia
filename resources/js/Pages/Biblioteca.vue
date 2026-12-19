@@ -114,7 +114,7 @@
                     <Link class="btn btn-primary" href="/radio">Escucha Radio Tseyor</Link>
                 </div>
 
-                <Image src="/almacen/medios/paginas/biblioteca/escucha_radio_tseyor.png" class="-translate-y-12 rounded-3xl pointer-events-none"/>
+                <Image src="/almacen/medios/paginas/biblioteca/escucha_radio_tseyor.png" class="-translate-y-12 rounded-3xl pointer-events-none" loading="lazy" />
 
             </PageWide>
         </Section>

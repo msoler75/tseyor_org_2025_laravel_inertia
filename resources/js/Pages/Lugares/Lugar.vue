@@ -34,7 +34,7 @@
         <ScrollToHere class="flex flex-wrap lg:flex-nowrap gap-10">
             <div class="w-full max-w-[350px] mx-auto lg:max-w-full lg:w-1/3">
                 <div class="w-full h-auto mx-auto">
-                    <Image :src="lugar.imagen" :alt="lugar.nombre" class="w-full h-auto" />
+                    <Image :src="lugar.imagen" :alt="lugar.nombre" class="w-full h-auto" loading="lazy" />
                 </div>
             </div>
 
@@ -55,7 +55,7 @@
                         <div v-if="lugar.libros" class="flex flex-wrap gap-4 justify-center">
                             <Link v-for="libro, index of libros" :key="index" :href="route('libro', libro.slug)"
                                 class="w-[180px]">
-                            <Image :src="libro.imagen + '?w=180'" />
+                            <Image :src="libro.imagen + '?w=180'" loading="lazy" />
                             <div class="mt-1 text-sm text-center font-bold">{{ libro.titulo }}</div>
                             </Link>
                         </div>

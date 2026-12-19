@@ -33,8 +33,7 @@
                             :src="url"
                             :alt="'Imagen del evento ' + (i + 1)"
                             class="w-full cursor-pointer"
-                            @click="openViewer(i)"
-                        />
+                            @click="openViewer(i)" loading="lazy" />
                     </div>
                 </div>
                 <div class="w-full order-first md:order-last">

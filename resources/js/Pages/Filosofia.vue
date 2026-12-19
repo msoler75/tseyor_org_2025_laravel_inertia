@@ -161,7 +161,7 @@
                         </div>
 
                         <div class="w-full flex justify-center">
-                            <Image src="/almacen/medios/paginas/filosofia_meditacion_cr.png" class="h-[60vh]"/>
+                            <Image src="/almacen/medios/paginas/filosofia_meditacion_cr.png" class="h-[60vh]" loading="lazy" />
                         </div>
 
                     </article>
@@ -333,7 +333,7 @@
             </div>
 
             <div class="w-full flex justify-center">
-                <Image src="/almacen/medios/paginas/filosofia_planta.png" class="h-[60vh]"/>
+                <Image src="/almacen/medios/paginas/filosofia_planta.png" class="h-[60vh]" loading="lazy" />
             </div>
 
         </div>

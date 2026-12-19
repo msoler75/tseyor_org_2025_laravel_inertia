@@ -21,7 +21,7 @@
                     :arrow="!!item.acceso_directo" />
                 <a v-else-if="store.isImage(item.nombre)" :href="item.url" class="text-8xl mb-4" download
                     @click="store.clickFile(item, $event)">
-                    <Image :src="item.url" class="overflow-hidden w-[180px] h-[120px] object-contain" />
+                    <Image :src="item.url" class="overflow-hidden w-[180px] h-[120px] object-contain" loading="lazy" />
                 </a>
                 <FileIcon v-else :url="item.url" class="cursor-pointer text-8xl mb-4"
                     @click="store.clickFile(item, $event)" :is-link="!store.seleccionando && !store.embed" />

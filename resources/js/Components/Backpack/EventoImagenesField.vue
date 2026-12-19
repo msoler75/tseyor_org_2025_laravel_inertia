@@ -15,7 +15,7 @@
                 :class="index === 0 ? 'border-orange-500!' : 'border-transparent'"
                 @click="index > 0 && hacerPortada(index)">
                 <div class="drag-handle" title="Arrastrar para reordenar" style="cursor:grab">
-                    <Image :src="url.startsWith('/') ? url + '?h=150' : url" style="height:150px; pointer-events:none" error-icon />
+                    <Image :src="url.startsWith('/') ? url + '?h=150' : url" style="height:150px; pointer-events:none" error-icon loading="lazy" />
                 </div>
                 <div v-if="index === 0"
                     class="absolute top-1 left-1 bg-orange-600 text-white text-xs px-1 rounded font-bold">

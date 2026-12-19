@@ -84,10 +84,11 @@ const props = defineProps({
     },
     rootMargin: {
         type: String,
-        // 200px: la imagen real solo se pide cuando se acerca al viewport.
-        // Con3000px las imágenes below-fold competían con el hero en la
-        // primera visita (audit de entrega de imágenes ~769KB).
-        default: "200px 0px 200px 0px",
+        // Prefetch amplio: el src se setea pronto y, junto a loading="lazy"
+        // nativo, el BROWSER decide la descarga con su umbral por conexión
+        // (da más ventaja en redes lentas). Un margen corto (200px) pisaba
+        // esa política y hacía llegar las imágenes tarde al llegar.
+        default: "3000px 0px 3000px 0px",
     },
     priority: {
         type: Boolean,

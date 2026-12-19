@@ -3,7 +3,7 @@
         <div class="container flex gap-5 items-center">
         <Image :src="equipo.imagen"
           fallback="/almacen/medios/equipos/equipo1.jpg"
-        alt="Imagen del equipo" class="w-10 h-10 object-cover rounded-lg" />
+        alt="Imagen del equipo" class="w-10 h-10 object-cover rounded-lg" loading="lazy" />
             <h1 class="my-2 text-2xl">
                 {{ equipo.nombre }}
             </h1>

@@ -47,7 +47,7 @@
                 <div v-show="tabActiva === 'imagen'">
                     <div>
                         <div class="flex justify-center">
-                            <Image v-if="equipo.imagen && !edicion.imagen" :src="equipo.imagen" class="w-32 h-32 mb-8" />
+                            <Image v-if="equipo.imagen && !edicion.imagen" :src="equipo.imagen" class="w-32 h-32 mb-8" loading="lazy" />
                         </div>
 
                         <label for="imagen">Imagen</label>

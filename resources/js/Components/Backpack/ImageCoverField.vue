@@ -13,7 +13,7 @@
                 <div v-for="url of images" :key="url"
                     class="relative border-4 border-transparent shrink-0 cursor-pointer group" :title="url"
                     :class="url == selected ? 'border-orange-500!' : ''" @click="selected = url">
-                    <Image :src="url.startsWith('/') ? url + '?h=150' : url" style="height:150px" error-icon />
+                    <Image :src="url.startsWith('/') ? url + '?h=150' : url" style="height:150px" error-icon loading="lazy" />
                     <div v-if="canDelete" @click.stop="borrarImagen(url)" title="Borrar imagen"
                         class="absolute bottom-1 right-1 bg-red-600 text-white hidden group-hover:block opacity-50 hover:opacity-100! p-1 rounded-xs">
                         <Icon icon="ph:trash" />

@@ -43,8 +43,7 @@
                         :key="index"
                         :src="imagen"
                         :alt="guia.nombre"
-                        class="w-full h-auto mb-4"
-                    />
+                        class="w-full h-auto mb-4" loading="lazy" />
                 </div>
             </div>
             <div class="w-full lg:w-2/3 shrink-0 text-left bg-base-100 px-4 py-12 sm:px-8 max-w-[60ch] mx-auto lg:mx-0 rounded-lg shadow-2xs">
