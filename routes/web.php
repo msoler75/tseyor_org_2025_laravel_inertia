@@ -57,12 +57,9 @@ use App\MCP\Tools\EliminarTool;
 use App\MCP\Tools\InfoTool;
 use App\MCP\Tools\ListarTool;
 use App\MCP\Tools\VerTool;
-use App\Models\Entrada;
-use App\Models\Inscripcion;
 use App\Models\Setting;
 use App\Pigmalion\SEO;
 use App\Services\MuularElectronico;
-use App\Services\Testimonios;
 use App\Services\TseyorCanva;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
@@ -260,24 +257,7 @@ Route::get('contactos/{slug}', [ContactosController::class, 'show'])->where('slu
 Route::get('centros', [CentrosController::class, 'index'])->name('centros');
 Route::get('centros/{slug}', [CentrosController::class, 'show'])->where('slug', '[a-z0-9\-]+')->name('centro');
 
-Route::get('quienes-somos', function () {
-    return Inertia::render('QuienesSomos/Index', [
-        'entradasRecientes' => Entrada::publicada()
-            ->latest('published_at')
-            ->limit(4)
-            ->get(['slug', 'titulo', 'imagen', 'descripcion', 'published_at'])
-            ->map(fn ($e) => [
-                'slug' => $e->slug,
-                'titulo' => $e->titulo,
-                'imagen' => $e->imagen,
-                'descripcion' => $e->descripcion,
-                'fecha' => $e->published_at ? date('j M Y', strtotime($e->published_at)) : '',
-            ]),
-        // 3 testimonios aleatorios en cada visita (evita siempre los mismos).
-        'testimonios' => collect(Testimonios::all())->shuffle()->take(3)->all(),
-    ])
-        ->withViewData(SEO::get('quienes-somos'));
-})->name('quienes-somos');
+Route::get('quienes-somos', [PaginasController::class, 'quienesSomos'])->name('quienes-somos');
 
 Route::get('origenes-de-tseyor', function () {
     return Inertia::render('QuienesSomos/OrigenesDeTseyor', [])
@@ -372,45 +352,7 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
 ])->group(function () {
-    Route::get('miembros', function () {
-        $user = auth()->user();
-        $inscripcionesPendientes = 0;
-        $inscripcionesTotales = 0;
-        if ($user) {
-            $estadosFinalizados = ['finalizado', 'duplicada', 'nointeresado', 'abandonado', 'nocontesta', 'caducada'];
-            $inscripcionesPendientes = Inscripcion::where('user_id', $user->id)
-                ->whereNotIn('estado', $estadosFinalizados)
-                ->count();
-            $inscripcionesTotales = Inscripcion::where('user_id', $user->id)->count();
-        }
-
-        // Saldo del Muular Electrónico (cargado en servidor, sin AJAX)
-        $saldo = '';
-        if ($user) {
-            try {
-                $resp = \App\Services\MuularElectronico::saldo();
-                $data = $resp instanceof \Illuminate\Http\JsonResponse ? $resp->getData(true) : [];
-                if (isset($data['error'])) {
-                    $saldo = 'Error';
-                } else {
-                    $saldo = $data['saldo'] ?? '';
-                }
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('MuularElectronico saldo (miembros): '.$e->getMessage());
-                $saldo = 'Error';
-            }
-        }
-
-        return Inertia::render('Miembros', [
-            'misEquipos' => $user ? $user->equipos()->count() : 0,
-            'esMuul' => $user && $user->grupos()->where('slug', 'muul')->exists(),
-            'esIniciado' => $user && $user->esIniciado(),
-            'inscripcionesPendientes' => $inscripcionesPendientes,
-            'inscripcionesTotales' => $inscripcionesTotales,
-            'userSettings' => $user->settings ?? [],
-            'saldo' => $saldo,
-        ]);
-    })->name('miembros');
+    Route::get('miembros', [PaginasController::class, 'miembros'])->name('miembros');
 
     Route::get('trabajos-arte', function () {
         return Inertia::render('TrabajosArte');
