@@ -32,6 +32,7 @@ function iconosLocales() {
 // import commonjs from 'vite-plugin-commonjs';
 
 import path from "path";
+import { exec, execSync } from "child_process";
 // import { fileURLToPath } from 'url';
 
 // const __filename = fileURLToPath(import.meta.url);
@@ -238,6 +239,17 @@ export default defineConfig({
     {
       name: "ziggy",
       enforce: "post",
+      // Regenera resources/js/ziggy.js en cada build y al arrancar el dev
+      // server (la url del .env del entorno queda embebida — sin esto los
+      // links route() conservan la url de la maquina que genero el archivo).
+      buildStart() {
+        try {
+          execSync("php artisan ziggy:generate", { stdio: "pipe" });
+          console.log("  > Ziggy routes generated!");
+        } catch (error) {
+          console.warn("  > ziggy:generate fallo (se usa el ziggy.js existente):", error.message.split("\n")[0]);
+        }
+      },
       handleHotUpdate({ server, file }) {
         if (file.includes("/routes/") && file.endsWith(".php")) {
           exec(
