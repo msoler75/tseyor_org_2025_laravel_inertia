@@ -28,7 +28,7 @@
 
         <PageWide class="pb-12">
 
-            <!-- Contenedor de Categorías -->
+             <!-- Categorías principales -- default -->
             <GridAppear class="mt-12 grid-cols-1 md:grid-cols-2 gap-4" col-width="26rem">
                 <!-- Categoría: Libros -->
                 <Link :href="seccion.url" v-for="seccion of seccionesPrincipales" :key="seccion.title" class="rounded-lg border-none shadow-md relative group
