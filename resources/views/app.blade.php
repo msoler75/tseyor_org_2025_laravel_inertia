@@ -74,7 +74,7 @@
         <!-- Hero: la URL debe coincidir con urlFondoHero() en Portada.vue para que
              el preload sirva sin descargas duplicadas (retraso de LCP ~1.2s → ~0). -->
         <link rel="preload" as="image" fetchpriority="high"
-            href="/almacen/medios/portada/portada_2027_small.jpeg?w=1600">
+            href="/almacen/medios/portada/portada_2027.jpeg?w=1920">
     @endif
 
     @if (false && request()->path() == '/')
