@@ -142,7 +142,7 @@
 </template>
 
 <script setup>
-import { hydrateOnIdle } from 'vue'
+import { hydrateOnIdleSafe, retryLoadOnError } from '@/composables/lazyComponents.js'
 
 const ui = useUi()
 const page = usePage();
@@ -154,8 +154,9 @@ const portada = computed(() => page.url == "/");
 // crítico de arranque. GlobalSearch además espera click por si el idle tarda.
 const GlobalSearch = defineAsyncComponent({
     loader: () => import('./GlobalSearch.vue'),
+    onError: retryLoadOnError,
     hydrate: (performHydrate, forEachElement) => {
-        const idleId = requestIdleCallback(performHydrate, { timeout: 2000 })
+        const stopIdle = hydrateOnIdleSafe(2000)(performHydrate)
         const offs = []
         forEachElement((el) => {
             const onInteract = () => performHydrate()
@@ -163,7 +164,7 @@ const GlobalSearch = defineAsyncComponent({
             offs.push(() => el.removeEventListener('click', onInteract, { capture: true }))
         })
         return () => {
-            cancelIdleCallback(idleId)
+            stopIdle()
             offs.forEach((off) => off())
         }
     },
@@ -171,7 +172,8 @@ const GlobalSearch = defineAsyncComponent({
 
 const UserMenu = defineAsyncComponent({
     loader: () => import('./UserMenu.vue'),
-    hydrate: hydrateOnIdle(2000),
+    onError: retryLoadOnError,
+    hydrate: hydrateOnIdleSafe(2000),
 })
 
 const showingNavigationDropdown = ref(false);

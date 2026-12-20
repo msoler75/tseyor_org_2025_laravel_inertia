@@ -99,7 +99,8 @@ import setTransitionPages from "@/composables/transitionPages.js";
 // PWANotifications ahora es asíncrono, registrado globalmente
 import ClientOnly from '@duannx/vue-client-only';
 import { usePWASession } from "@/composables/usePWASession.js";
-import { hydrateOnIdle, hydrateOnVisible } from 'vue';
+import { hydrateOnVisible } from 'vue';
+import { hydrateOnIdleSafe, retryLoadOnError } from '@/composables/lazyComponents.js';
 
 const Tools = defineAsyncComponent(() => import('../Components/Tools.vue'))
 const ToolTextSearch = defineAsyncComponent(() => import('../Components/ToolTextSearch.vue'))
@@ -113,11 +114,13 @@ const nav = ui.nav
 // crítico de arranque. NavAside se hidrata al abrirse el menú lateral.
 const Announcement = defineAsyncComponent({
     loader: () => import('../Components/Announcement.vue'),
-    hydrate: hydrateOnIdle(2000),
+    onError: retryLoadOnError,
+    hydrate: hydrateOnIdleSafe(2000),
 })
 
 const NavAside = defineAsyncComponent({
     loader: () => import('../Components/NavAside.vue'),
+    onError: retryLoadOnError,
     hydrate: (performHydrate) => {
         if (nav.sideBarShow) {
             performHydrate()
@@ -138,6 +141,7 @@ const NavAside = defineAsyncComponent({
 
 const AppFooter = defineAsyncComponent({
     loader: () => import('../Components/AppFooter.vue'),
+    onError: retryLoadOnError,
     hydrate: hydrateOnVisible(),
 })
 // Usar el composable para preservar estado en PWA
