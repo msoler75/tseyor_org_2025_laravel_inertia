@@ -1,5 +1,6 @@
 <template>
-    <div v-if="links.length > 3">
+    <!-- Demo: paginación oculta — solo se muestra la primera página (N últimos) -->
+    <div v-if="false">
         <div class="flex flex-wrap -mb-1">
             <template v-for="(link, key) in links">
                 <div v-if="link.url === null" :key="key"

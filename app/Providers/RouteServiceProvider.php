@@ -33,12 +33,17 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         // Rate limiter general para rutas web públicas
+        // Configurable por .env: RATE_LIMIT_PER_MINUTE / RATE_LIMIT_PER_HOUR
+        // Valor <=0 = sin límite (demo en este server)
         RateLimiter::for('web', function (Request $request) {
+            $perMinute = (int) env('RATE_LIMIT_PER_MINUTE', 600);
+            $perHour = (int) env('RATE_LIMIT_PER_HOUR', 3000);
+            if ($perMinute <= 0 || $perHour <= 0) {
+                return Limit::none();
+            }
             return [
-                // 300 peticiones por minuto por usuario/IP (5 por segundo)
-                Limit::perMinute(600)->by($request->user()?->id ?: $request->ip()),
-                // 3000 peticiones por hora por usuario/IP
-                Limit::perHour(3000)->by($request->user()?->id ?: $request->ip()),
+                Limit::perMinute($perMinute)->by($request->user()?->id ?: $request->ip()),
+                Limit::perHour($perHour)->by($request->user()?->id ?: $request->ip()),
             ];
         });
 

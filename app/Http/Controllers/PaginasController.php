@@ -225,6 +225,7 @@ class PaginasController extends Controller
                     ]),
                 'usuariosImagenes' => $usuariosImagenes,
                 'meditaciones' => Audio::publicado()
+                    ->orderByRaw('id = ? desc', [116]) // meditación diaria fijada: T1038 (La consciencia necesita paz...)
                     ->latest()
                     ->limit(20)
                     ->get(['id', 'titulo', 'slug', 'audio']),
