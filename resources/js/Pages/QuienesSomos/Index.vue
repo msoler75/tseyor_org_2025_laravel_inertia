@@ -307,14 +307,16 @@
                             </p>
                         </div>
 
-                        <div v-if="testimonios?.length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div v-if="testimonios?.length" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
                             <figure v-for="testimonio in testimonios" :key="testimonio.nombre"
                                 class="flex flex-col gap-4 bg-base-100 p-6 rounded-2xl border border-base-200/80 shadow-sm">
-                                <Icon icon="ph:quotes-duotone" class="text-2xl text-primary/60" />
-                                <blockquote class="text-sm text-base-content/70 leading-relaxed grow">
-                                    {{ testimonio.frase }}
-                                </blockquote>
-                                <figcaption class="flex items-center gap-3 pt-3 border-t border-base-200/60">
+                                <div class="flex gap-2">
+                                    <Icon icon="ph:quotes-duotone" class="shrink-0 align-top text-2xl text-primary/60" />
+                                    <blockquote class="text-sm text-base-content/70 leading-relaxed grow">
+                                        {{ testimonio.frase }}
+                                    </blockquote>
+                                </div>
+                                <figcaption class="flex items-center gap-3 pt-3 border-t border-base-200/60 mt-auto">
                                     <img :src="testimonio.imagen" :alt="testimonio.nombre"
                                         class="w-10 h-10 rounded-full object-cover bg-base-200" loading="lazy" />
                                     <div class="min-w-0">
