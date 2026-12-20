@@ -57,9 +57,7 @@
                         <Link v-if="ultimosInformes.length" :href="route('equipo.informes', equipo.slug)"
                             class="text-xs ml-auto flex items-center gap-2 hover:underline">Ver todos</Link>
 
-                        <LazyHydrate>
-                            <CrearInforme v-if="soyCoordinador || puedoAdministrar" :equipo="equipo" />
-                        </LazyHydrate>
+                        <CrearInforme v-if="soyCoordinador || puedoAdministrar" :equipo="equipo" />
 
                     </div>
                     <div v-if="!ultimosInformes.length">
@@ -124,9 +122,7 @@
                     <div class="prose" v-html="MarkdownToHtml(equipo.informacion)" />
                 </Card>
 
-                <LazyHydrate>
-                    <EquipoAdmin v-if="soyCoordinador || puedoAdministrar" :equipo="equipo" :carpetas="carpetas" :carpetasTodas="carpetasTodas" @updated="reloadEquipo" />
-                </LazyHydrate>
+                <EquipoAdmin v-if="soyCoordinador || puedoAdministrar" :equipo="equipo" :carpetas="carpetas" :carpetasTodas="carpetasTodas" @updated="reloadEquipo" />
 
             </GridAppear>
         </div>

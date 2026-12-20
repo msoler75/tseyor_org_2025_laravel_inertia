@@ -11,7 +11,6 @@ import axios from 'axios'
 import AppLayout from "@/Layouts/AppLayout.vue";
 import useRoute from '@/composables/useRoute.js';
 import useNav from '@/Stores/nav.js';
-import { LazyHydrationWrapper } from 'vue3-lazy-hydration';
 import { createPinia } from 'pinia';
 import dotenv from 'dotenv';
 
@@ -55,8 +54,6 @@ createServer(page =>
         components: { Icon, Head },
         methods: { useNav }
       })
-
-      app.component('LazyHydrate', LazyHydrationWrapper);
 
       return app
     },

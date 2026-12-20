@@ -25,7 +25,6 @@ import('@/icon-collection-resto.js')
 import { Head } from "@inertiajs/vue3";
 import useRoute from '@/composables/useRoute.js';
 import  useNav from '@/Stores/nav.js';
-import { LazyHydrationWrapper } from 'vue3-lazy-hydration';
 import { usePWA } from '@/composables/usePWA.js';
 import { useGoogleAnalytics } from '@/composables/useGoogleAnalytics.js';
 import { createPinia } from 'pinia';
@@ -143,7 +142,6 @@ createInertiaApp({
       // .use(FloatingVue)
       // https://laracasts.com/discuss/channels/inertia/import-link-component-globally-in-inertiajs
       // app.config.globalProperties.$nav = useNav()
-      app.component('LazyHydrate', LazyHydrationWrapper);
 
       // Inicializar PWA — DIFFERIDO hasta que la página termine de cargar:
       // el precache del SW (~2.5MB en la1ª visita) no debe competir con el

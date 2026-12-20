@@ -23,7 +23,6 @@ import TimeAgo from "../Components/TimeAgo.vue";
 import AudioVideoPlayer from "../Components/AudioVideoPlayer.vue";
 import FileManager from "../Components/FileManager.vue";
 import WorkerStatus from "../Components/Admin/WorkerStatus.vue";
-import { LazyHydrationWrapper } from 'vue3-lazy-hydration';
 import { createPinia } from 'pinia';
 
 // Hacer defineAsyncComponent disponible globalmente para librerías externas
@@ -56,8 +55,6 @@ if (elem) {
     })
     .use(ZiggyVue, Ziggy)
     .use(pinia)
-
-      app.component('LazyHydrate', LazyHydrationWrapper);
 
     window.app = app.mount(elem)
 }

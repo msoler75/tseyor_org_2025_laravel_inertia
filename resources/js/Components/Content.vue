@@ -1,8 +1,6 @@
 <template>
     <Prose class="prose-text-container break-words">
-        <LazyHydrate>
-            <ContentNode :node="arbol" :use-image="optimizeImages" @click="handleClick" />
-        </LazyHydrate>
+        <ContentNode :node="arbol" :use-image="optimizeImages" @click="handleClick" />
 
         <ClientOnly>
             <ImagesViewer v-if="images?.length" :show="showImagesViewer" @close="showImagesViewer = false"
