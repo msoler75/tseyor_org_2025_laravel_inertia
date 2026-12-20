@@ -142,11 +142,37 @@
 </template>
 
 <script setup>
+import { hydrateOnIdle } from 'vue'
+
 const ui = useUi()
 const page = usePage();
 const nav = ui.nav
 const selectors = ui.selectors
 const portada = computed(() => page.url == "/");
+
+// Hidratación diferida (TBT): el setup de estos componentes sale del frame
+// crítico de arranque. GlobalSearch además espera click por si el idle tarda.
+const GlobalSearch = defineAsyncComponent({
+    loader: () => import('./GlobalSearch.vue'),
+    hydrate: (performHydrate, forEachElement) => {
+        const idleId = requestIdleCallback(performHydrate, { timeout: 2000 })
+        const offs = []
+        forEachElement((el) => {
+            const onInteract = () => performHydrate()
+            el.addEventListener('click', onInteract, { capture: true, passive: true })
+            offs.push(() => el.removeEventListener('click', onInteract, { capture: true }))
+        })
+        return () => {
+            cancelIdleCallback(idleId)
+            offs.forEach((off) => off())
+        }
+    },
+})
+
+const UserMenu = defineAsyncComponent({
+    loader: () => import('./UserMenu.vue'),
+    hydrate: hydrateOnIdle(2000),
+})
 
 const showingNavigationDropdown = ref(false);
 

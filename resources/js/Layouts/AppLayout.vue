@@ -99,15 +99,47 @@ import setTransitionPages from "@/composables/transitionPages.js";
 // PWANotifications ahora es asíncrono, registrado globalmente
 import ClientOnly from '@duannx/vue-client-only';
 import { usePWASession } from "@/composables/usePWASession.js";
+import { hydrateOnIdle, hydrateOnVisible } from 'vue';
 
 const Tools = defineAsyncComponent(() => import('../Components/Tools.vue'))
 const ToolTextSearch = defineAsyncComponent(() => import('../Components/ToolTextSearch.vue'))
-// const NavAside = defineAsyncComponent(() => import('../Components/NavAside.vue'))
 
 
 const ui = useUi();
 const player = ui.player
 const nav = ui.nav
+
+// Hidratación diferida (TBT): el setup de estos componentes sale del frame
+// crítico de arranque. NavAside se hidrata al abrirse el menú lateral.
+const Announcement = defineAsyncComponent({
+    loader: () => import('../Components/Announcement.vue'),
+    hydrate: hydrateOnIdle(2000),
+})
+
+const NavAside = defineAsyncComponent({
+    loader: () => import('../Components/NavAside.vue'),
+    hydrate: (performHydrate) => {
+        if (nav.sideBarShow) {
+            performHydrate()
+            return
+        }
+        const stop = watch(
+            () => nav.sideBarShow,
+            (abierto) => {
+                if (abierto) {
+                    stop()
+                    performHydrate()
+                }
+            }
+        )
+        return () => stop()
+    },
+})
+
+const AppFooter = defineAsyncComponent({
+    loader: () => import('../Components/AppFooter.vue'),
+    hydrate: hydrateOnVisible(),
+})
 // Usar el composable para preservar estado en PWA
 const { isPWA, initPWA } = usePWASession();
 
