@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Herramienta · Mapa de biblioteca (Portada)</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#0f172a; --panel2:#111c33; --line:#1e293b;
+    --txt:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --accent2:#0ea5e9;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:wrap}
+  header h1{font-size:15px;margin:0;font-weight:700}
+  header h1 small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .spacer{flex:1}
+  .badge{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-family:ui-monospace,Consolas,monospace}
+  main{flex:1;display:flex;min-height:0}
+  #viewportWrap{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
+  #viewport{position:relative;flex:1;overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none;touch-action:none;
+    background:radial-gradient(circle at 50% 50%, #101a30 0%, #0b1220 75%)}
+  #stage{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform}
+  #imagewrap{position:relative;box-shadow:0 10px 40px rgba(0,0,0,.6);background:#111}
+  #img{display:block}
+  #overlay{position:absolute;left:0;top:0;display:block}
+  #statusbar{flex:0 0 auto;display:flex;gap:18px;align-items:center;padding:5px 12px;background:var(--panel);border-top:1px solid var(--line);font:12px/1.2 ui-monospace,Consolas,monospace;color:var(--muted)}
+  aside{width:390px;flex:0 0 auto;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:12px}
+  section.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+  section.card h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+  .row{display:flex;gap:8px;align-items:center}
+  input[type=text],textarea{width:100%;background:#0b1220;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font:12px ui-monospace,Consolas,monospace}
+  input[type=text]:focus,textarea:focus{outline:1px solid var(--accent2)}
+  textarea{resize:vertical;min-height:58px}
+  button{background:#1e293b;color:var(--txt);border:1px solid #334155;border-radius:8px;padding:6px 10px;font:12px/1.2 system-ui;cursor:pointer}
+  button:hover{background:#273549;border-color:#475569}
+  button.primary{background:var(--accent2);border-color:var(--accent2);color:#04121f;font-weight:700}
+  button.primary:hover{background:var(--accent)}
+  button.danger:hover{border-color:#f87171;color:#fca5a5}
+  .btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .poly{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#0d1526;cursor:pointer}
+  .poly.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .poly.open{border-style:dashed}
+  .poly .head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(255,255,255,.35)}
+  .poly .name{font-weight:700;font-size:13px}
+  .poly .tag{font-size:10px;color:var(--muted)}
+  .poly input{margin-bottom:6px}
+  .poly .pts{font:10.5px/1.5 ui-monospace,Consolas,monospace;color:#a5b4fc;background:#0b1220;border:1px solid var(--line);border-radius:6px;padding:5px 7px;word-break:break-all;cursor:pointer;margin:0}
+  .poly .pts:hover{border-color:var(--accent2)}
+  label.chk{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin:0 12px 0 0;cursor:pointer}
+  pre#output{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:11px/1.5 ui-monospace,Consolas,monospace;color:#7dd3fc;white-space:pre-wrap;word-break:break-all;max-height:280px;overflow:auto;margin:0}
+  #activePoints{background:#0b1220;border:1px dashed #334155;border-radius:8px;padding:8px 10px;font:11px/1.5 ui-monospace,Consolas,monospace;color:#fbbf24;word-break:break-all;min-height:36px;margin:0}
+  details.help summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:600}
+  details.help ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12px}
+  details.help li{margin-bottom:3px}
+  kbd{background:#1e293b;border:1px solid #334155;border-bottom-width:2px;border-radius:5px;padding:0 5px;font:11px ui-monospace,monospace}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--accent2);color:#04121f;font-weight:700;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hidden{display:none!important}
+  .muted{color:var(--muted);font-size:12px}
+  code{color:#7dd3fc}
+  @media (max-width:900px){main{flex-direction:column}aside{width:auto;border-left:none;border-top:1px solid var(--line)}#viewportWrap{min-height:55vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎯 Herramienta de mapa de imagen
+    <small>Dibuja áreas sobre la portada y copia las coordenadas para <b>mapaBiblioteca</b> (viewBox 1000 × 750, igual que Portada.vue)</small>
+  </h1>
+  <div class="spacer"></div>
+  <div class="row" style="gap:6px">
+    <button id="btnZoomOut" title="Alejar">−</button>
+    <span class="badge" id="zoomLabel">100%</span>
+    <button id="btnZoomIn" title="Acercar">＋</button>
+    <button id="btnZoom100" title="Tamaño real">100%</button>
+    <button id="btnFit" title="Ajustar al encuadre">Ajustar</button>
+  </div>
+  <span class="badge" id="imgInfo">imagen: —</span>
+</header>
+
+<main>
+  <div id="viewportWrap">
+    <div id="viewport">
+      <div id="stage">
+        <div id="imagewrap">
+          <img id="img" alt="Portada" draggable="false"/>
+          <svg id="overlay" viewBox="0 0 1000 750" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </div>
+    <div id="statusbar">
+      <span id="coords">px: — · mapa: —</span>
+      <span style="flex:1"></span>
+      <span id="polyCount">Áreas: 0</span>
+    </div>
+  </div>
+
+  <aside>
+    <section class="card">
+      <h2>1 · Imagen</h2>
+      <div class="row">
+        <input type="text" id="imgUrl" value="/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg"/>
+        <button id="btnLoad" class="primary" style="flex:0 0 auto">Cargar</button>
+      </div>
+      <div class="btnrow">
+        <button id="btnFile">Cargar archivo…</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" class="hidden"/>
+      <p class="muted" style="margin:8px 0 0">Consejo: también puedes <b>pegar</b> una imagen del portapapeles (<kbd>Ctrl</kbd>+<kbd>V</kbd>) o <b>arrastrar</b> un JPG sobre la zona de dibujo. Si la URL /almacen no carga, usa la URL completa de tu servidor (p. ej. <code>http://localhost:8000/almacen/...</code>) o el botón "Cargar archivo".</p>
+    </section>
+
+    <section class="card">
+      <h2>2 · Polígono en curso</h2>
+      <div class="btnrow" style="margin-top:0">
+        <button id="btnClose" class="primary">Cerrar polígono</button>
+        <button id="btnUndo">Deshacer punto</button>
+        <button id="btnCancel">Cancelar</button>
+      </div>
+      <p class="muted" style="margin:8px 0 4px">Coordenadas en directo (escala 1000×750):</p>
+      <pre id="activePoints">(haz clic sobre la imagen para empezar)</pre>
+    </section>
+
+    <section class="card">
+      <h2>3 · Áreas del mapa</h2>
+      <div id="polyList"></div>
+      <div class="btnrow">
+        <button id="btnNew" class="danger">Nuevo mapa (borrar todo)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4 · Importar coordenadas actuales</h2>
+      <p class="muted" style="margin:0 0 6px">El <code>textarea</code> viene precargado con el array <code>mapaBiblioteca</code> actual de Portada.vue y se importa solo al abrir (la primera vez). Para añadir otras áreas, pega aquí sus coordenadas y pulsa Importar:</p>
+      <textarea id="importText" rows="8">{ href: '/filosofia', title: 'Cuadro de las montañas', points: '116,13 263,31 263,198 116,208' },
+{ href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '282,25 616,36 616,222 285,230' },
+{ href: '/quienes-somos', title: 'Tseyor: Unidad, Armonía, Sabiduría, Amor, Servicio', points: '767,0 854,0 850,240 767,245' },
+{ href: '/audios', title: 'Audios y meditaciones', points: '384,264 416,214 483,197 553,205 591,246 588,303 552,324 470,315 415,317 400,294' },
+{ href: '/libros/cafe-trascendental', title: 'Un café con Tseyor', points: '877,374 960,374 962,395 991,397 985,461 954,469 945,485 883,485' },
+{ href: '/libros/atlantes-en-un-parentesis', title: 'Atlantes en un paréntesis', points: '18,266 56,257 98,274 99,482 54,491 25,472' },
+{ href: '/libros/autodescubrimiento', title: 'Autodescubrimiento', points: '65,256 105,252 140,272 142,480 99,485 98,274' },
+{ href: '/libros/adn-y-cromosomas', title: 'ADN y Consciencia', points: '113,252 156,250 189,270 190,475 142,480 140,272' },
+{ href: '/libros/el-hermanamiento', title: 'El hermanamiento', points: '163,250 201,247 233,267 234,471 190,475 189,270' },
+{ href: '/libros/las-sociedades-armonicas', title: 'Las sociedades armónicas', points: '208,247 245,245 276,265 277,467 234,471 233,267' },
+{ href: '/libros/dar-dar-dar', title: 'DAR, DAR, DAR', points: '251,245 287,244 316,262 316,464 277,467 276,265' },
+{ href: '/libros/orbes-o-xendras-vehiculos-interdimensionales', title: 'Orbes o Xendras: Vehículos interdimensionales', points: '343,292 595,297 596,343 375,351 344,328' },
+{ href: '/libros/el-amor-la-clave-hermetica-de-la-transmutacion', title: 'El Amor. La clave hermética de la transmutación', points: '344,329 375,351 596,343 596,383 376,393 345,367' },
+{ href: '/libros/particulas-filosoficas-desde-las-estrellas-nos-dicen', title: '777 Partículas filosóficas: Desde las estrellas nos dicen...', points: '345,368 376,393 596,383 595,421 376,434 345,405' },
+{ href: '/libros/los-cuentos-de-tseyor', title: 'Cuentos de Tseyor', points: '345,406 376,434 595,421 595,453 376,467 346,436' },
+{ href: '/libros/pulsar-sanador-de-tseyor', title: 'Pulsar Sanador de Tseyor', points: '617,323 803,328 831,355 831,389 617,382' },
+{ href: '/libros/la-alimentacion-y-las-semillas-de-alto-rendimiento', title: 'La alimentación y las semillas de alto rendimiento', points: '617,382 831,389 831,422 617,414' },
+{ href: '/libros/la-regeneracion-de-cuerpos-y-mentes', title: 'La Regeneración de Cuerpos y Mentes', points: '617,414 831,422 831,452 617,443' },
+{ href: '/libros/los-muulasterios-de-tseyor', title: 'Los Muulasterios de Tseyor', points: '617,443 831,452 831,477 617,467' },
+{ href: '/libros/aium-om', title: 'Aium Om. Un Gran maestro cósmico', points: '16,506 203,489 285,652 283,671 75,709 16,527' },
+{ href: '/libros/viajes-en-el-tiempo', title: 'Viajes en el tiempo. Desatomización y teletransportación', points: '234,487 407,474 484,631 483,650 303,689 234,507' },
+{ href: '/libros/unidad-en-la-diversidad', title: 'Unidad en la diversidad', points: '428,479 576,469 662,634 660,656 494,674 428,499' },
+{ href: '/libros/cosas-de-nuestro-corazon-poesia-y-prosa-de-todos-nosotros', title: 'Cosas de nuestro corazón. Poesía y prosa de todos nosotros', points: '604,482 762,474 845,638 844,656 677,679 604,503' },
+{ href: '/libros/el-rescate-adimensional-como-se-realiza-y-sus-relaciones', title: 'El rescate adimensional', points: '790,491 941,484 1000,602 1000,664 865,680 790,512' },</textarea>
+      <div class="btnrow"><button id="btnImport">Importar (añadir)</button></div>
+    </section>
+
+    <section class="card">
+      <h2>5 · Resultado para Portada.vue</h2>
+      <div class="row" style="margin-bottom:6px">
+        <label class="chk"><input type="checkbox" id="decimals"/> decimales</label>
+        <label class="chk"><input type="checkbox" id="allHandles"/> ver todos los vértices</label>
+      </div>
+      <pre id="output"></pre>
+      <div class="btnrow">
+        <button id="btnCopyAll" class="primary">Copiar mapaBiblioteca</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0">Pega el resultado en <code>resources/js/Pages/Portada.vue</code> sustituyendo el array <code>mapaBiblioteca</code> (conserva los <code>href</code> / <code>title</code> que ya tenías).</p>
+    </section>
+
+    <section class="card">
+      <details class="help">
+        <summary>¿Cómo se dibuja? (ayuda)</summary>
+        <ul>
+          <li><b>Clic</b> sobre la imagen: añade un vértice.</li>
+          <li><b>Clic en el primer vértice</b> (círculo blanco con borde amarillo), <b>doble clic</b>, <kbd>Enter</kbd> o el botón <b>Cerrar</b>: cierra el polígono.</li>
+          <li><b>Arrastrar un vértice</b>: moverlo para afinar. <b>Clic derecho</b> sobre un vértice: eliminarlo.</li>
+          <li><b>Arrastrar el fondo</b> (o <kbd>Espacio</kbd>+arrastrar, o botón central): desplazar la vista.</li>
+          <li><b>Rueda del ratón</b>: zoom hacia el cursor.</li>
+          <li><kbd>Ctrl</kbd>+<kbd>Z</kbd>: deshacer último punto. <kbd>Esc</kbd>: cancelar el polígono en curso.</li>
+          <li>Clic sobre un área cerrada: seleccionarla y ver/editar sus vértices.</li>
+          <li>Clic cerca de un <b>borde</b> del área seleccionada: inserta un vértice nuevo en ese borde.</li>
+          <li>Botón <b>ver</b> de cada área: centra y acerca la vista. Botón <b>👁</b>: mostrar/ocultar en el lienzo.</li>
+          <li>Al abrir por primera vez se cargan solas las áreas actuales de <code>mapaBiblioteca</code> (sección 4) para que las elijas y edites desde el panel.</li>
+          <li>Todo se guarda automáticamente en el navegador (localStorage). Si cambias de imagen, usa primero "Nuevo mapa".</li>
+        </ul>
+      </details>
+    </section>
+  </aside>
+</main>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   Herramienta de dibujo de mapas de imagen para Portada.vue
+   - Las coordenadas internas son las del viewBox 1000x750
+     (el mismo espacio que el <svg> de mapaBiblioteca).
+   - Al hacer clic se convierte px de imagen -> viewBox.
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const SVGNS = 'http://www.w3.org/2000/svg';
+const VIEW_W = 1000, VIEW_H = 750; // viewBox del svg de Portada.vue
+const PALETTE = ['#38bdf8','#f472b6','#a3e635','#fb923c','#c084fc','#34d399','#f87171','#facc15','#818cf8','#2dd4bf'];
+
+const viewport = $('#viewport'), stage = $('#stage'), imagewrap = $('#imagewrap'),
+      img = $('#img'), overlay = $('#overlay');
+
+const state = {
+  imgUrl: '/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg',
+  W: 0, H: 0,
+  zoom: 1, panX: 0, panY: 0,
+  polygons: [],        // {id,color,href,title,points:[[vx,vy]...],closed}
+  selectedId: null,
+  mouse: null,         // {x,y} en px de imagen
+  decimals: false,
+  spaceDown: false,
+  showAllHandles: false
+};
+let nextId = 1;
+
+/* ---------------- utilidades ---------------- */
+function S(tag, attrs){ const el = document.createElementNS(SVGNS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; }
+function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+function fmt(n){ return state.decimals ? (Math.round(n*10)/10).toString() : String(Math.round(n)); }
+function pxToVb(px,py){ return [px/state.W*VIEW_W, py/state.H*VIEW_H]; }
+function vbToPx(vx,vy){ return [vx/VIEW_W*state.W, vy/VIEW_H*state.H]; }
+function pointsStr(p){ return p.points.map(pt => fmt(pt[0])+','+fmt(pt[1])).join(' '); }
+function activePolygon(){ return state.polygons.find(p => !p.closed) || null; }
+function byId(id){ return state.polygons.find(p => p.id === id); }
+
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function copyText(t, msg){
+  const done = () => toast(msg || 'Copiado al portapapeles');
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(()=>fallback());
+  } else fallback();
+  function fallback(){
+    const ta = document.createElement('textarea'); ta.value = t;
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(_){ toast('No se pudo copiar'); }
+    ta.remove();
+  }
+}
+
+/* ---------------- persistencia (localStorage) ---------------- */
+const LSKEY = 'herramientaMapaBiblioteca.v1';
+let saveT = null;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(()=>{
+    try {
+      localStorage.setItem(LSKEY, JSON.stringify({
+        imgUrl: state.imgUrl, decimals: state.decimals, showAllHandles: state.showAllHandles,
+        polygons: state.polygons.filter(p=>p.closed), nextId
+      }));
+    } catch(_){}
+  }, 250);
+}
+function loadSaved(){
+  try {
+    const d = JSON.parse(localStorage.getItem(LSKEY) || 'null');
+    if (!d) return;
+    state.decimals = !!d.decimals;
+    state.showAllHandles = !!d.showAllHandles;
+    if (d.imgUrl) state.imgUrl = d.imgUrl;
+    if (Array.isArray(d.polygons)) state.polygons = d.polygons;
+    if (d.nextId) nextId = d.nextId;
+  } catch(_){}
+}
+
+/* ---------------- imagen ---------------- */
+function setImage(src){
+  state.imgUrl = src;
+  $('#imgUrl').value = src;
+  img.src = src;
+}
+img.addEventListener('load', () => {
+  state.W = img.naturalWidth; state.H = img.naturalHeight;
+  imagewrap.style.width = state.W+'px'; imagewrap.style.height = state.H+'px';
+  img.style.width = state.W+'px'; img.style.height = state.H+'px';
+  overlay.style.width = state.W+'px'; overlay.style.height = state.H+'px';
+  $('#imgInfo').textContent = 'imagen: ' + state.W + '×' + state.H + ' px';
+  fit(); render(); updateOutputs(); save();
+});
+img.addEventListener('error', () => {
+  toast('No se pudo cargar la imagen. Usa "Cargar archivo…" o una URL completa (p. ej. http://localhost:8000/almacen/...)');
+});
+
+/* ---------------- vista: zoom / pan ---------------- */
+function applyTransform(){
+  stage.style.transform = 'translate(' + state.panX + 'px,' + state.panY + 'px) scale(' + state.zoom + ')';
+  $('#zoomLabel').textContent = Math.round(state.zoom*100) + '%';
+}
+function fit(){
+  if (!state.W) return;
+  const r = viewport.getBoundingClientRect();
+  state.zoom = clamp(Math.min((r.width-40)/state.W, (r.height-40)/state.H), 0.01, 10);
+  state.panX = (r.width  - state.W*state.zoom)/2;
+  state.panY = (r.height - state.H*state.zoom)/2;
+  applyTransform(); render();
+}
+function zoomAt(mx,my,f){
+  const ix = (mx - state.panX)/state.zoom, iy = (my - state.panY)/state.zoom;
+  state.zoom = clamp(state.zoom*f, 0.02, 20);
+  state.panX = mx - ix*state.zoom;
+  state.panY = my - iy*state.zoom;
+  applyTransform(); render();
+}
+function zoomCenter(f){ const r = viewport.getBoundingClientRect(); zoomAt(r.width/2, r.height/2, f); }
+function zoom100(){
+  if (!state.W) return;
+  state.zoom = 1;
+  const r = viewport.getBoundingClientRect();
+  state.panX = (r.width - state.W)/2;
+  state.panY = (r.height - state.H)/2;
+  applyTransform(); render();
+}
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = viewport.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.2 : 1/1.2);
+}, { passive: false });
+
+/* ---------------- coordenadas ---------------- */
+function evtToImg(e){
+  const r = viewport.getBoundingClientRect();
+  return { x: (e.clientX - r.left - state.panX)/state.zoom,
+           y: (e.clientY - r.top  - state.panY)/state.zoom };
+}
+function evtToVb(e){ const p = evtToImg(e); return pxToVb(p.x, p.y); }
+function updateReadout(){
+  const el = $('#coords');
+  if (!state.mouse || !state.W){ el.textContent = 'px: — · mapa: —'; return; }
+  const v = pxToVb(state.mouse.x, state.mouse.y);
+  el.textContent = 'px: ' + Math.round(state.mouse.x) + ', ' + Math.round(state.mouse.y) +
+                   '   ·   mapa 1000×750: ' + fmt(v[0]) + ', ' + fmt(v[1]);
+}
+
+/* ---------------- render del SVG ---------------- */
+function render(){
+  overlay.innerHTML = '';
+  const sel = byId(state.selectedId);
+  const act = activePolygon();
+  // escala: px de pantalla por unidad del viewBox (el svg mide W x H px pero su viewBox es 1000x750)
+  const sPerVb = state.W ? (state.W / VIEW_W) * state.zoom : 1;
+  const toVb = px => px / sPerVb; // px de pantalla -> unidades viewBox
+
+  for (const p of state.polygons){
+    if (p.hidden) continue;
+    const ptsAttr = p.points.map(pt => pt[0] + ',' + pt[1]).join(' ');
+    if (p.closed){
+      const el = S('polygon', {
+        points: ptsAttr, fill: p.color, 'fill-opacity': 0.16,
+        stroke: p.color, 'stroke-width': (sel && sel.id === p.id) ? 3 : 2,
+        'vector-effect': 'non-scaling-stroke', 'data-pid': p.id, style: 'cursor:pointer'
+      });
+      if (sel && sel.id === p.id) el.setAttribute('stroke-dasharray', toVb(10) + ' ' + toVb(5));
+      overlay.appendChild(el);
+    } else if (p.points.length){
+      overlay.appendChild(S('polyline', {
+        points: ptsAttr, fill: 'none', stroke: p.color, 'stroke-width': 2,
+        'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+        'vector-effect': 'non-scaling-stroke', 'data-pid': p.id, style: 'pointer-events:none'
+      }));
+    }
+  }
+
+  // línea de previsualización del polígono en curso
+  if (act && act.points.length && state.mouse){
+    const last = act.points[act.points.length-1];
+    const mv = pxToVb(state.mouse.x, state.mouse.y);
+    overlay.appendChild(S('line', {
+      x1: last[0], y1: last[1], x2: mv[0], y2: mv[1],
+      stroke: act.color, 'stroke-width': 1.5, 'stroke-dasharray': toVb(6) + ' ' + toVb(4),
+      'vector-effect': 'non-scaling-stroke', style: 'pointer-events:none'
+    }));
+  }
+
+  // vértices: punto visible de 4 px de diámetro + zona de golpe invisible de 20 px
+  for (const p of state.polygons){
+    if (p.hidden) continue;
+    const show = (p === act) || (sel && sel.id === p.id) || (state.showAllHandles && p.closed);
+    if (!show) continue;
+    p.points.forEach((pt, i) => {
+      const first = i === 0 && !p.closed; // el primero del polígono abierto invita a cerrar
+      const g = S('g', { 'data-vid': p.id + ':' + i, style: 'cursor:grab' });
+      g.appendChild(S('circle', { cx: pt[0], cy: pt[1], r: toVb(10), fill: 'rgba(0,0,0,0)' })); // zona de golpe
+      g.appendChild(S('circle', {
+        cx: pt[0], cy: pt[1], r: toVb(2), // 2 px de radio = 4 px de diámetro en pantalla
+        fill: first ? '#ffffff' : p.color,
+        stroke: first ? '#facc15' : '#0b1220',
+        'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke'
+      }));
+      overlay.appendChild(g);
+    });
+  }
+}
+
+/* ---------------- polígonos ---------------- */
+function ensureActive(){
+  let a = activePolygon();
+  if (!a){
+    a = { id: nextId++, color: PALETTE[state.polygons.length % PALETTE.length], href: '', title: '', points: [], closed: false };
+    state.polygons.push(a);
+  }
+  return a;
+}
+function closeActive(){
+  const act = activePolygon(); if (!act) return;
+  // eliminar duplicados consecutivos (p. ej. los del doble clic)
+  const pts = [];
+  for (const p of act.points){
+    if (!pts.length || Math.hypot(p[0]-pts[pts.length-1][0], p[1]-pts[pts.length-1][1]) > 0.4) pts.push(p);
+  }
+  act.points = pts;
+  if (act.points.length < 3){ toast('Se necesitan al menos 3 puntos para cerrar'); return; }
+  act.closed = true;
+  state.selectedId = act.id;
+  render(); renderList(); updateOutputs(); save();
+  toast('Área cerrada. Haz clic en la imagen para empezar la siguiente.');
+}
+function cancelActive(){
+  const a = activePolygon(); if (!a) return;
+  state.polygons = state.polygons.filter(p => p.id !== a.id);
+  state.selectedId = null;
+  render(); renderList(); updateOutputs(); save();
+  toast('Polígono cancelado');
+}
+function undoPoint(){
+  const a = activePolygon(); if (!a) return;
+  a.points.pop();
+  if (!a.points.length) state.polygons = state.polygons.filter(p => p.id !== a.id);
+  render(); renderList(); updateOutputs(); save();
+}
+
+/* ---------------- interacción con el ratón ---------------- */
+let gesture = null; // {type:'pan'} | {type:'maybe',...} | {type:'vertex',pid,idx}
+
+viewport.addEventListener('pointerdown', e => {
+  if (!state.W) return;
+  try { viewport.setPointerCapture(e.pointerId); } catch(_){}
+  const t = e.target;
+  const vEl = (t && t.closest) ? t.closest('[data-vid]') : null;
+  const vid = vEl ? vEl.dataset.vid : undefined;
+
+  // clic derecho sobre un vértice -> eliminarlo
+  if (e.button === 2 && vid !== undefined){
+    const parts = vid.split(':'); const pid = +parts[0], idx = +parts[1];
+    const p = byId(pid);
+    if (p){
+      if (p.points.length > 3){
+        p.points.splice(idx, 1);
+        render(); renderList(); updateOutputs(); save();
+        toast('Vértice eliminado');
+      } else toast('Un área necesita al menos 3 puntos');
+    }
+    return;
+  }
+  // pan: botón medio, botón derecho, o Espacio mantenido
+  if (e.button === 2 || e.button === 1 || state.spaceDown){
+    if (e.button === 1) e.preventDefault();
+    gesture = { type: 'pan', sx: e.clientX, sy: e.clientY, panX: state.panX, panY: state.panY };
+    viewport.style.cursor = 'grabbing';
+    return;
+  }
+  if (e.button !== 0) return;
+
+  // arrastrar un vértice
+  if (vid !== undefined){
+    const parts = vid.split(':'); const pid = +parts[0], idx = +parts[1];
+    state.selectedId = pid;
+    gesture = { type: 'vertex', pid, idx };
+    render(); renderList();
+    return;
+  }
+
+  // posible clic (si no se arrastra) -> añadir punto
+  const p = evtToImg(e);
+  gesture = { type: 'maybe', sx: e.clientX, sy: e.clientY, panX: state.panX, panY: state.panY,
+              imgX: p.x, imgY: p.y, target: t, panning: false };
+});
+
+viewport.addEventListener('pointermove', e => {
+  if (state.W){ state.mouse = evtToImg(e); updateReadout(); }
+  if (!gesture){
+    const act = activePolygon();
+    if (act && act.points.length && state.W) render(); // línea de previsualización
+    return;
+  }
+  if (gesture.type === 'vertex'){
+    const p = byId(gesture.pid);
+    if (p && state.W){
+      const v = evtToVb(e);
+      p.points[gesture.idx] = [clamp(v[0], 0, VIEW_W), clamp(v[1], 0, VIEW_H)];
+      render(); updateOutputs(); save();
+    }
+    return;
+  }
+  const dx = e.clientX - gesture.sx, dy = e.clientY - gesture.sy;
+  if (gesture.type === 'pan'){
+    state.panX = gesture.panX + dx; state.panY = gesture.panY + dy; applyTransform();
+  } else if (gesture.type === 'maybe'){
+    if (!gesture.panning && Math.hypot(dx, dy) > 4){ gesture.panning = true; viewport.style.cursor = 'grabbing'; }
+    if (gesture.panning){ state.panX = gesture.panX + dx; state.panY = gesture.panY + dy; applyTransform(); }
+  }
+});
+
+function endGesture(e){
+  if (!gesture) return;
+  if (gesture.type === 'vertex'){
+    save(); renderList(); updateOutputs();
+  } else if (gesture.type === 'maybe' && !gesture.panning){
+    handleClick(gesture.imgX, gesture.imgY, gesture.target, e);
+  }
+  gesture = null;
+  viewport.style.cursor = state.spaceDown ? 'grab' : 'crosshair';
+}
+viewport.addEventListener('pointerup', endGesture);
+viewport.addEventListener('pointercancel', () => { gesture = null; viewport.style.cursor = 'crosshair'; });
+viewport.addEventListener('pointerleave', () => { state.mouse = null; updateReadout(); render(); });
+viewport.addEventListener('contextmenu', e => e.preventDefault());
+
+viewport.addEventListener('dblclick', () => {
+  const act = activePolygon(); if (!act) return;
+  if (act.points.length) act.points.pop(); // quitar el punto duplicado del 2º clic
+  if (act.points.length >= 3) closeActive();
+});
+
+function handleClick(ix, iy, target, e){
+  if (!state.W) return;
+  const act = activePolygon();
+  const hitPolygon = target && target.dataset && target.dataset.pid !== undefined &&
+                     target.tagName && target.tagName.toLowerCase() === 'polygon';
+
+  // 1) polígono en curso: cerrar si tocamos el primer vértice, si no añadir punto
+  if (act){
+    if (act.points.length >= 3){
+      const f = act.points[0];
+      const px = vbToPx(f[0], f[1]);
+      const sx = px[0]*state.zoom + state.panX, sy = px[1]*state.zoom + state.panY;
+      const r = viewport.getBoundingClientRect();
+      if (Math.hypot(e.clientX - r.left - sx, e.clientY - r.top - sy) < 12){ closeActive(); return; }
+    }
+    const v = pxToVb(clamp(ix, 0, state.W), clamp(iy, 0, state.H));
+    act.points.push([v[0], v[1]]);
+    state.selectedId = act.id;
+    render(); renderList(); updateOutputs(); save();
+    return;
+  }
+
+  // 2) clic sobre un área cerrada
+  if (hitPolygon){
+    const p = byId(Number(target.dataset.pid));
+    if (p && p.closed){
+      // área seleccionada + clic cerca de un borde -> insertar vértice en ese borde
+      if (state.selectedId === p.id){
+        const ins = nearestEdgeInsert(p, ix, iy);
+        if (ins){
+          p.points.splice(ins.idx + 1, 0, ins.vb);
+          render(); renderList(); updateOutputs(); save();
+          toast('Vértice insertado: arrástralo a su sitio');
+          return;
+        }
+      }
+      state.selectedId = p.id;
+      render(); renderList();
+      return;
+    }
+  }
+
+  // 3) fuera de toda área: si está dentro de la imagen, empezar un polígono nuevo
+  if (ix < 0 || iy < 0 || ix > state.W || iy > state.H) return;
+  const a = ensureActive();
+  const v = pxToVb(ix, iy);
+  a.points.push([v[0], v[1]]);
+  state.selectedId = a.id;
+  render(); renderList(); updateOutputs(); save();
+}
+
+/* ---------------- teclado ---------------- */
+window.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+  if (e.code === 'Space'){ state.spaceDown = true; viewport.style.cursor = 'grab'; e.preventDefault(); return; }
+  if (e.key === 'Enter') closeActive();
+  else if (e.key === 'Escape') cancelActive();
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); undoPoint(); }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space'){ state.spaceDown = false; viewport.style.cursor = 'crosshair'; }
+});
+
+/* ---------------- salida de texto ---------------- */
+function polygonLine(p){
+  const href  = (p.href  || '').replace(/'/g, "\\'");
+  const title = (p.title || '').replace(/'/g, "\\'");
+  return "    { href: '" + href + "', title: '" + title + "', points: '" + pointsStr(p) + "' },";
+}
+function fullSnippet(){
+  const closed = state.polygons.filter(p => p.closed);
+  if (!closed.length) return '(cierra al menos un polígono para ver el resultado)';
+  return 'const mapaBiblioteca = [\n' + closed.map(polygonLine).join('\n') + '\n];';
+}
+function updateOutputs(){
+  $('#output').textContent = fullSnippet();
+  const act = activePolygon();
+  $('#activePoints').textContent = act
+    ? (act.points.length ? pointsStr(act) : '(pulsa en la imagen para añadir el primer punto)')
+    : '(sin polígono en curso — haz clic en la imagen)';
+}
+
+/* ---------------- lista de áreas ---------------- */
+function renderList(){
+  const box = $('#polyList'); box.innerHTML = '';
+  const closed = state.polygons.filter(p => p.closed);
+  $('#polyCount').textContent = 'Áreas: ' + closed.length;
+
+  state.polygons.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'poly' + (p.id === state.selectedId ? ' sel' : '') + (p.closed ? '' : ' open');
+    if (p.hidden) row.style.opacity = 0.45;
+
+    const head = document.createElement('div'); head.className = 'head';
+    head.innerHTML = '<span class="dot" style="background:' + p.color + '"></span>' +
+                     '<span class="name">Área ' + (i+1) + '</span>' +
+                     '<span class="tag">' + (p.closed ? p.points.length + ' pts' : 'en curso') + '</span>' +
+                     '<span class="spacer" style="flex:1"></span>';
+    const bEye = document.createElement('button'); bEye.textContent = p.hidden ? '·' : '👁';
+    bEye.title = 'Mostrar / ocultar en el lienzo';
+    bEye.style.opacity = p.hidden ? 0.4 : 1;
+    bEye.onclick = ev => { ev.stopPropagation(); p.hidden = !p.hidden; render(); renderList(); save(); };
+    const bPts = document.createElement('button'); bPts.textContent = 'puntos'; bPts.title = 'Copiar solo los puntos';
+    bPts.onclick = ev => { ev.stopPropagation(); copyText(pointsStr(p), 'Puntos copiados'); };
+    const bLine = document.createElement('button'); bLine.textContent = 'línea'; bLine.title = 'Copiar entrada completa';
+    bLine.onclick = ev => { ev.stopPropagation(); copyText(polygonLine(p), 'Línea copiada'); };
+    const bVer = document.createElement('button'); bVer.textContent = 'ver'; bVer.title = 'Centrar y acercar la vista a esta área';
+    bVer.onclick = ev => { ev.stopPropagation(); state.selectedId = p.id; zoomToPolygon(p); renderList(); };
+    const bDel = document.createElement('button'); bDel.textContent = '✕'; bDel.className = 'danger'; bDel.title = 'Eliminar área';
+    bDel.onclick = ev => {
+      ev.stopPropagation();
+      state.polygons = state.polygons.filter(x => x.id !== p.id);
+      if (state.selectedId === p.id) state.selectedId = null;
+      render(); renderList(); updateOutputs(); save();
+    };
+    head.append(bEye, bPts, bLine, bVer, bDel);
+
+    const iH = document.createElement('input'); iH.type = 'text';
+    iH.placeholder = 'href  (p. ej. /libros/...)'; iH.value = p.href || '';
+    iH.oninput = () => { p.href = iH.value; updateOutputs(); save(); };
+    const iT = document.createElement('input'); iT.type = 'text';
+    iT.placeholder = 'title  (texto del tooltip)'; iT.value = p.title || '';
+    iT.oninput = () => { p.title = iT.value; updateOutputs(); save(); };
+
+    const pts = document.createElement('pre'); pts.className = 'pts';
+    pts.textContent = p.points.length ? pointsStr(p) : '(sin puntos)';
+    pts.title = 'Clic para copiar';
+    pts.onclick = ev => { ev.stopPropagation(); copyText(pointsStr(p), 'Puntos copiados'); };
+
+    row.append(head, iH, iT, pts);
+    row.onclick = () => { state.selectedId = p.id; render(); renderList(); };
+    box.appendChild(row);
+  });
+}
+
+/* ---------------- importar ---------------- */
+function importText(silent){
+  const txt = $('#importText').value;
+  let added = 0;
+  txt.split('\n').forEach(line => {
+    const pairs = [...line.matchAll(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/g)]
+                  .map(m => [parseFloat(m[1]), parseFloat(m[2])]);
+    if (pairs.length < 3) return;
+    const hm = line.match(/href\s*:\s*['"]([^'"]*)['"]/);
+    const tm = line.match(/title\s*:\s*['"]([^'"]*)['"]/);
+    state.polygons.push({
+      id: nextId++,
+      color: PALETTE[state.polygons.length % PALETTE.length],
+      href: hm ? hm[1] : '', title: tm ? tm[1] : '',
+      points: pairs, closed: true
+    });
+    added++;
+  });
+  if (added){
+    if (!silent) toast('Importadas ' + added + ' área(s)');
+    state.selectedId = state.polygons[state.polygons.length-1].id;
+    render(); renderList(); updateOutputs(); save();
+  } else if (!silent){
+    toast('No se encontraron coordenadas (formato: "x,y x,y ...")');
+  }
+}
+
+/* ---------------- insertar vértice en un borde / zoom a área ---------------- */
+function nearestEdgeInsert(p, ix, iy){
+  // busca el segmento del polígono más cercano al clic (umbral 8 px de pantalla)
+  const pts = p.points, n = pts.length;
+  if (n < 3) return null;
+  let best = null, bestD = 8;
+  for (let i = 0; i < n; i++){
+    const a = vbToPx(pts[i][0], pts[i][1]);
+    const b = vbToPx(pts[(i+1)%n][0], pts[(i+1)%n][1]);
+    const dx = b[0]-a[0], dy = b[1]-a[1];
+    const len2 = dx*dx + dy*dy; if (!len2) continue;
+    let t = ((ix-a[0])*dx + (iy-a[1])*dy) / len2;
+    t = clamp(t, 0, 1);
+    const px = a[0] + t*dx, py = a[1] + t*dy;
+    const d = Math.hypot(ix-px, iy-py);
+    if (d < bestD){ bestD = d; best = { idx: i, t }; }
+  }
+  if (!best) return null;
+  const a = pts[best.idx], b = pts[(best.idx+1)%n];
+  return { idx: best.idx, vb: [a[0] + (b[0]-a[0])*best.t, a[1] + (b[1]-a[1])*best.t] };
+}
+function zoomToPolygon(p){
+  if (!state.W || !p.points.length) return;
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  for (const pt of p.points){
+    const px = vbToPx(pt[0], pt[1]);
+    minX = Math.min(minX, px[0]); minY = Math.min(minY, px[1]);
+    maxX = Math.max(maxX, px[0]); maxY = Math.max(maxY, px[1]);
+  }
+  const bw = Math.max(maxX-minX, 40), bh = Math.max(maxY-minY, 40);
+  const r = viewport.getBoundingClientRect();
+  state.zoom = clamp(Math.min((r.width-120)/bw, (r.height-120)/bh), 0.02, 10);
+  state.panX = r.width/2  - ((minX+maxX)/2)*state.zoom;
+  state.panY = r.height/2 - ((minY+maxY)/2)*state.zoom;
+  applyTransform(); render();
+}
+
+/* ---------------- carga de imagen alternativa ---------------- */
+$('#btnLoad').onclick = () => setImage($('#imgUrl').value.trim() || state.imgUrl);
+$('#imgUrl').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnLoad').click(); });
+$('#btnFile').onclick = () => $('#fileInput').click();
+$('#fileInput').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => setImage(rd.result);
+  rd.readAsDataURL(f);
+});
+window.addEventListener('paste', e => {
+  const items = e.clipboardData && e.clipboardData.items; if (!items) return;
+  for (const it of items){
+    if (it.type && it.type.startsWith('image/')){
+      const f = it.getAsFile(); if (!f) continue;
+      const rd = new FileReader();
+      rd.onload = () => setImage(rd.result);
+      rd.readAsDataURL(f);
+      toast('Imagen pegada');
+      break;
+    }
+  }
+});
+viewport.addEventListener('dragover', e => e.preventDefault());
+viewport.addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')){
+    const rd = new FileReader();
+    rd.onload = () => setImage(rd.result);
+    rd.readAsDataURL(f);
+  }
+});
+
+/* ---------------- botones ---------------- */
+$('#btnClose').onclick = closeActive;
+$('#btnUndo').onclick = undoPoint;
+$('#btnCancel').onclick = cancelActive;
+$('#btnImport').onclick = importText;
+$('#btnCopyAll').onclick = () => copyText(fullSnippet(), 'mapaBiblioteca copiado');
+$('#btnNew').onclick = () => {
+  if (confirm('¿Borrar todas las áreas?')){
+    state.polygons = []; state.selectedId = null;
+    render(); renderList(); updateOutputs(); save();
+  }
+};
+$('#btnFit').onclick = fit;
+$('#btnZoomIn').onclick = () => zoomCenter(1.25);
+$('#btnZoomOut').onclick = () => zoomCenter(1/1.25);
+$('#btnZoom100').onclick = zoom100;
+$('#decimals').addEventListener('change', e => { state.decimals = e.target.checked; updateOutputs(); save(); });
+$('#allHandles').addEventListener('change', e => { state.showAllHandles = e.target.checked; render(); save(); });
+
+/* ---------------- init ---------------- */
+loadSaved();
+if (!state.polygons.length) importText(true); // primera visita: cargar las áreas actuales de mapaBiblioteca
+$('#decimals').checked = state.decimals;
+$('#allHandles').checked = state.showAllHandles;
+$('#imgUrl').value = state.imgUrl;
+overlay.setAttribute('viewBox', '0 0 ' + VIEW_W + ' ' + VIEW_H);
+setImage(state.imgUrl);
+renderList(); updateOutputs(); applyTransform();
+</script>
+</body>
+</html>

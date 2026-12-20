@@ -1,25 +1,33 @@
 <template>
+<PageEx image="/almacen/medios/paginas/ong2.jpg">
+
+    <template #header>
+        <div class="flex justify-between mb-4">
+            <Back :href="route('quienes-somos')">Quiénes Somos</Back>
+            <Share />
+        </div>
+         <div class="container max-w-lg mx-auto text-center  mb-48">
+                <h1 class="text-shadow-[0_0_10px_rgba(239,250,255,1),0_0_20px_rgba(239,250,255,1)]">Voluntariado</h1>
+                <Ruler/>
+                <p>ONG Mundo Armónico Tseyor</p>
+            </div>
+    </template>
 
     <Sections white-first class="relative">
 
-        <div class="relative h-[550px] max-h-[70vh]">
-            <Carousel :images="ongImages" alt="ONG Tseyor" class="h-full w-full shadow-none" />
-            <div class="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-t from-[oklch(0.97_0.005_260)] to-transparent pointer-events-none z-10"></div>
-        </div>
 
         <!-- 1. Hero: Presentación -->
         <Section>
 
             <div class="container flex justify-between mx-auto px-4 pt-7 md:pt-12 z-10 relative">
-                <Back :href="route('quienes-somos')">Quienes Somos</Back>
-                <Share />
+              
             </div>
 
             <div class="container mx-auto px-4 py-24 md:py-32">
                 <div class="text-center max-w-5xl mx-auto">
 
 
-                    <h1 class="text-5xl sm:text-6xl lg:text-7xl font-display font-black leading-[1.08] tracking-tight text-balance">
+                    <h1 class="font-display font-black leading-[1.08] tracking-tight text-balance">
                         Una comunidad de voluntarios
                         <span class="text-primary">al servicio de las personas</span>
                     </h1>
@@ -204,10 +212,10 @@
                                 </Link>
                             </div>
                             <div class="md:col-span-2 flex justify-center">
-                                <img
-                                    :src="ongImages[3]"
+                                <Image
+                                    src="/almacen/medios/paginas/ong_voluntarios.png"
                                     alt="Voluntarios de TSEYOR en accion"
-                                    class="w-full max-w-xs aspect-square rounded-2xl object-cover shadow-lg"
+                                    class="w-full"
                                 />
                             </div>
                         </div>
@@ -263,13 +271,12 @@
         </Section>
 
     </Sections>
+</PageEx>
 </template>
 
 <script setup>
 
 const activeSection = ref('mision')
-
-const ongImages = Array.from({ length: 6 }, (_, i) => `/almacen/medios/portada/ong${i + 1}.jpg`)
 
 const claves = [
     { ancla: 'mision', titulo: 'Nuestra misión' },

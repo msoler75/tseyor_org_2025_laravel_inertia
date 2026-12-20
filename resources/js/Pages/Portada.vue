@@ -1,20 +1,306 @@
 <template>
     <!-- Hero -->
-    <section id="hero" class="relative overflow-hidden w-full aspect-[3242/1216] min-h-[300px]">
+    <section id="hero" class="relative overflow-hidden w-full aspect-[3242/1216] min-h-[333px]">
         <div class="absolute inset-0" :style="estiloFondo(fondoA)"></div>
+        <div class="absolute top right p-4 flex flex-col gap-2">
+            <div class="flex gap-1">
+            <span class="btn" @click="h1sel=(h1sel+1)%9">H1({{ h1sel }})</span>
+            <span class="btn" @click="h1size+=1">+</span> <span>{{ h1size }}</span> <span class="btn" @click="h1size-=1">-</span>
+            </div>
+                <div class="flex gap-1">
+            <span class="btn" @click="h2sel=(h2sel+1)%5">H2({{ h2sel }})</span>
+           <span class="btn" @click="h2size+=1">+</span>  <span>{{ h2size }}</span> <span class="btn" @click="h2size-=1">-</span>
+            </div>
+        </div>
         <div class="absolute top-[13%] left-1/2 -translate-x-1/2 w-[65%] flex flex-col items-center text-center">
-            <h1 class="font-montserrat font-extrabold leading-[1.05] whitespace-nowrap mb-2
+            <!--
+                <h1 class="font-montserrat font-extrabold leading-[1.05] whitespace-nowrap mb-2
 
-            text-[clamp(32px,4.3vw,88px)]
-           bg-linear-to-b from-yellow-500 to-secondary bg-clip-text text-transparent
-           "
-            ">
+                text-[clamp(32px,4.3vw,88px)]
+                bg-linear-to-b from-yellow-500 to-secondary bg-clip-text text-transparent
+                "
+                ">
                 MUNDO ARMÓNICO
             </h1>
+            -->
 
-            <div class="font-montserrat font-[700] leading-[1.1] tracking-[0.42em] pl-[0.42em] text-[clamp(26px,3.5vw,72px)] text-[#2471c5]">
-                TSEYOR
-            </div>
+
+
+
+<!-- h1sel == 0: Oro Solar vibrante (reemplazo viable) -->
+<GraffitiHeadline
+  v-if="h1sel === 0"
+  text="MUNDO ARMÓNICO"
+  as="h1"
+  :font-size="h1size"
+  :gradient-stops="['#fde68a', '#ea580c', '#7c2d12']"
+  bevel-color="#fffbeb"
+  :bevel-opacity="0.22"
+  :bevel-blur-factor="0.2"
+  sheen-color="#ffffff"
+  :sheen-opacity="0.22"
+  :shadows="[
+    { dyRatio: 0.04, blurRatio: 0, opacity: 0.72, color: '#082f49' },
+    { dyRatio: 0.11, blurRatio: 0.08, opacity: 0.42, color: 'primary' },
+  ]"
+/>
+
+
+
+<GraffitiHeadline
+  v-if="h1sel === 1"
+  text="MUNDO ARMÓNICO"
+  as="h1"
+  :font-size="h1size"
+  :gradient-stops="['#fef08a', 'secondary', '#9a3412']"
+  bevel-color="#ffffff"
+  :bevel-opacity="0.28"
+  :bevel-blur-factor="0.15"
+  sheen-color="#fef9c3"
+  :sheen-opacity="0.18"
+  :shadows="[
+    { dxRatio: 0.015, dyRatio: 0.045, blurRatio: 0, opacity: 0.85, color: '#431407' },
+    { dxRatio: 0.03, dyRatio: 0.09, blurRatio: 0, opacity: 0.55, color: 'primary' },
+    { dyRatio: 0.14, blurRatio: 0.11, opacity: 0.28, color: '#0c4a6e' },
+  ]"
+/>
+
+
+<!-- h1sel == 1: Cobre / Terracota con escalón de 2 sombras -->
+<GraffitiHeadline
+  v-if="h1sel === 2"
+  text="MUNDO ARMÓNICO"
+  as="h1"
+  :font-size="h1size"
+  :gradient-stops="['#fffbeb', '#f59e0b', 'secondary']"
+  bevel-color="#ffffff"
+  :bevel-opacity="0.2"
+  :sheen-opacity="0.12"
+  :shadows="[
+    { dyRatio: 0.02, blurRatio: 0.16, opacity: 0.52, color: '#0c4a6e' },
+    { dyRatio: 0.08, blurRatio: 0.05, opacity: 0.65, color: '#1e3a8a' },
+  ]"
+/>
+
+
+<!-- h1sel == 1: Cobre / Terracota con escalón de 2 sombras -->
+<GraffitiHeadline
+  v-if="h1sel === 3"
+  text="MUNDO ARMÓNICO"
+  as="h1"
+  :font-size="h1size"
+  :gradient-stops="['secondary', 'yellow', '#fff']"
+  bevel-color="#ffffff"
+  :bevel-opacity="0.2"
+  :sheen-opacity="0.12"
+  :shadows="[
+     { dxRatio: -0.014, dyRatio: -0.014, blurRatio: 0, opacity: 0.5, color: '#633' },
+    { dxRatio:  0.014, dyRatio: -0.014, blurRatio: 0, opacity: 0.5, color: '#633' },
+    { dxRatio: -0.014, dyRatio:  0.014, blurRatio: 0, opacity: 0.5, color: '#633' },
+    { dxRatio:  0.014, dyRatio:  0.014, blurRatio: 0, opacity: 0.5, color: '#633' },
+    { dxRatio: 0,      dyRatio:  0.075, blurRatio: 0.08, opacity: 0.15, color: '#633' }
+  ]"
+/>
+
+<!-- h1sel == 3: Grafiti 3 escalones (dorado vivo + extrusión escalonada) -->
+<GraffitiHeadline
+  v-if="h1sel === 4"
+  text="MUNDO ARMÓNICO"
+  as="h1"
+  :font-size="h1size"
+  :gradient-stops="['#fef08a', '#f59e0b', 'secondary']"
+  bevel-color="#ffffff"
+  :bevel-opacity="0.42"
+  :sheen-opacity="0.3"
+  :shadows="[
+    { dyRatio: 0.035, blurRatio: 0, opacity: 0.55, color: 'secondary' },
+    { dyRatio: 0.075, blurRatio: 0, opacity: 0.38, color: 'primary' },
+    { dyRatio: 0.14, blurRatio: 0.1, opacity: 0.24, color: 'neutral' },
+  ]"
+/>
+
+
+
+
+
+<GraffitiHeadline
+  v-if="h1sel === 5"
+  text="MUNDO ARMÓNICO"
+  as="h1"
+  :font-size="h1size"
+  :gradient-stops="['#ffffff', '#f1f5f9', '#cbd5e1']"
+  bevel-color="#ffffff"
+  :bevel-opacity="0.35"
+  :bevel-blur-factor="0.2"
+  sheen-color="#ffffff"
+  :sheen-opacity="0.3"
+  :shadows="[
+    { dxRatio: -0.014, dyRatio: -0.014, blurRatio: 0, opacity: 0.85, color: '#0c4a6e' },
+    { dxRatio:  0.014, dyRatio: -0.014, blurRatio: 0, opacity: 0.85, color: '#0c4a6e' },
+    { dxRatio: -0.014, dyRatio:  0.014, blurRatio: 0, opacity: 0.85, color: '#0c4a6e' },
+    { dxRatio:  0.014, dyRatio:  0.014, blurRatio: 0, opacity: 0.85, color: '#0c4a6e' },
+    { dxRatio: 0,      dyRatio:  0.075, blurRatio: 0.08, opacity: 0.35, color: '#082f49' },
+  ]"
+/>
+
+
+
+<GraffitiHeadline
+  v-if="h1sel === 6"
+  text="MUNDO ARMÓNICO"
+  as="h1"
+  :font-size="h1size"
+  :gradient-stops="['#ffffff', '#cbd5e1', '#64748b']"
+  bevel-color="#ffffff"
+  :bevel-opacity="0.5"
+  :bevel-blur-factor="0.15"
+  sheen-color="#e0f2fe"
+  :sheen-opacity="0.38"
+  :shadows="[
+    { dyRatio: 0.03, blurRatio: 0, opacity: 0.9, color: 'primary' },
+    { dyRatio: 0.06, blurRatio: 0, opacity: 0.65, color: '#0c4a6e' },
+    { dyRatio: 0.12, blurRatio: 0.1, opacity: 0.32, color: '#082f49' },
+  ]"
+/>
+
+
+<GraffitiHeadline
+  v-if="h1sel === 7"
+  text="MUNDO ARMÓNICO"
+  as="h1"
+  :font-size="h1size"
+  :gradient-stops="['#ffffff', '#fff7ed', '#e2e8f0']"
+  bevel-color="#ffffff"
+  :bevel-opacity="0.3"
+  sheen-opacity="0.22"
+  :shadows="[
+    { dxRatio: -0.012, dyRatio: -0.012, blurRatio: 0, opacity: 0.75, color: '#7c2d12' },
+    { dxRatio:  0.012, dyRatio: -0.012, blurRatio: 0, opacity: 0.75, color: '#7c2d12' },
+    { dxRatio: -0.012, dyRatio:  0.012, blurRatio: 0, opacity: 0.75, color: '#7c2d12' },
+    { dxRatio:  0.012, dyRatio:  0.012, blurRatio: 0, opacity: 0.75, color: '#7c2d12' },
+    { dxRatio: 0,      dyRatio:  0.065, blurRatio: 0.09, opacity: 0.4, color: 'primary' },
+  ]"
+/>
+
+
+
+<GraffitiHeadline
+  v-if="h1sel === 8"
+  text="MUNDO ARMÓNICO"
+  as="h1"
+  :font-size="h1size"
+  :gradient-stops="['#ffffff', '#e2e8f0', '#94a3b8']"
+  bevel-color="#ffffff"
+  :bevel-opacity="0.4"
+  :bevel-blur-factor="0.25"
+  sheen-color="#ffffff"
+  :sheen-opacity="0.35"
+  :shadows="[
+    { dyRatio: 0.01, blurRatio: 0.14, opacity: 0.6, color: '#0c4a6e' },
+    { dyRatio: 0.05, blurRatio: 0.04, opacity: 0.55, color: '#1e3a8a' },
+  ]"
+/>
+
+
+<!-- h2sel == 0: Subtítulo sobrio en primary -->
+<GraffitiHeadline
+  v-if="h2sel === 0"
+  text="TSEYOR"
+  as="span"
+  :font-size="h2size"
+  max-width-class="max-w-3xl"
+  :gradient-stops="['#bae6fd', 'primary', '#1d4ed8']"
+  bevel-color="#f0f9ff"
+  :bevel-opacity="0.25"
+  :sheen-opacity="0.25"
+  :shadows="[
+    { dyRatio: 0.06, blurRatio: 0.08, opacity: 0.28, color: 'neutral' },
+  ]"
+/>
+
+
+<GraffitiHeadline
+  v-if="h2sel === 1"
+  text="TSEYOR"
+  as="span"
+  :font-size="h2size"
+  max-width-class="max-w-3xl"
+  :gradient-stops="['#93c5fd', 'primary', '#172554']"
+  bevel-color="#e0f2fe"
+  :bevel-opacity="0.18"
+  :sheen-opacity="0.15"
+  :shadows="[
+    { dyRatio: 0.04, blurRatio: 0, opacity: 0.55, color: '#082f49' },
+    { dyRatio: 0.1, blurRatio: 0.1, opacity: 0.3, color: 'neutral' },
+  ]"
+/>
+
+<!-- h2sel == 2: Acento violeta suave (accent) -->
+<GraffitiHeadline
+  v-if="h2sel === 2"
+  text="TSEYOR"
+  as="span"
+  :font-size="h2size"
+  max-width-class="max-w-3xl"
+  :gradient-stops="['#ede9fe', 'accent', '#3b0764']"
+  bevel-color="#faf5ff"
+  :bevel-opacity="0.26"
+  :sheen-opacity="0.2"
+  :shadows="[
+    { dyRatio: 0.07, blurRatio: 0.1, opacity: 0.26, color: 'primary' },
+  ]"
+/>
+
+<!-- h2sel == 3: Dorado limpio de 1 sombra fina -->
+<GraffitiHeadline
+  v-if="h2sel === 3"
+  text="TSEYOR"
+  as="span"
+  :font-size="h2size"
+  max-width-class="max-w-3xl"
+  :gradient-stops="['#fef9c3', 'warning', 'secondary']"
+  bevel-color="#fffbeb"
+  :bevel-opacity="0.22"
+  :sheen-opacity="0.18"
+  :shadows="[
+    { dyRatio: 0.05, blurRatio: 0.04, opacity: 0.32, color: 'primary' },
+  ]"
+/>
+
+
+
+
+<GraffitiHeadline
+  v-if="h2sel === 4"
+  text="TSEYOR"
+  as="span"
+  :font-size="h2size"
+  max-width-class="max-w-3xl"
+  :gradient-stops="['#2563eb', 'primary', '#0f295e']"
+  bevel-color="#1d4ed8"
+  :bevel-opacity="0.12"
+  :bevel-blur-factor="0.1"
+  sheen-color="#0c4a6e"
+  :sheen-opacity="0"
+  :shadows="[
+    { dxRatio: -0.014, dyRatio: -0.014, blurRatio: 0, opacity: 0.92, color: '#fff' },
+    { dxRatio:  0.014, dyRatio: -0.014, blurRatio: 0, opacity: 0.92, color: '#fff' },
+    { dxRatio: -0.014, dyRatio:  0.014, blurRatio: 0, opacity: 0.92, color: '#fff' },
+    { dxRatio:  0.014, dyRatio:  0.014, blurRatio: 0, opacity: 0.92, color: '#fff' },
+    { dxRatio: 0,      dyRatio:  0.075, blurRatio: 0.08, opacity: 0.35, color: '#fff' },
+  ]"
+/>
+
+
+
+
+
+
+
+
+
+
+
             <p class="font-lora italic font-semibold leading-[1.15] my-4 text-[clamp(10px,1.4vw,24px)] text-[#0758a9]">
                 Comunicación con los Guías Estelares,<br />
                 autoconocimiento y Sociedades Armónicas.
@@ -518,6 +804,13 @@ const scrollSeccion = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+
+
+const h1sel = ref(3)
+const h2sel = ref(4)
+const h1size = ref(64)
+const h2size = ref(86)
+
 const lensZoom = ref(false)
 let lensRect = null
 
@@ -540,9 +833,9 @@ const irA = (url) => router.visit(url)
 
 const mapaBiblioteca = [
     { href: '/filosofia', title: 'Cuadro de las montañas', points: '116,13 263,31 263,198 116,208' },
-    { href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '282,25 631,36 626,281 285,297' },
+    { href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '282,25 616,36 616,222 285,230' },
     { href: '/quienes-somos', title: 'Tseyor: Unidad, Armonía, Sabiduría, Amor, Servicio', points: '767,0 854,0 850,240 767,245' },
-    { href: '/audios', title: 'Audios y meditaciones', points: '384,264 416,214 483,197 553,205 591,246 588,303 552,324 470,315 415,317 386,294' },
+    { href: '/audios', title: 'Audios y meditaciones', points: '384,264 416,214 483,197 553,205 591,246 588,303 552,324 470,315 415,317 400,294' },
     { href: '/libros/cafe-trascendental', title: 'Un café con Tseyor', points: '877,374 960,374 962,395 991,397 985,461 954,469 945,485 883,485' },
     { href: '/libros/atlantes-en-un-parentesis', title: 'Atlantes en un paréntesis', points: '18,266 56,257 98,274 99,482 54,491 25,472' },
     { href: '/libros/autodescubrimiento', title: 'Autodescubrimiento', points: '65,256 105,252 140,272 142,480 99,485 98,274' },
@@ -560,7 +853,7 @@ const mapaBiblioteca = [
     { href: '/libros/los-muulasterios-de-tseyor', title: 'Los Muulasterios de Tseyor', points: '617,443 831,452 831,477 617,467' },
     { href: '/libros/aium-om', title: 'Aium Om. Un Gran maestro cósmico', points: '16,506 203,489 285,652 283,671 75,709 16,527' },
     { href: '/libros/viajes-en-el-tiempo', title: 'Viajes en el tiempo. Desatomización y teletransportación', points: '234,487 407,474 484,631 483,650 303,689 234,507' },
-    { href: '/libros/unidad-en-la-diversidad', title: 'Unidad en la diversidad', points: '428,473 590,464 660,614 657,633 494,668 428,492' },
+    { href: '/libros/unidad-en-la-diversidad', title: 'Unidad en la diversidad', points: '428,479 576,469 662,634 660,656 494,674 428,499' },
     { href: '/libros/cosas-de-nuestro-corazon-poesia-y-prosa-de-todos-nosotros', title: 'Cosas de nuestro corazón. Poesía y prosa de todos nosotros', points: '604,482 762,474 845,638 844,656 677,679 604,503' },
     { href: '/libros/el-rescate-adimensional-como-se-realiza-y-sus-relaciones', title: 'El rescate adimensional', points: '790,491 941,484 1000,602 1000,664 865,680 790,512' },
 ]
