@@ -8,7 +8,7 @@
             </div>
 
             <!-- Encabezado -->
-            <TitleInfo title="Biblioteca Tseyor" label-info="¿qué es?" classes="max-w-lg mx-auto text-center flex-col !mb-0"
+            <TitleInfo title="Biblioteca Tseyor" label-info="¿qué es?" classes="lg:max-w-lg mx-auto text-center flex-col !mb-0"
             title-classes="text-shadow-[0_0_10px_rgba(239,250,255,1),0_0_20px_rgba(239,250,255,1),0_0_40px_rgba(239,250,255,1),0_0_80px_rgba(239,250,255,1),0_0_120px_rgba(239,250,255,1),0_0_10px_rgba(255,255,255,1)]">
                     <div>La Biblioteca Tseyor es el resultado de más de 1800 diálogos <Referencia r="telepatía">
                     telepáticos</Referencia> con seres humanos de la <Referencia>Confederación de Mundos Habitados
@@ -29,7 +29,7 @@
         <PageWide class="pb-12">
 
             <!-- Contenedor de Categorías -->
-            <GridAppear class="mt-12 grid-cols-1 md:grid-cols-2 gap-4">
+            <GridAppear class="mt-12 grid-cols-1 md:grid-cols-2 gap-4" col-width="26rem">
                 <!-- Categoría: Libros -->
                 <Link :href="seccion.url" v-for="seccion of seccionesPrincipales" :key="seccion.title" class="rounded-lg border-none shadow-md relative group
                 transition duration-300  hover:shadow-lg antialiased
@@ -114,7 +114,7 @@
                     <Link class="btn btn-primary" href="/radio">Escucha Radio Tseyor</Link>
                 </div>
 
-                <Image src="/almacen/medios/paginas/biblioteca/escucha_radio_tseyor.png" class="-translate-y-12 rounded-3xl pointer-events-none" loading="lazy" />
+                <Image src="/almacen/medios/paginas/biblioteca/escucha_radio_tseyor.png" class="mx-auto lg:-translate-y-12 rounded-3xl pointer-events-none" loading="lazy" />
 
             </PageWide>
         </Section>

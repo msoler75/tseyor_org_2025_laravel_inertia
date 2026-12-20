@@ -269,7 +269,7 @@
     }
 
 .page-extra .page-header h1 {
-    @apply mb-4 font-montserrat font-extrabold uppercase leading-[1.05] text-[clamp(20px,3.3vw,66px)];
+    @apply mb-4 font-montserrat font-extrabold uppercase leading-[1.05] text-[clamp(40px,3.3vw,66px)];
     }
 
     .page-extra .page-header p {

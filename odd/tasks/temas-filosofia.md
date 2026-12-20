@@ -25,7 +25,7 @@ Arreglo de código + datos pedido explícitamente por el usuario ("vamos a arreg
 
 ## Pendiente de decisión del usuario
 - ~~Contenido faltante: importar `la-autoobservacion` y `las-sociedades-armonicas`~~ → **IMPORTADAS 2026-10-21** (desde tseyor.org vía data-page JSON, con imagen a storage/app/public/medios/paginas/, scout:import ejecutado; orden 40 y 20; atras = filosofia/temas). Verificado en vivo: 3 grupos / 4 páginas, portada con las 4 tarjetas.
-- Sigue pendiente: `salto-cuantico`, `especializacion`, `retroalimentacion`, `espejos` — no existen en ningún lado (404 en tseyor.org); crear contenido desde cero o descartarlos del mapa hardcodeado.
+- ~~Crear contenido desde cero para `salto-cuantico`, `especializacion`, `retroalimentacion`, `espejos`~~ → **CREADOS 2026-12-20** con contenido inventado (script raíz `crear_temas_filosofia.php`, idempotente; orden 50/60/70/80; descubre=1, visibilidad=P, atras=filosofia/temas, imagen de medios/paginas). Además se crearon 4 temas inventados más que caen en el grupo «Otros temas»: `el-juul` (90), `el-parentesis` (100), `la-extrapolacion-del-pensamiento` (110), `el-plan-cosmico` (120). `scout:import` ejecutado. Verificado: grupos de `/filosofia/temas` (El cambio de era ×3, Quiénes somos ×1, Sociedades Armónicas ×2, Otros temas ×4), portada top-4 = rayo/confederación/salto-cuantico/especializacion, HTTP 200 en las 9 rutas, `contenidos` 10/10. NOTA: en la DB local (`tseyor_v12`) NO existen `las-sociedades-armonicas` ni `la-autoobservacion` (se importaron en otro entorno); si se quieren aquí, marcarlas por admin o re-ejecutar la migración `2026_10_21` con las filas presentes.
 
 ## Registro de rutas
 - Ruta elegida: delegated direct (writer trigger: 2+ ficheros no triviales: migración + controlador + test).

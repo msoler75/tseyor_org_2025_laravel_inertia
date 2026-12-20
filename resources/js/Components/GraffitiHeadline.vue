@@ -17,15 +17,25 @@ const props = defineProps({
   fontFamily: { type: String, default: 'Montserrat, sans-serif' },
   fontWeight: { type: [Number, String], default: 800 },
 
-  // Tamaño real deseado: número (px), "48px", "3rem", "2em"
+  // Tamaño: número (px), "48px", "3rem", "2em", "clamp(28px, 5vw, 84px)"
   fontSize: { type: [Number, String], default: 112 },
-  // 'fixed' => respeta fontSize en pantalla | 'fit' => llena el contenedor
-  sizeMode: { type: String, default: 'fixed' },
+  // Clases Tailwind responsive para el tamaño, p.ej. "text-2xl sm:text-4xl lg:text-[70px]"
+  fontClass: { type: String, default: '' },
 
-  // Aire interno del viewBox en proporción a DESIGN_SIZE (0 = pegado)
+  // 'responsive' => usa fontClass/fontSize CSS real | 'fit' => llena el contenedor | 'fixed' => px exactos
+  sizeMode: { type: String, default: 'responsive' },
+
+  // Líneas explícitas (si se pasa, tiene prioridad sobre text)
+  lines: { type: Array, default: null },
+  // Partición automática en pantallas estrechas, p.ej. ['MUNDO', 'ARMÓNICO']
+  mobileLines: { type: Array, default: null },
+  // Ancho en px por debajo del cual se usa mobileLines (Tailwind sm = 640)
+  mobileBreakpoint: { type: Number, default: 640 },
+  // Interlineado relativo a DESIGN_SIZE
+  lineHeightRatio: { type: Number, default: 1.12 },
+
   paddingRatio: { type: Number, default: 0.04 },
 
-  // Colores: hex, rgb/oklch, 'var(--...)' o tokens de daisyUI
   gradientStops: {
     type: Array,
     default: () => ['#fde047', '#eab308', 'secondary'],
@@ -55,14 +65,36 @@ const bevelId = `gh-bevel-${uid}`
 const maskId = `gh-mask-${uid}`
 
 const rootRef = ref(null)
+const sizeProbeRef = ref(null)
 const svgRef = ref(null)
 const measureTextRef = ref(null)
 
 const themeTick = ref(0)
-const envTick = ref(0)
+const viewportWidth = ref(
+  typeof window !== 'undefined' ? window.innerWidth : 1024,
+)
+const computedFontSizePx = ref(
+  typeof props.fontSize === 'number' ? props.fontSize : DESIGN_SIZE,
+)
 
-function parseFontSizeToPx(value) {
-  void envTick.value
+const activeLines = computed(() => {
+  if (Array.isArray(props.lines) && props.lines.length > 0) {
+    return props.lines
+  }
+  if (
+    Array.isArray(props.mobileLines) &&
+    props.mobileLines.length > 0 &&
+    viewportWidth.value < props.mobileBreakpoint
+  ) {
+    return props.mobileLines
+  }
+  return [props.text]
+})
+
+const lineCount = computed(() => Math.max(1, activeLines.value.length))
+const lineHeight = computed(() => DESIGN_SIZE * props.lineHeightRatio)
+
+function parseStaticFontSize(value) {
   if (typeof value === 'number' && Number.isFinite(value)) {
     return Math.max(0, value)
   }
@@ -81,12 +113,44 @@ function parseFontSizeToPx(value) {
       const parentPx = parseFloat(getComputedStyle(parent).fontSize) || 16
       return Math.max(0, num * parentPx)
     }
-    return Math.max(0, num)
+    if (trimmed.endsWith('px')) {
+      return Math.max(0, num)
+    }
   }
-  return DESIGN_SIZE
+  return null
 }
 
-const targetFontSizePx = computed(() => parseFontSizeToPx(props.fontSize))
+function syncComputedFontSize() {
+  if (typeof window === 'undefined') return
+
+  if (props.fontClass && sizeProbeRef.value) {
+    const px = parseFloat(getComputedStyle(sizeProbeRef.value).fontSize)
+    if (Number.isFinite(px) && px > 0) {
+      computedFontSizePx.value = px
+      return
+    }
+  }
+
+  if (typeof props.fontSize === 'string' && sizeProbeRef.value) {
+    const staticPx = parseStaticFontSize(props.fontSize)
+    if (staticPx !== null) {
+      computedFontSizePx.value = staticPx
+      return
+    }
+    const px = parseFloat(getComputedStyle(sizeProbeRef.value).fontSize)
+    if (Number.isFinite(px) && px > 0) {
+      computedFontSizePx.value = px
+      return
+    }
+  }
+
+  computedFontSizePx.value =
+    typeof props.fontSize === 'number' && Number.isFinite(props.fontSize)
+      ? Math.max(0, props.fontSize)
+      : DESIGN_SIZE
+}
+
+const targetFontSizePx = computed(() => computedFontSizePx.value)
 
 const DAISY_VAR_MAP = {
   primary: ['--color-primary', '--p'],
@@ -172,18 +236,21 @@ const resolvedBevelColor = computed(() => resolveColor(props.bevelColor))
 const resolvedSheenColor = computed(() => resolveColor(props.sheenColor))
 const resolvedShadowColor = computed(() => resolveColor(props.shadowColor))
 
-// Geometría en espacio fijo DESIGN_SIZE (evita que el bevel se rompa al escalar)
 const contentWidth = ref(900)
 const paddingX = computed(() => DESIGN_SIZE * Math.max(0, props.paddingRatio))
 const viewBoxWidth = computed(() =>
   Math.max(1, Math.ceil(contentWidth.value + paddingX.value * 2)),
 )
-const viewBoxHeight = computed(() => Math.ceil(DESIGN_SIZE * 1.24))
-const baselineY = computed(() => Math.round(DESIGN_SIZE * 0.98))
+const textBlockHeight = computed(
+  () => DESIGN_SIZE + (lineCount.value - 1) * lineHeight.value,
+)
+const viewBoxHeight = computed(() =>
+  Math.ceil(textBlockHeight.value + DESIGN_SIZE * 0.24),
+)
+const baselineY = computed(() => Math.round(DESIGN_SIZE * 0.94))
 const centerX = computed(() => viewBoxWidth.value / 2)
 const sheenHeight = computed(() => Math.round(viewBoxHeight.value * 0.46))
 
-// Bisel estable en DESIGN_SIZE; si se renderiza muy chico (< 10px), atenuamos suave sin romper filtro
 const bevelRadius = computed(() => {
   const raw = DESIGN_SIZE * props.bevelRatio
   return +Math.min(6, Math.max(0.4, raw)).toFixed(2)
@@ -206,7 +273,6 @@ const resolvedShadows = computed(() => {
   if (px <= 0) return []
   if (props.shadowOpacity <= 0 && !props.shadows) return []
 
-  // En tamaños diminutos (< 8px), suavizamos la opacidad en vez de colapsar el filtro
   const tinyScale = px < 8 ? Math.max(0.25, px / 8) : 1
 
   const rawList = Array.isArray(props.shadows)
@@ -233,7 +299,9 @@ const resolvedShadows = computed(() => {
     .map((s) => {
       const blur = Math.max(0, +(DESIGN_SIZE * (s.blurRatio ?? 0)).toFixed(2))
       return {
-        dx: Math.round(DESIGN_SIZE * (s.dxRatio ?? (s.dx ? s.dx / DESIGN_SIZE : 0))),
+        dx: Math.round(
+          DESIGN_SIZE * (s.dxRatio ?? (s.dx ? s.dx / DESIGN_SIZE : 0)),
+        ),
         dy: Math.round(DESIGN_SIZE * (s.dyRatio ?? 0.05)),
         stdDeviation: blur,
         opacity: +(s.opacity * tinyScale).toFixed(3),
@@ -242,14 +310,27 @@ const resolvedShadows = computed(() => {
     })
 })
 
-// Dimensiones reales en pantalla para sizeMode === 'fixed'
 const aspectRatio = computed(() => viewBoxWidth.value / viewBoxHeight.value)
+
 const svgStyle = computed(() => {
   if (props.sizeMode === 'fit') {
     return { width: '100%', height: 'auto' }
   }
-  const heightPx = Math.max(1, +(targetFontSizePx.value * 1.24).toFixed(2))
+
+  const heightPx = Math.max(
+    1,
+    +(targetFontSizePx.value * (viewBoxHeight.value / DESIGN_SIZE)).toFixed(2),
+  )
   const widthPx = Math.max(1, +(heightPx * aspectRatio.value).toFixed(2))
+
+  if (props.sizeMode === 'responsive') {
+    return {
+      width: `${widthPx}px`,
+      maxWidth: '100%',
+      height: 'auto',
+    }
+  }
+
   return {
     width: `${widthPx}px`,
     height: `${heightPx}px`,
@@ -257,8 +338,21 @@ const svgStyle = computed(() => {
   }
 })
 
+const probeStyle = computed(() => {
+  if (props.fontClass) return null
+  if (typeof props.fontSize === 'string') {
+    return { fontSize: props.fontSize }
+  }
+  return null
+})
+
 let resizeObserver = null
 let themeObserver = null
+
+function onWindowResize() {
+  viewportWidth.value = window.innerWidth
+  syncComputedFontSize()
+}
 
 async function measure() {
   if (typeof document !== 'undefined' && 'fonts' in document) {
@@ -269,6 +363,7 @@ async function measure() {
     }
   }
   await nextTick()
+  syncComputedFontSize()
   const el = measureTextRef.value
   if (!el) return
   const bbox = el.getBBox()
@@ -279,20 +374,28 @@ async function measure() {
 
 onMounted(() => {
   themeTick.value++
-  envTick.value++
+  viewportWidth.value = window.innerWidth
   measure()
 
-  if (rootRef.value && typeof ResizeObserver !== 'undefined') {
+  window.addEventListener('resize', onWindowResize, { passive: true })
+
+  if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => {
-      envTick.value++
-      measure()
+      syncComputedFontSize()
     })
-    resizeObserver.observe(rootRef.value)
+    if (sizeProbeRef.value) resizeObserver.observe(sizeProbeRef.value)
+    if (rootRef.value?.parentElement) {
+      resizeObserver.observe(rootRef.value.parentElement)
+    }
   }
 
-  if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+  if (
+    typeof MutationObserver !== 'undefined' &&
+    typeof document !== 'undefined'
+  ) {
     themeObserver = new MutationObserver(() => {
       themeTick.value++
+      syncComputedFontSize()
     })
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -302,6 +405,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('resize', onWindowResize)
   resizeObserver?.disconnect()
   themeObserver?.disconnect()
   colorProbeEl?.remove()
@@ -312,11 +416,32 @@ watch(
   () => [props.text, props.fontFamily, props.fontWeight],
   () => measure(),
 )
+
+watch(activeLines, () => measure())
+
+watch(
+  () => [props.fontSize, props.fontClass],
+  () => {
+    nextTick(() => syncComputedFontSize())
+  },
+)
 </script>
 
 <template>
-  <div ref="rootRef" class="inline-block" :class="maxWidthClass">
+  <div
+    ref="rootRef"
+    class="relative inline-flex justify-center"
+    :class="maxWidthClass"
+  >
     <component :is="as" class="sr-only">{{ text }}</component>
+
+    <span
+      ref="sizeProbeRef"
+      aria-hidden="true"
+      class="sr-only pointer-events-none"
+      :class="fontClass"
+      :style="probeStyle"
+    />
 
     <svg
       ref="svgRef"
@@ -436,7 +561,14 @@ watch(
             :font-weight="fontWeight"
             :font-size="DESIGN_SIZE"
           >
-            {{ text }}
+            <tspan
+              v-for="(line, idx) in activeLines"
+              :key="`m-${idx}`"
+              :x="centerX"
+              :dy="idx === 0 ? 0 : lineHeight"
+            >
+              {{ line }}
+            </tspan>
           </text>
         </mask>
       </defs>
@@ -452,7 +584,14 @@ watch(
           :font-weight="fontWeight"
           :font-size="DESIGN_SIZE"
         >
-          {{ text }}
+          <tspan
+            v-for="(line, idx) in activeLines"
+            :key="`t-${idx}`"
+            :x="centerX"
+            :dy="idx === 0 ? 0 : lineHeight"
+          >
+            {{ line }}
+          </tspan>
         </text>
 
         <rect

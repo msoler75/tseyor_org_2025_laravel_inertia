@@ -53,6 +53,11 @@
   pre#output{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:11px/1.5 ui-monospace,Consolas,monospace;color:#7dd3fc;white-space:pre-wrap;word-break:break-all;max-height:280px;overflow:auto;margin:0}
   #activePoints{background:#0b1220;border:1px dashed #334155;border-radius:8px;padding:8px 10px;font:11px/1.5 ui-monospace,Consolas,monospace;color:#fbbf24;word-break:break-all;min-height:36px;margin:0}
   details.help summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:600}
+  details>summary{cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:-2px 0 8px}
+  details>summary:hover{color:var(--accent)}
+  @keyframes filaFlash{0%{background:#16324a;box-shadow:0 0 0 2px var(--accent)}100%{background:#0d1526;box-shadow:0 0 0 0 transparent}}
+  .poly.flash{animation:filaFlash 1.4s ease}
+  #selInfo{color:var(--accent);font-weight:600}
   details.help ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12px}
   details.help li{margin-bottom:3px}
   kbd{background:#1e293b;border:1px solid #334155;border-bottom-width:2px;border-radius:5px;padding:0 5px;font:11px ui-monospace,monospace}
@@ -92,6 +97,7 @@
     </div>
     <div id="statusbar">
       <span id="coords">px: — · mapa: —</span>
+      <span id="selInfo"></span>
       <span style="flex:1"></span>
       <span id="polyCount">Áreas: 0</span>
     </div>
@@ -99,20 +105,22 @@
 
   <aside>
     <section class="card">
-      <h2>1 · Imagen</h2>
-      <div class="row">
-        <input type="text" id="imgUrl" value="/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg"/>
-        <button id="btnLoad" class="primary" style="flex:0 0 auto">Cargar</button>
-      </div>
+      <details>
+        <summary>Imagen (URL · archivo)</summary>
+        <div class="row">
+          <input type="text" id="imgUrl" value="/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg"/>
+          <button id="btnLoad" class="primary" style="flex:0 0 auto">Cargar</button>
+        </div>
       <div class="btnrow">
         <button id="btnFile">Cargar archivo…</button>
       </div>
       <input type="file" id="fileInput" accept="image/*" class="hidden"/>
       <p class="muted" style="margin:8px 0 0">Consejo: también puedes <b>pegar</b> una imagen del portapapeles (<kbd>Ctrl</kbd>+<kbd>V</kbd>) o <b>arrastrar</b> un JPG sobre la zona de dibujo. Si la URL /almacen no carga, usa la URL completa de tu servidor (p. ej. <code>http://localhost:8000/almacen/...</code>) o el botón "Cargar archivo".</p>
+      </details>
     </section>
 
     <section class="card">
-      <h2>2 · Polígono en curso</h2>
+      <h2>1 · Polígono en curso</h2>
       <div class="btnrow" style="margin-top:0">
         <button id="btnClose" class="primary">Cerrar polígono</button>
         <button id="btnUndo">Deshacer punto</button>
@@ -123,7 +131,8 @@
     </section>
 
     <section class="card">
-      <h2>3 · Áreas del mapa</h2>
+      <h2>2 · Áreas del mapa</h2>
+      <p class="muted" style="margin:0 0 8px">Pulsa un área de la imagen (o su fila) para editarla: el panel la resalta y hace scroll hasta ella.</p>
       <div id="polyList"></div>
       <div class="btnrow">
         <button id="btnNew" class="danger">Nuevo mapa (borrar todo)</button>
@@ -131,7 +140,8 @@
     </section>
 
     <section class="card">
-      <h2>4 · Importar coordenadas actuales</h2>
+      <details>
+        <summary>Importar / reemplazar coordenadas</summary>
       <p class="muted" style="margin:0 0 6px">El <code>textarea</code> viene precargado con el array <code>mapaBiblioteca</code> actual de Portada.vue y se importa solo al abrir (la primera vez). Para añadir otras áreas, pega aquí sus coordenadas y pulsa Importar:</p>
       <textarea id="importText" rows="8">{ href: '/filosofia', title: 'Cuadro de las montañas', points: '116,13 263,31 263,198 116,208' },
 { href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '282,25 616,36 616,222 285,230' },
@@ -158,10 +168,11 @@
 { href: '/libros/cosas-de-nuestro-corazon-poesia-y-prosa-de-todos-nosotros', title: 'Cosas de nuestro corazón. Poesía y prosa de todos nosotros', points: '604,482 762,474 845,638 844,656 677,679 604,503' },
 { href: '/libros/el-rescate-adimensional-como-se-realiza-y-sus-relaciones', title: 'El rescate adimensional', points: '790,491 941,484 1000,602 1000,664 865,680 790,512' },</textarea>
       <div class="btnrow"><button id="btnImport">Importar (añadir)</button></div>
+      </details>
     </section>
 
     <section class="card">
-      <h2>5 · Resultado para Portada.vue</h2>
+      <h2>3 · Código generado (mapaBiblioteca)</h2>
       <div class="row" style="margin-bottom:6px">
         <label class="chk"><input type="checkbox" id="decimals"/> decimales</label>
         <label class="chk"><input type="checkbox" id="allHandles"/> ver todos los vértices</label>
@@ -183,10 +194,10 @@
           <li><b>Arrastrar el fondo</b> (o <kbd>Espacio</kbd>+arrastrar, o botón central): desplazar la vista.</li>
           <li><b>Rueda del ratón</b>: zoom hacia el cursor.</li>
           <li><kbd>Ctrl</kbd>+<kbd>Z</kbd>: deshacer último punto. <kbd>Esc</kbd>: cancelar el polígono en curso.</li>
-          <li>Clic sobre un área cerrada: seleccionarla y ver/editar sus vértices.</li>
+          <li>Clic sobre un área cerrada: seleccionarla y ver/editar sus vértices. El panel hace scroll y resalta su fila.</li>
           <li>Clic cerca de un <b>borde</b> del área seleccionada: inserta un vértice nuevo en ese borde.</li>
           <li>Botón <b>ver</b> de cada área: centra y acerca la vista. Botón <b>👁</b>: mostrar/ocultar en el lienzo.</li>
-          <li>Al abrir por primera vez se cargan solas las áreas actuales de <code>mapaBiblioteca</code> (sección 4) para que las elijas y edites desde el panel.</li>
+          <li>Al abrir por primera vez se cargan solas las áreas actuales de <code>mapaBiblioteca</code> (sección "Importar", abajo) para que las elijas y edites desde el panel.</li>
           <li>Todo se guarda automáticamente en el navegador (localStorage). Si cambias de imagen, usa primero "Nuevo mapa".</li>
         </ul>
       </details>
@@ -221,9 +232,12 @@ const state = {
   mouse: null,         // {x,y} en px de imagen
   decimals: false,
   spaceDown: false,
-  showAllHandles: false
+  showAllHandles: false,
+  scrollListToSel: false
 };
 let nextId = 1;
+let lastListSelId = null;
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 /* ---------------- utilidades ---------------- */
 function S(tag, attrs){ const el = document.createElementNS(SVGNS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; }
@@ -574,6 +588,7 @@ function handleClick(ix, iy, target, e){
         }
       }
       state.selectedId = p.id;
+      state.scrollListToSel = true;
       render(); renderList();
       return;
     }
@@ -633,17 +648,13 @@ function renderList(){
 
     const head = document.createElement('div'); head.className = 'head';
     head.innerHTML = '<span class="dot" style="background:' + p.color + '"></span>' +
-                     '<span class="name">Área ' + (i+1) + '</span>' +
+                     '<span class="name">' + esc(p.title || ('Área ' + (i+1))) + '</span>' +
                      '<span class="tag">' + (p.closed ? p.points.length + ' pts' : 'en curso') + '</span>' +
                      '<span class="spacer" style="flex:1"></span>';
     const bEye = document.createElement('button'); bEye.textContent = p.hidden ? '·' : '👁';
     bEye.title = 'Mostrar / ocultar en el lienzo';
     bEye.style.opacity = p.hidden ? 0.4 : 1;
     bEye.onclick = ev => { ev.stopPropagation(); p.hidden = !p.hidden; render(); renderList(); save(); };
-    const bPts = document.createElement('button'); bPts.textContent = 'puntos'; bPts.title = 'Copiar solo los puntos';
-    bPts.onclick = ev => { ev.stopPropagation(); copyText(pointsStr(p), 'Puntos copiados'); };
-    const bLine = document.createElement('button'); bLine.textContent = 'línea'; bLine.title = 'Copiar entrada completa';
-    bLine.onclick = ev => { ev.stopPropagation(); copyText(polygonLine(p), 'Línea copiada'); };
     const bVer = document.createElement('button'); bVer.textContent = 'ver'; bVer.title = 'Centrar y acercar la vista a esta área';
     bVer.onclick = ev => { ev.stopPropagation(); state.selectedId = p.id; zoomToPolygon(p); renderList(); };
     const bDel = document.createElement('button'); bDel.textContent = '✕'; bDel.className = 'danger'; bDel.title = 'Eliminar área';
@@ -653,7 +664,7 @@ function renderList(){
       if (state.selectedId === p.id) state.selectedId = null;
       render(); renderList(); updateOutputs(); save();
     };
-    head.append(bEye, bPts, bLine, bVer, bDel);
+    head.append(bEye, bVer, bDel);
 
     const iH = document.createElement('input'); iH.type = 'text';
     iH.placeholder = 'href  (p. ej. /libros/...)'; iH.value = p.href || '';
@@ -671,6 +682,20 @@ function renderList(){
     row.onclick = () => { state.selectedId = p.id; render(); renderList(); };
     box.appendChild(row);
   });
+
+  // resaltar + hacer scroll hasta el área seleccionada
+  const selRow = box.querySelector('.poly.sel');
+  if (selRow){
+    if (state.selectedId !== lastListSelId){ selRow.classList.add('flash'); lastListSelId = state.selectedId; }
+    if (state.scrollListToSel){
+      try { selRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch(_){}
+      state.scrollListToSel = false;
+    }
+  } else lastListSelId = null;
+
+  // info en la barra de estado
+  const sel = byId(state.selectedId);
+  $('#selInfo').textContent = sel ? ('✎ ' + (sel.title || sel.href || ('Área ' + (state.polygons.indexOf(sel)+1)))) : '';
 }
 
 /* ---------------- importar ---------------- */

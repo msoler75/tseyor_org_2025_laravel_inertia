@@ -4,7 +4,7 @@
         <slot>
             <button class="btn btn-xs btn-primary">
                 <Icon icon="ph:share-network-duotone" />
-                <span class="hidden xs:inline">Comparte</span>
+                <span class="hidden sm:inline">Comparte</span>
             </button>
         </slot>
     </div>
