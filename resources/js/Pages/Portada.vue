@@ -884,7 +884,7 @@ const mapaBiblioteca = [
     { href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '281,29 615,50 611,224 285,230' },
     { href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '718,228 930,240 920,368 704,348' },
     { href: '/quienes-somos', title: 'Tseyor: Unidad, Armonía, Sabiduría, Amor, Servicio', points: '771,5 852,12 850,182 768,181' },
-    { href: '/audios', title: 'Audios y meditaciones', points: '386,259 388,239 401,221 416,214 438,213 482,203 520,205 567,221 587,239 591,254 587,279 577,291 536,295 517,307 493,308 472,297 463,279 444,297 424,298 405,292 392,280' },
+    { href: '/audios', title: 'Audios y meditaciones', points: '389,241~384,255,399,208 439,214~435,214,466,201 499,203 591,247~572,209,592,258 583,285~589,271,574,300 536,295~546,289,527,300 512,307~527,301,500,309 489,305 470,294~475,299,462,284 462,280 444,297~457,292,434,300 424,297 406,291 393,279~397,287,387,271' },
     { href: '/libros/cafe-trascendental', title: 'Un café con Tseyor', points: '880,383 921,377 961,386 984,406 984,453 945,484 897,483 876,470' },
     { href: '/libros/atlantes-en-un-parentesis', title: 'Atlantes en un paréntesis', points: '19,258 56,257 94,274 98,486 47,494 26,457' },
     { href: '/libros/autodescubrimiento', title: 'Autodescubrimiento', points: '65,256 104,256 140,272 140,483 102,487 98,274' },
