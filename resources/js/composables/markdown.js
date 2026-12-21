@@ -2,6 +2,7 @@
 import showdown from "showdown";
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
+import DOMPurify from "dompurify";
 
 // Mitigación del ReDoS de showdown (GHSA-6mmh-6h5h-psvv, sin fix upstream).
 // El render sigue siendo 100% compatible con la versión anterior: NO cambiamos
@@ -10,6 +11,25 @@ import { gfm } from "turndown-plugin-gfm";
 // inputs descomunales/artificialmente anidados que dispararían el catastrófico
 // el backtracking del link-parser.
 const MAX_MARKDOWN_LENGTH = 2_000_000;
+
+// Saneo del HTML generado por MarkdownToHtml antes de inyectarlo con v-html.
+// Los advisory de showdown sobre XSS (GHSA-cr32-g25g-vxjj, GHSA-22g5-r2x5-97cx)
+// no tienen fix upstream, asi que saneamos la salida aqui al final del pipeline.
+const SANITIZE_CONFIG = {
+  // Conserva el wrapper html/head/body que ya producia _toHtmlTables, para no
+  // cambiar la forma del HTML devuelto.
+  WHOLE_DOCUMENT: true,
+};
+function sanitizeHtml(html) {
+  if (!html) return html;
+  try {
+    return typeof DOMPurify?.sanitize === "function"
+      ? DOMPurify.sanitize(html, SANITIZE_CONFIG)
+      : html;
+  } catch (e) {
+    return html; // ante un fallo del sanitizador, no rompemos el render
+  }
+}
 
 function makeHtmlSafeguard(converter, raw) {
   if (typeof raw !== "string" || raw.length > MAX_MARKDOWN_LENGTH) {
@@ -198,7 +218,7 @@ export function MarkdownToHtml(raw_markdown) {
 
   html = _toHtmlTables(html); // el interior de las tablas no es correctamente parseado desde markdown
 
-  return html;
+  return sanitizeHtml(html);
 }
 
 function _toHtmlTables(html) {
