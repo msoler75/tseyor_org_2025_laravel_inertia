@@ -419,7 +419,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
             <div class="grid md:grid-cols-2 gap-12 items-center">
                 <div class="relative min-h-[300px] md:min-h-[450px] rounded-2xl overflow-hidden bg-base-200 hidden md:block order-1">
-                    <Image src="/almacen/medios/paginas/todos-los-guias.jpg" alt="Guías Estelares"
+                    <Image src="/almacen/medios/portada/guias_2027_preview.jpg" alt="Guías Estelares"
                         src-width="1920" src-height="1348"
                         class="absolute inset-0 w-full h-full object-cover"
                         loading="lazy" />
@@ -504,6 +504,13 @@
     <section class="py-24 lg:py-32 bg-base-100 seccion-diferida">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- Teleport: en modo interactivo el frame pasa a position:fixed.
+                     Como la sección tiene seccion-diferida (content-visibility →
+                     contain:paint), la sección actuaría de bloque contenedor del
+                     fixed y el "pantalla completa" se anclaría a la caja (colapsada)
+                     de la sección en vez del viewport. Al abrir, sacamos el frame
+                     del árbol contenido y lo fijamos al body. -->
+                <Teleport to="body" :disabled="!mpOpen">
                 <div ref="frameEl" class="relative min-h-[300px] lg:min-h-[400px] rounded-2xl overflow-hidden bg-base-200 order-2 lg:order-1 lens-frame cursor-zoom-in"
                     :class="{ 'lens-zoom': lensZoom, 'mp-open': mpOpen, 'mp-enabled': mpEnabled, 'mp-anim': mpAnim }"
                     @mousemove="lensMove" @mouseleave="lensLeave"
@@ -554,6 +561,7 @@
                         </div>
                     </div>
                 </div>
+                </Teleport>
 
                 <div class="order-1 lg:order-2">
                     <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6">
