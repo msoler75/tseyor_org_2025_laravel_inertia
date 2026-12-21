@@ -25,6 +25,13 @@ use App\Support\ImagenResize;
 // Intervention + PSR-4 (App\Support) sin cargar Laravel
 require __DIR__.'/../vendor/autoload.php';
 
+// Default: NO cacheable. Caddy estampa max-age=90d a TODA respuesta
+// /almacen/* sin mirar el status — sin esto, un404 de imagen que aun no
+// se ha subido se quedaba guardado en el navegador90 dias (sobrevivia a
+// Ctrl+R; solo lo saltaba "inhabilitar cache"). En el exito se sustituye
+// por max-age largo mas abajo (header() reemplaza por nombre).
+header('Cache-Control: no-store');
+
 if (! in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
     http_response_code(405);
     exit;
@@ -64,6 +71,8 @@ if ($variante === null) {
 // Revalidación barata tras expirar el max-age
 $lastModified = filemtime($variante['path']);
 header('Last-Modified: '.gmdate('D, d M Y H:i:s', $lastModified).' GMT');
+// Éxito (200/304): sustituye el no-store inicial por cache largo
+header('Cache-Control: public, max-age=7776000');
 if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE'])) {
     $ims = strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE']);
     if ($ims !== false && $ims >= $lastModified) {

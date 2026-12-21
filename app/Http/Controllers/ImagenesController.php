@@ -136,26 +136,34 @@ class ImagenesController extends Controller
     {
         $cache_key = 'imagen_info_'.$url;
 
-        return Cache::remember($cache_key, now()->addDays(365), function () use ($url) {
-            $sti = new StorageItem($url);
-            $fullpath = $sti->path;
+        // Cache distinto según resultado: positivas365 días; negativas5 minutos.
+        // Si no, una imagen pedida ANTES de subirla quedaba "no encontrada"
+        // durante un año aunque luego se subiera (trampa vivida en la demo).
+        $cached = Cache::get($cache_key);
+        if ($cached !== null) {
+            return $cached;
+        }
 
-            // Verificar si el archivo existe
-            if (! file_exists($fullpath)) {
-                return false;
-            }
+        $sti = new StorageItem($url);
+        $fullpath = $sti->path;
 
+        // Verificar si el archivo existe
+        if (! file_exists($fullpath)) {
+            $result = false;
+        } else {
             // Verificar si es un archivo SVG
             $extension = strtolower(pathinfo($fullpath, PATHINFO_EXTENSION));
             if ($extension === 'svg') {
-                return self::getSvgDimensions($fullpath);
+                $result = self::getSvgDimensions($fullpath);
+            } else {
+                // Para otros formatos, usar getimagesize
+                $result = @getimagesize($fullpath);
             }
+        }
 
-            // Para otros formatos, usar getimagesize
-            $info = @getimagesize($fullpath);
+        Cache::put($cache_key, $result, $result ? now()->addDays(365) : now()->addMinutes(5));
 
-            return $info;
-        });
+        return $result;
     }
 
     /**
