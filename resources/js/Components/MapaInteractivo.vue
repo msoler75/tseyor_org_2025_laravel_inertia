@@ -8,13 +8,16 @@
       lo fijamos al body.
     -->
     <Teleport to="body" :disabled="!mpOpen">
+        <!-- Fondo difuminado del modal de escritorio (detrás del panel centrado) -->
+        <div v-if="mpOpen && mpDesktop" class="mp-backdrop" @click="mpClose" data-mp-ui></div>
         <div ref="frameEl"
             class="relative rounded-2xl overflow-hidden bg-base-200 lens-frame cursor-zoom-in"
-            :class="[heightClass, frameClass, { 'lens-zoom': lensZoom, 'mp-open': mpOpen, 'mp-enabled': mpEnabled, 'mp-anim': mpAnim }]"
+            :class="[heightClass, frameClass, { 'lens-zoom': lensZoom, 'mp-open': mpOpen, 'mp-enabled': mpEnabled, 'mp-anim': mpAnim, 'mp-full': mpOpen && !mpDesktop, 'mp-modal': mpOpen && mpDesktop, 'md-dragging': mpDragging }]"
             @mousemove="lensMove" @mouseleave="lensLeave"
             @pointerdown="mpPointerDown" @pointermove="mpPointerMove"
             @pointerup="mpPointerUp" @pointercancel="mpPointerCancel"
             @lostpointercapture="mpPointerCancel"
+            @wheel.prevent="mpWheel" @dblclick="mdDbl"
             @click.capture="mpClickCapture" @contextmenu="mpCtx">
             <Image :src="src" :alt="alt" :src-width="imgW" :src-height="imgH"
                 :sharpen="sharpen" :quality="quality" :request-scale="requestScale"
@@ -29,23 +32,24 @@
                     <a v-for="(h, i) in mapa" :key="i" :href="h.href" :title="h.title"
                         @click.prevent="irA(h.href)">
                         <polygon class="hotspot"
-                            :class="{ 'hotspot-center': mpOpen && mpHint && mpCenterIdx.includes(i), 'hotspot-selected': mpOpen && mpSelected && mpSelected.i === i }"
+                            :class="{ 'hotspot-center': mpOpen && mpHint && !mpDesktop && mpCenterIdx.includes(i), 'hotspot-selected': mpOpen && mpSelected && mpSelected.i === i }"
                             :points="h.points" />
                     </a>
                 </svg>
             </div>
 
-            <!-- Botón de entrada al modo interactivo (solo táctiles) -->
-            <button v-if="mpEnabled && !mpOpen" type="button" data-mp-ui @click="mpEnter"
+            <!-- Botón de entrada al modo expandido: táctil abre a pantalla completa,
+                 escritorio abre el modal centrado (max 1024x800) con fondo difuminado -->
+            <button v-if="!mpOpen" type="button" data-mp-ui @click="mpEnabled ? mpEnter() : mdEnter()"
                 class="mp-btn mp-entry bg-primary text-primary-content shadow-lg border border-white/25"
                 :aria-label="entryLabel" :title="entryLabel">
                 <Maximize2 class="w-5 h-5" />
             </button>
 
-            <!-- UI del modo interactivo (imagen a pantalla completa) -->
+            <!-- UI del modo expandido (pantalla completa en táctil, modal centrado en escritorio) -->
             <div v-if="mpOpen" class="mp-ui" data-mp-ui>
-                <div v-if="mpHint" class="mp-hint">{{ hint }}</div>
-                <div v-if="mpCenterTitle && !mpSelected && mpHint" class="mp-caption" aria-live="polite">{{ mpCenterTitle }}</div>
+                <div v-if="mpHint" class="mp-hint">{{ activeHint }}</div>
+                <div v-if="!mpDesktop && mpCenterTitle && !mpSelected && mpHint" class="mp-caption" aria-live="polite">{{ mpCenterTitle }}</div>
                 <button type="button" class="mp-btn mp-close bg-black/60 text-white border border-white/30" data-mp-ui
                     aria-label="Cerrar vista interactiva" @click="mpClose">
                     <X class="w-4 h-4" />
@@ -92,7 +96,7 @@
    El transform se aplica con vars CSS sobre .lens-layer (scale + translate,
    origen centro): mantener centrada la fracción (cx, cy) del elemento.
    ========================================================================== */
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { router } from '@inertiajs/vue3'
 import { Maximize2, X, ArrowRight } from 'lucide-vue-next'
 
@@ -211,12 +215,18 @@ const lensLeave = () => {
    ========================================================================== */
 const frameEl = ref(null)
 const mpEnabled = ref(false) // dispositivo táctil (admite el modo interactivo)
-const mpOpen = ref(false) // modo interactivo activo (imagen a pantalla completa)
+const mpOpen = ref(false) // modo expandido activo (imagen en overlay)
+const mpDesktop = ref(false) // true => modal centrado de escritorio (max 1024x800); false => pantalla completa táctil
 const mpAnim = ref(false)
 const mpCenterIdx = ref([])
 const mpCenterTitle = ref('')
 const mpHint = ref(true)
 const mpSelected = ref(null) // { i, href, title }: elemento seleccionado en modo interactivo
+const mpDragging = ref(false) // arrastrando con el ratón dentro del modal de escritorio
+
+// Pista de uso del modal de escritorio (distinta de la táctil)
+const MD_HINT = 'Arrastra para mover · rueda del ratón para hacer zoom · doble clic para ajustar'
+const activeHint = computed(() => (mpDesktop.value ? MD_HINT : props.hint))
 
 // Límites del zoom táctil (mode interactivo): 1 = la imagen completa ajustada
 // a pantalla (no permitimos encoger por debajo del ajuste completo), y hasta 4x.
@@ -243,6 +253,14 @@ const MP = {
     suppressClick: false,
 }
 
+// Estado del arrastre con el ratón dentro del modal de escritorio.
+const MD = {
+    tracking: false,
+    pid: -1,
+    sx: 0, sy: 0, lx: 0, ly: 0,
+    moved: false,
+}
+
 const mpClampC = (v, s) => Math.max(0.5 / s, Math.min(1 - 0.5 / s, v))
 
 let mpMediaQ = null
@@ -250,7 +268,7 @@ function mpInit() {
     const q = window.matchMedia && window.matchMedia('(pointer: coarse)')
     const upd = () => {
         mpEnabled.value = !!(q && q.matches) || 'ontouchstart' in window
-        if (!mpEnabled.value && mpOpen.value) mpClose()
+        if (!mpEnabled.value && mpOpen.value && !mpDesktop.value) mpClose()
     }
     if (q && q.addEventListener) q.addEventListener('change', upd)
     mpMediaQ = q
@@ -259,11 +277,15 @@ function mpInit() {
     // no queda el estado "tracking" bloqueado.
     window.addEventListener('pointerup', mpSafety)
     window.addEventListener('pointercancel', mpSafety)
+    // Cerrar el overlay (modal de escritorio o pantalla completa táctil) con Escape.
+    window.addEventListener('keydown', mpKey)
 }
 function mpSafety() { MP.tracking = false }
+function mpKey(e) { if (e.key === 'Escape' && mpOpen.value) mpClose() }
 
 function mpEnter(hit) {
     if (!mpEnabled.value || mpOpen.value) return
+    mpDesktop.value = false
     MP.s = 1.5
     MP.cx = 0.5
     MP.cy = 0.5
@@ -278,9 +300,33 @@ function mpEnter(hit) {
     mpApply()
 }
 
+// Entrada al modal centrado de escritorio (max 1024x800, fondo difuminado).
+function mdEnter() {
+    if (mpOpen.value) return
+    mpDesktop.value = true
+    MP.s = 1.5
+    MP.cx = 0.5
+    MP.cy = 0.5
+    MP.pointers = {}
+    MP.downCount = 0
+    MP.gesture = 'idle'
+    MP.tracking = false
+    MP.suppressClick = false
+    MD.tracking = false
+    mpHint.value = true
+    mpSelected.value = null
+    mpOpen.value = true
+    document.body.style.overflow = 'hidden'
+    mpApply()
+}
+
 function mpClose() {
     if (!mpOpen.value) return
     mpOpen.value = false
+    mpDesktop.value = false
+    mdCleanup()
+    MD.tracking = false
+    mpDragging.value = false
     MP.s = 1
     MP.cx = 0.5
     MP.cy = 0.5
@@ -431,7 +477,69 @@ function mpScheduleCenter() {
 }
 
 
+/* ====== Interacción del modal centrado de escritorio (desplazar con el ratón) ====== */
+function mdPointerDown(e) {
+    if (e.pointerType !== 'mouse') return
+    if (e.button !== 0) return
+    if (e.target.closest && e.target.closest('[data-mp-ui]')) return
+    MD.tracking = true
+    MD.pid = e.pointerId
+    MD.sx = MD.lx = e.clientX
+    MD.sy = MD.ly = e.clientY
+    MD.moved = false
+    mpDragging.value = true
+    // Sin pointer capture sobre el frame: no queremos secuestrar el clic sobre
+    // un hotspot (en el modal navegan directamente). Escuchamos en window.
+    window.addEventListener('pointermove', mdWinMove)
+    window.addEventListener('pointerup', mdWinUp)
+    window.addEventListener('pointercancel', mdWinUp)
+}
+function mdWinMove(e) {
+    if (!MD.tracking || e.pointerId !== MD.pid) return
+    const dx = e.clientX - MD.lx
+    const dy = e.clientY - MD.ly
+    MD.lx = e.clientX
+    MD.ly = e.clientY
+    if (!MD.moved && Math.hypot(dx, dy) > 4) MD.moved = true
+    if (!MD.moved) return
+    const r = frameEl.value.getBoundingClientRect()
+    if (r.width > 0) MP.cx = mpClampC(MP.cx - dx / r.width / MP.s, MP.s)
+    if (r.height > 0) MP.cy = mpClampC(MP.cy - dy / r.height / MP.s, MP.s)
+    mpApply()
+}
+function mdWinUp(e) {
+    mdCleanup()
+    if (!MD.tracking || e.pointerId !== MD.pid) return
+    MD.tracking = false
+    mpDragging.value = false
+}
+function mdCleanup() {
+    window.removeEventListener('pointermove', mdWinMove)
+    window.removeEventListener('pointerup', mdWinUp)
+    window.removeEventListener('pointercancel', mdWinUp)
+}
+/* Zoom con la rueda del ratón en el modal, anclado al punto bajo el cursor. */
+function mpWheel(e) {
+    if (!mpOpen.value || !mpDesktop.value) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const fx = (e.clientX - r.left) / r.width
+    const fy = (e.clientY - r.top) / r.height
+    const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18
+    let ns = Math.max(MP_MIN_S, Math.min(MP_MAX_S, MP.s * factor))
+    if (ns === MP.s) return
+    MP.cx = mpClampC(MP.cx + (fx - 0.5) * (1 / MP.s - 1 / ns), ns)
+    MP.cy = mpClampC(MP.cy + (fy - 0.5) * (1 / MP.s - 1 / ns), ns)
+    MP.s = ns
+    mpApply()
+}
+/* Doble clic en el modal: ajustar / quitar zoom. */
+function mdDbl() {
+    if (!mpOpen.value || !mpDesktop.value) return
+    mpToggleZoom()
+}
+
 function mpPointerDown(e) {
+    if (mpOpen.value && mpDesktop.value) return mdPointerDown(e)
     if (!mpEnabled.value || e.pointerType === 'mouse') return
     if (e.target.closest && e.target.closest('[data-mp-ui]')) return
     if (!mpOpen.value) {
@@ -600,8 +708,11 @@ function mpPointerCancel(e) {
     mpRelease(e, true)
 }
 function mpClickCapture(e) {
-    // En modo interactivo los <a> hotspots nunca navegan directamente:
-    // se seleccionan y se navega de forma explícita desde la barra.
+    // En el modal de escritorio los hotspots navegan directamente (el ratón es
+    // una acción intencional, igual que en la imagen embebida). En el modo
+    // táctil a pantalla completa, en cambio, los <a> nunca navegan por clic:
+    // se seleccionan y se navega de forma explícita desde la barra inferior.
+    if (mpDesktop.value) return
     const onLink = mpOpen.value && e.target.closest && e.target.closest('a')
     if (!MP.suppressClick && !onLink) return
     MP.suppressClick = false
@@ -622,6 +733,7 @@ onBeforeUnmount(() => {
     if (mpMediaQ && mpMediaQ.removeEventListener) mpMediaQ.removeEventListener('change', mpInit)
     window.removeEventListener('pointerup', mpSafety)
     window.removeEventListener('pointercancel', mpSafety)
+    window.removeEventListener('keydown', mpKey)
     clearTimeout(MP.animTimer)
 })
 </script>
@@ -669,14 +781,11 @@ onBeforeUnmount(() => {
     }
 }
 
-/* --- Móvil/táctil: modo interactivo (imagen fija a pantalla completa) --- */
+/* --- Overlay expandido: pantalla completa táctil (.mp-full) o modal centrado
+       de escritorio (.mp-modal, máx 1024x800, con fondo difuminado) --- */
 .lens-frame.mp-open {
-    position: fixed;
-    inset: 0;
     z-index: 90;
-    min-height: 0;
-    border-radius: 0;
-    background: #0b0b10; /* letterbox del contain a pantalla completa */
+    background: #0b0b10; /* letterbox del contain */
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -684,6 +793,40 @@ onBeforeUnmount(() => {
     -webkit-tap-highlight-color: transparent;
     cursor: default;
     animation: mp-in 0.22s ease;
+}
+
+/* Pantalla completa táctil (comportamiento original) */
+.lens-frame.mp-open.mp-full {
+    position: fixed;
+    inset: 0;
+    min-height: 0;
+    border-radius: 0;
+}
+
+/* Modal centrado de escritorio: NO a pantalla completa */
+.lens-frame.mp-open.mp-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(1024px, calc(100vw - 2.5rem));
+    height: min(800px, calc(100vh - 2.5rem));
+    min-height: 0;
+    border-radius: 18px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+    cursor: grab;
+}
+.lens-frame.mp-open.mp-modal.md-dragging {
+    cursor: grabbing;
+}
+
+/* Fondo difuminado del modal de escritorio (detrás del panel centrado) */
+.mp-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 89;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
 }
 
 @keyframes mp-in {
