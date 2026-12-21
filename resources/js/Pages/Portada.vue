@@ -12,7 +12,7 @@
            <span class="btn" @click="h2size+=1">+</span>  <span>{{ h2size }}</span> <span class="btn" @click="h2size-=1">-</span>
             </div>
         </div>
-        <div class="absolute left-0 top-0 right-0 px-4 pt-[40px] max-w-[420px] md:max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto sm:pt-[60px] lg:pt-[70px] xl:pt-[99px] flex flex-col items-center text-center">
+        <div class="absolute left-0 top-0 right-0 px-4 pt-[40px] xs:pt-[67px] max-w-[440px] md:max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto sm:pt-[60px] lg:pt-[70px] xl:pt-[99px] flex flex-col items-center text-center">
             <!--
                 <h1 class="font-montserrat font-extrabold leading-[1.05] whitespace-nowrap mb-2
 
@@ -31,7 +31,7 @@
   text="MUNDO ARMÓNICO"
   as="h1"
   :mobile-lines="['MUNDO', 'ARMÓNICO']"
-  :mobile-breakpoint="480"
+  :mobile-breakpoint="475"
   :line-height-ratio="1.12"
   font-class="text-[42px] lg:text-[64px]"
   :gradient-stops="['orange', 'yellow', '#fff']"
@@ -369,17 +369,13 @@
 
 
 
-
-
-
-
-            <p class="font-lora italic font-semibold leading-[1.15] my-4 text-[clamp(18px,1.4vw,24px)] text-[#0758a9]">
-                Comunicación con los Guías Estelares,<br />
-                autoconocimiento y Sociedades Armónicas.
+            <p class="font-lora italic font-semibold leading-[1.15] my-4 text-[clamp(16px,1.4vw,24px)] text-[#0758a9] hyphens-none xs:break-normal">
+                Comunicación con los Guías Este&shy;lares,<br class="hidden sm:inline"/>
+                auto&shy;conocimiento y Socie&shy;dades Armónicas.
             </p>
             <div class="flex flex-wrap justify-center gap-3 md:gap-5">
                 <Link v-if="true||hayProximosEventos" href="/eventos"
-                    class="w-40 lg:w-auto flex items-center justify-center gap-2 px-3 xl:px-8 py-2 xl:py-4 rounded-full bg-primary text-primary-content font-montserrat font-[700] text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                    class="xs:w-40 lg:w-auto flex items-center justify-center gap-2 px-2 xs:px-3 xl:px-8 py-2 xs:py-2 xl:py-4 rounded-full bg-primary text-primary-content font-montserrat font-[700] text-[11px] xs:text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                         aria-hidden="true">
@@ -390,7 +386,7 @@
                     Eventos
                 </Link>
                 <Link href="/biblioteca"
-                    class="w-40 lg:w-auto flex items-center justify-center gap-2 px-3 xl:px-8 py-2 xl:py-4 rounded-full font-montserrat font-[700] text-xs uppercase tracking-widest transition-all" :class="1||hayProximosEventos ? 'bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 hover:bg-base-200 shadow-sm' : 'bg-primary text-primary-content hover:bg-primary/90 shadow-md transform hover:-translate-y-0.5 active:translate-y-0'">
+                    class="xs:w-40 lg:w-auto flex items-center justify-center gap-2 px-2 xs:px-3 xl:px-8 py-1 xs:py-2 xl:py-4 rounded-full font-montserrat font-[700] text-[11px] xs:text-xs uppercase tracking-widest transition-all" :class="1||hayProximosEventos ? 'bg-base-100 border border-base-300 hover:border-primary/40 text-base-content/80 hover:bg-base-200 shadow-sm' : 'bg-primary text-primary-content hover:bg-primary/90 shadow-md transform hover:-translate-y-0.5 active:translate-y-0'">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                         aria-hidden="true">
