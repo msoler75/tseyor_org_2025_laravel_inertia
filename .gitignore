@@ -36,6 +36,12 @@ putty.cmd
 /public/build_old
 /public/page-cache
 
+# Artefactos de build: se regeneran en cada build/dev/vitest (plugins de
+# vite con buildStart). ziggy.js depende del APP_URL de cada entorno —
+# commitearlo propagó la url localhost de otra maquina (bug de links).
+/resources/js/ziggy.js
+/resources/js/icon-collection*.js
+
 # ignore.log files
 **/*.log
 replace.txt
