@@ -153,7 +153,7 @@ const props = defineProps({
     },
     hint: {
         type: String,
-        default: 'Desliza para explorar · toca un elemento para seleccionarlo · doble toque para ajustar',
+        default: 'Desliza para explorar · toca un elemento para seleccionarlo · pellizca con dos dedos para hacer zoom · doble toque para ajustar',
     },
     // Lupa al pasar el ratón (solo escritorio; la usa biblioteca)
     lens: {
@@ -220,9 +220,22 @@ const mpSelected = ref(null) // { i, href, title }: elemento seleccionado en mod
 
 // Límites del zoom táctil (mode interactivo): 1 = la imagen completa ajustada
 // a pantalla (no permitimos encoger por debajo del ajuste completo), y hasta 4x.
+// Limites del zoom tactil (modo interactivo): 1 = imagen completa ajustada
+// a pantalla (no permitimos encoger por debajo del ajuste completo) y hasta 4x.
+const MP_MIN_S = 1
+const MP_MAX_S = 4
+
 const MP = {
-    s: 1, cx: 0.5, cy: 0.5, // transform actual (s=1 => imagen normal, inactivo)
+    s: 1, cx: 0.5, cy: 0.5, // transform actual (s=1 => imagen completa ajustada)
     tracking: false, pid: null,
+    // Multitactil (solo dentro del modo interactivo)
+    pointers: {},      // punteros activos: pid -> { x, y }
+    gesture: 'idle',   // 'idle' | 'single' (pan/tap, 1 dedo) | 'pinch' (2 dedos)
+    downCount: 0,      // dedos bajados en la sesion de toque actual
+    // Estado base del pinch (se captura al poner el 2 dedo)
+    pinchScale0: 1, pinchCx0: 0.5, pinchCy0: 0.5, pinchDist0: 1,
+    midFx: 0.5, midFy: 0.5, // punto de anclaje (media de los dedos) al iniciar el pinch
+    //
     sx: 0, sy: 0, lx: 0, ly: 0,
     moved: false, t0: 0,
     lastTap: 0, ltx: 0, lty: 0,
@@ -254,6 +267,10 @@ function mpEnter(hit) {
     MP.s = 1.5
     MP.cx = 0.5
     MP.cy = 0.5
+    MP.pointers = {}
+    MP.downCount = 0
+    MP.gesture = 'idle'
+    MP.tracking = false
     mpHint.value = !hit // invitación (chip + pulsos centrales): solo si entra "en frío" con el botón
     mpSelected.value = hit || null // si el toque de entrada cayó sobre un elemento, queda preseleccionado
     mpOpen.value = true
@@ -267,6 +284,10 @@ function mpClose() {
     MP.s = 1
     MP.cx = 0.5
     MP.cy = 0.5
+    MP.pointers = {}
+    MP.downCount = 0
+    MP.gesture = 'idle'
+    MP.tracking = false
     mpCenterIdx.value = []
     mpCenterTitle.value = ''
     mpSelected.value = null
@@ -413,78 +434,171 @@ function mpScheduleCenter() {
 function mpPointerDown(e) {
     if (!mpEnabled.value || e.pointerType === 'mouse') return
     if (e.target.closest && e.target.closest('[data-mp-ui]')) return
-    if (MP.tracking) return
-    MP.tracking = true
-    MP.pid = e.pointerId
-    MP.sx = MP.lx = e.clientX
-    MP.sy = MP.ly = e.clientY
-    MP.moved = false
-    MP.t0 = Date.now()
-    MP.suppressClick = false
-    if (mpOpen.value) {
-        // Dentro del modo interactivo capturamos el gesto (touch-action: none)
-        try { frameEl.value.setPointerCapture(e.pointerId) } catch (_) { /* sin captura sigue funcionando */ }
+    if (!mpOpen.value) {
+        // Imagen embebida (todavia sin pantalla completa): gesto de un dedo para abrir.
+        if (MP.tracking) return
+        MP.tracking = true
+        MP.pid = e.pointerId
+        MP.sx = MP.lx = e.clientX
+        MP.sy = MP.ly = e.clientY
+        MP.moved = false
+        MP.t0 = Date.now()
+        MP.suppressClick = false
+        return
+    }
+    // Modo interactivo: multitactil. Registra el dedo (pan de 1 dedo o pinch de 2).
+    MP.pointers[e.pointerId] = { x: e.clientX, y: e.clientY }
+    try { frameEl.value.setPointerCapture(e.pointerId) } catch (_) {}
+    MP.downCount++
+    if (MP.downCount === 1) {
+        MP.tracking = true
+        MP.pid = e.pointerId
+        MP.gesture = 'single'
+        MP.sx = MP.lx = e.clientX
+        MP.sy = MP.ly = e.clientY
+        MP.moved = false
+        MP.t0 = Date.now()
+        MP.suppressClick = false
         mpAnim.value = false
+    } else if (MP.downCount === 2) {
+        // Segundo dedo: comienza el pinch (queda anulado el doble toque).
+        MP.gesture = 'pinch'
+        MP.moved = true
+        mpHint.value = false
+        MP.suppressClick = false
+        MP.pinchScale0 = MP.s
+        MP.pinchCx0 = MP.cx
+        MP.pinchCy0 = MP.cy
+        const ids = Object.keys(MP.pointers)
+        const a = MP.pointers[ids[0]]
+        const b = MP.pointers[ids[1]]
+        const r = frameEl.value.getBoundingClientRect()
+        MP.midFx = ((a.x + b.x) / 2 - r.left) / r.width
+        MP.midFy = ((a.y + b.y) / 2 - r.top) / r.height
+        MP.pinchDist0 = Math.hypot(a.x - b.x, a.y - b.y) || 1
     }
 }
 
 function mpPointerMove(e) {
-    if (!MP.tracking || e.pointerId !== MP.pid) return
+    if (!MP.tracking) return
+    if (!mpOpen.value) {
+        // Embebido: solo distingue toque de barrido.
+        if (e.pointerId !== MP.pid) return
+        MP.lx = e.clientX
+        MP.ly = e.clientY
+        if (!MP.moved && Math.hypot(e.clientX - MP.sx, e.clientY - MP.sy) > 8) MP.moved = true
+        return
+    }
+    if (e.pointerId in MP.pointers) MP.pointers[e.pointerId] = { x: e.clientX, y: e.clientY }
+    if (MP.gesture === 'pinch' && MP.downCount >= 2) {
+        const ids = Object.keys(MP.pointers)
+        if (ids.length >= 2) {
+            const a = MP.pointers[ids[0]]
+            const b = MP.pointers[ids[1]]
+            const dist = Math.hypot(a.x - b.x, a.y - b.y) || MP.pinchDist0
+            let ns = MP.pinchScale0 * (dist / MP.pinchDist0)
+            ns = Math.max(MP_MIN_S, Math.min(MP_MAX_S, ns))
+            const r = frameEl.value.getBoundingClientRect()
+            // Sujeta el punto bajo la media de los dedos mientras se hace zoom:
+            // el punto del mapa que estaba bajo los dedos no se mueve.
+            MP.cx = MP.pinchCx0 + (MP.midFx - 0.5) * (1 / MP.pinchScale0 - 1 / ns)
+            MP.cy = MP.pinchCy0 + (MP.midFy - 0.5) * (1 / MP.pinchScale0 - 1 / ns)
+            MP.s = ns
+            MP.cx = mpClampC(MP.cx, MP.s)
+            MP.cy = mpClampC(MP.cy, MP.s)
+            mpApply()
+        }
+        return
+    }
+    // Un solo dedo: pan (o deteccion de toque si no se ha movido).
+    if (e.pointerId !== MP.pid) return
     const dx = e.clientX - MP.lx
     const dy = e.clientY - MP.ly
     MP.lx = e.clientX
     MP.ly = e.clientY
     if (!MP.moved && Math.hypot(e.clientX - MP.sx, e.clientY - MP.sy) > 8) {
         MP.moved = true
-        mpHint.value = false // primer gesto: se retira la invitacion
+        mpHint.value = false
     }
-    if (!MP.moved || !mpOpen.value) return
+    if (!MP.moved) return
     const r = frameEl.value.getBoundingClientRect()
     if (r.width > 0) MP.cx = mpClampC(MP.cx - dx / r.width / MP.s, MP.s)
     if (r.height > 0) MP.cy = mpClampC(MP.cy - dy / r.height / MP.s, MP.s)
     mpApply()
 }
 
-function mpPointerUp(e) {
-    if (!MP.tracking || (e.pointerId !== undefined && e.pointerId !== MP.pid)) return
-    MP.tracking = false
-    const dt = Date.now() - MP.t0
-    const wasTap = !MP.moved && dt < 600
-    if (!wasTap) {
-        if (mpOpen.value) mpHint.value = false
+function mpRelease(e, isCancel) {
+    if (e.pointerId in MP.pointers) delete MP.pointers[e.pointerId]
+    if (MP.downCount > 0) MP.downCount--
+    if (!mpOpen.value) {
+        if (e.pointerId !== undefined && e.pointerId !== MP.pid) return
+        MP.tracking = false
+        if (isCancel || MP.downCount > 0) return
+        const dt = Date.now() - MP.t0
+        if (MP.moved || dt >= 600) return
+        // Toque sobre la imagen embebida: abre el modo interactivo.
+        MP.suppressClick = true
+        const r = frameEl.value.getBoundingClientRect()
+        const fx = (e.clientX - r.left) / r.width
+        const fy = (e.clientY - r.top) / r.height
+        const hit = mpHitTest(fx, fy)
+        mpEnter(hit ? { i: hit.i, href: hit.href, title: hit.title } : null)
         return
     }
+    if (MP.gesture === 'pinch') {
+        // Soltar el pinch dejando un dedo -> sigue como pan, nunca como toque.
+        if (MP.downCount >= 1) {
+            MP.gesture = 'single'
+            const ids = Object.keys(MP.pointers)
+            const remain = MP.pointers[ids[0]]
+            MP.pid = Number(ids[0])
+            MP.sx = MP.lx = remain.x
+            MP.sy = MP.ly = remain.y
+            MP.moved = true
+            MP.t0 = Date.now()
+            return
+        }
+        MP.gesture = 'idle'
+        MP.tracking = false
+        return
+    }
+    if (e.pointerId !== MP.pid) return
+    const dt = Date.now() - MP.t0
+    const wasTap = !MP.moved && MP.downCount === 0 && dt < 600
+    MP.tracking = false
+    MP.gesture = 'idle'
+    if (isCancel || !wasTap) return
+    // Toque: lo gestionamos nosotros (se suprime el click sintetico).
     MP.suppressClick = true
+    mpHint.value = false
     const r = frameEl.value.getBoundingClientRect()
     const fx = (e.clientX - r.left) / r.width
     const fy = (e.clientY - r.top) / r.height
     const hit = mpHitTest(fx, fy)
-    if (mpOpen.value) {
-        mpHint.value = false
-        const now = Date.now()
-        const dbl = now - MP.lastTap < 320 && Math.hypot(e.clientX - MP.ltx, e.clientY - MP.lty) < 48
-        MP.lastTap = now
-        MP.ltx = e.clientX
-        MP.lty = e.clientY
-        if (dbl) {
-            MP.lastTap = 0
-            mpToggleZoom()
-            return
-        }
-        if (hit) {
-            mpSelected.value = { i: hit.i, href: hit.href, title: hit.title }
-        } else {
-            mpSelected.value = null
-        }
+    const now = Date.now()
+    const dbl = now - MP.lastTap < 320 && Math.hypot(e.clientX - MP.ltx, e.clientY - MP.lty) < 48
+    MP.lastTap = now
+    MP.ltx = e.clientX
+    MP.lty = e.clientY
+    if (dbl) {
+        MP.lastTap = 0
+        mpToggleZoom()
+        return
+    }
+    if (hit) {
+        mpSelected.value = { i: hit.i, href: hit.href, title: hit.title }
     } else {
-        mpEnter(hit ? { i: hit.i, href: hit.href, title: hit.title } : null)
+        mpSelected.value = null
     }
 }
 
-function mpPointerCancel() {
-    MP.tracking = false
+function mpPointerUp(e) {
+    mpRelease(e, false)
 }
 
+function mpPointerCancel(e) {
+    mpRelease(e, true)
+}
 function mpClickCapture(e) {
     // En modo interactivo los <a> hotspots nunca navegan directamente:
     // se seleccionan y se navega de forma explícita desde la barra.
