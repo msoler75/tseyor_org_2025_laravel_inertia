@@ -33,6 +33,7 @@
   label.lbl{flex:0 0 86px;font-size:12px;color:var(--muted)}
   input[type=text],textarea{width:100%;background:#0b1220;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font:12px ui-monospace,Consolas,monospace}
   input[type=number]{background:#0b1220;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 8px;font:12px ui-monospace,Consolas,monospace;width:70px}
+  input[type=range]{width:100%;accent-color:var(--accent);background:transparent}
   select{background:#0b1220;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font:12px system-ui;width:100%}
   input[type=text]:focus,textarea:focus,input[type=number]:focus,select:focus{outline:1px solid var(--accent2)}
   textarea{resize:vertical;min-height:58px}
@@ -162,6 +163,22 @@
     </section>
 
     <section class="card">
+      <h2>Curva del punto seleccionado <span id="curveVtx" class="muted" style="font-weight:400"></span></h2>
+      <div id="curveEmpty" class="muted" style="margin:0 06px">Clic sin arrastrar sobre un vértice de un área cerrada para seleccionarlo.</div>
+      <div id="curveControls" class="hidden">
+        <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="curveOn"/> Este punto tiene curva (tecla <kbd>C</kbd>)</label>
+        <div class="row">
+          <label class="lbl" for="curveT">Intensidad</label>
+          <input type="range" id="curveT" min="5" max="60" value="35" style="flex:1"/>
+        </div>
+        <div class="btnrow">
+          <button id="curveReset">Restablecer control</button>
+        </div>
+        <p class="muted" style="margin:8px 0 0">El punto <b style="color:#fb923c">naranja</b> es el control hacia el punto <b>anterior</b> y el <b style="color:#fbbf24">&aacute;mbar</b> hacia el <b>siguiente</b>: arr&aacute;stralos para moldear cada lado por separado. La intensidad recoloca ambos sobre el bisector interior.</p>
+      </div>
+    </section>
+
+    <section class="card">
       <details>
         <summary>Importar / reemplazar coordenadas</summary>
       <p class="muted" style="margin:0 0 6px">Formato: una l&iacute;nea por &aacute;rea, <code>{ href: '...', title: '...', points: 'x,y x,y ...' }</code>. Se importa solo al abrir (la primera vez) o cuando cambias de mapa y el nuevo est&aacute; vac&iacute;o. Para a&ntilde;adir &aacute;reas de otro mapa, pega aqu&iacute; sus coordenadas y pulsa Importar:</p>
@@ -200,6 +217,8 @@
           <li><b>Clic</b> sobre la imagen: a&ntilde;ade un v&eacute;rtice.</li>
           <li><b>Clic en el primer v&eacute;rtice</b> (c&iacute;rculo blanco con borde amarillo), <b>doble clic</b>, <kbd>Enter</kbd> o el bot&oacute;n <b>Cerrar</b>: cierra el pol&iacute;gono.</li>
           <li><b>Arrastrar un v&eacute;rtice</b>: moverlo para afinar. <b>Clic derecho</b> sobre un v&eacute;rtice: eliminarlo.</li>
+          <li><b>Clic (sin arrastrar) sobre un v&eacute;rtice</b>: lo selecciona (anillo amarillo) y activa el panel <b>Curva del punto</b>.</li>
+          <li>Con el punto seleccionado: <b>tecla C</b> o el <em>checkbox</em> del panel activa su <b>curva</b> — dobla <b>los dos lados</b> de la esquina, cada uno con su propio control: <b>naranja</b> (lado del punto anterior) y <b>&aacute;mbar</b> (lado del siguiente), arrastrables por separado. El <em>slider</em> ajusta la intensidad de ambos. Las &aacute;reas con curva se exportan con <code>x,y~ax,ay,bx,by</code> y <code>MapaInteractivo</code> las dibuja como paths.</li>
           <li><b>Arrastrar el fondo</b> (o <kbd>Espacio</kbd>+arrastrar, o bot&oacute;n central): desplazar la vista.</li>
           <li><b>Rueda del rat&oacute;n</b>: zoom hacia el cursor.</li>
           <li><kbd>Ctrl</kbd>+<kbd>Z</kbd>: deshacer &uacute;ltimo punto. <kbd>Esc</kbd>: cancelar el pol&iacute;gono en curso.</li>
@@ -286,6 +305,8 @@ const state = {
   zoom: 1, panX: 0, panY: 0,
   polygons: [],        // {id,color,href,title,points:[[vx,vy]...],closed}
   selectedId: null,
+  selVertex: null,     // {pid,idx} vértice seleccionado (edición de curva)
+  curveT: 0.35,        // intensidad de curva por defecto (0.05..0.60)
   mouse: null,         // {x,y} en px de imagen
   decimals: false,
   spaceDown: false,
@@ -302,7 +323,88 @@ function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
 function fmt(n){ return state.decimals ? (Math.round(n*10)/10).toString() : String(Math.round(n)); }
 function pxToVb(px,py){ return [px/state.W*state.viewW, py/state.H*state.viewH]; }
 function vbToPx(vx,vy){ return [vx/state.viewW*state.W, vy/state.viewH*state.H]; }
-function pointsStr(p){ return p.points.map(pt => fmt(pt[0])+','+fmt(pt[1])).join(' '); }
+function pointsStr(p){ return p.points.map(pointStr).join(' '); }
+function pointStr(pt){
+  const base = fmt(pt[0]) + ',' + fmt(pt[1]);
+  // vértice con curva: x,y~ax,ay,bx,by (cin, cout) — formato compartido con MapaInteractivo
+  if (pt.length >= 6) return base + '~' + fmt(pt[2]) + ',' + fmt(pt[3]) + ',' + fmt(pt[4]) + ',' + fmt(pt[5]);
+  if (pt.length > 2) return base + '~' + fmt(pt[2]) + ',' + fmt(pt[3]); // legado defensivo
+  return base;
+}
+
+/* ---- curvas (espejo de resources/js/mapPolygons.js — la herramienta es
+   standalone y no puede importar módulos del proyecto) ---- */
+function parsePoints(str){
+  return String(str || '').trim().split(/\s+/).filter(Boolean).map(tok => {
+    const [head, ctrl] = tok.split('~');
+    const [x, y] = head.split(',');
+    const pt = [Number(x), Number(y)];
+    if (ctrl){
+      const nums = ctrl.split(',').map(Number);
+      if (nums.length >= 4 && nums.every(n => Number.isFinite(n))){
+        pt.push(nums[0], nums[1], nums[2], nums[3]);
+      } else if (nums.length >= 2 && Number.isFinite(nums[0]) && Number.isFinite(nums[1])){
+        // legado de una sola pareja: mismo control en los dos lados
+        pt.push(nums[0], nums[1], nums[0], nums[1]);
+      }
+    }
+    return pt;
+  });
+}
+function hasCurve(p){
+  return p.points.some(pt => pt.length > 2);
+}
+function segmentControls(pts, i){
+  const a = pts[i], b = pts[(i + 1) % pts.length];
+  const out = p => (p.length >= 6 ? [p[4], p[5]] : p.length > 2 ? [p[2], p[3]] : [p[0], p[1]]);
+  const inn = p => (p.length >= 6 ? [p[2], p[3]] : p.length > 2 ? [p[2], p[3]] : [p[0], p[1]]);
+  return [out(a), inn(b)];
+}
+function polyPathD(p){
+  const pts = p.points, n = pts.length;
+  if (!n) return '';
+  const f = v => Math.round(v * 100) / 100;
+  let d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+  const segs = p.closed ? n : n - 1;
+  for (let i = 0; i < segs; i++){
+    const j = (i + 1) % n;
+    const a = pts[i], b = pts[j];
+    if (a.length > 2 || b.length > 2){
+      const [A, B] = segmentControls(pts, i);
+      d += 'C' + f(A[0]) + ' ' + f(A[1]) + ' ' + f(B[0]) + ' ' + f(B[1]) + ' ' + f(b[0]) + ' ' + f(b[1]);
+    } else d += 'L' + f(b[0]) + ' ' + f(b[1]);
+  }
+  if (p.closed) d += 'Z';
+  return d;
+}
+/* Controles por defecto [cin, cout]: cada lado avanza hacia su vecino
+   (media arista · t) con empuje al bisector interior (0.35 · arista · t)
+   — dobla AMBOS segmentos adyacentes, no solo el saliente. */
+function defaultControls(pts, i, t){
+  const n = pts.length;
+  if (n < 3) return null;
+  const prev = pts[(i - 1 + n) % n], cur = pts[i], next = pts[(i + 1) % n];
+  let area = 0;
+  for (let k = 0; k < n; k++){
+    const a = pts[k], b = pts[(k + 1) % n];
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  const sign = area >= 0 ? 1 : -1;
+  const u = [cur[0] - prev[0], cur[1] - prev[1]];
+  const v = [next[0] - cur[0], next[1] - cur[1]];
+  const lu = Math.hypot(u[0], u[1]) || 1, lv = Math.hypot(v[0], v[1]) || 1;
+  const nu = [(-u[1] / lu) * sign, (u[0] / lu) * sign];
+  const nv = [(-v[1] / lv) * sign, (v[0] / lv) * sign];
+  let bx = nu[0] + nv[0], by = nu[1] + nv[1];
+  const lb = Math.hypot(bx, by) || 1;
+  bx /= lb; by /= lb;
+  const s = Math.max(0, Math.min(t, 0.9));
+  const cout = [cur[0] + v[0] * s * 0.5 + bx * s * lv * 0.35,
+                cur[1] + v[1] * s * 0.5 + by * s * lv * 0.35];
+  const cin  = [cur[0] - u[0] * s * 0.5 + bx * s * lu * 0.35,
+                cur[1] - u[1] * s * 0.5 + by * s * lu * 0.35];
+  return [cin, cout];
+}
 function activePolygon(){ return state.polygons.find(p => !p.closed) || null; }
 function byId(id){ return state.polygons.find(p => p.id === id); }
 function slug(s){ return String(s || 'mapa').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
@@ -333,6 +435,7 @@ function snapshot(){
     mapName: state.mapName, imgUrl: state.imgUrl,
     viewW: state.viewW, viewH: state.viewH,
     decimals: state.decimals, showAllHandles: state.showAllHandles,
+    curveT: state.curveT,
     polygons: state.polygons.filter(p=>p.closed), nextId
   };
 }
@@ -357,11 +460,18 @@ function loadSaved(){
   if (!d) return;
   state.decimals = !!d.decimals;
   state.showAllHandles = !!d.showAllHandles;
+  if (d.curveT) state.curveT = d.curveT;
   if (d.imgUrl) state.imgUrl = d.imgUrl;
   if (d.viewW) state.viewW = d.viewW;
   if (d.viewH) state.viewH = d.viewH;
   if (d.mapName) state.mapName = d.mapName;
-  if (Array.isArray(d.polygons)) state.polygons = d.polygons;
+  if (Array.isArray(d.polygons)){
+    state.polygons = d.polygons;
+    // migración: control único legado (~cx,cy →4 números) → dos lados
+    state.polygons.forEach(p => (p.points || []).forEach((pt, idx) => {
+      if (pt.length === 4) p.points[idx] = [pt[0], pt[1], pt[2], pt[3], pt[2], pt[3]];
+    }));
+  }
   if (d.nextId) nextId = d.nextId;
 }
 
@@ -517,13 +627,19 @@ function render(){
     if (p.hidden) continue;
     const ptsAttr = p.points.map(pt => pt[0] + ',' + pt[1]).join(' ');
     if (p.closed){
-      const el = S('polygon', {
-        points: ptsAttr, fill: p.color, 'fill-opacity': 0.16,
+      const attrs = {
+        fill: p.color, 'fill-opacity': 0.16,
         stroke: p.color, 'stroke-width': (sel && sel.id === p.id) ? 3 : 2,
         'vector-effect': 'non-scaling-stroke', 'data-pid': p.id, style: 'cursor:pointer'
-      });
-      if (sel && sel.id === p.id) el.setAttribute('stroke-dasharray', toVb(10) + ' ' + toVb(5));
-      overlay.appendChild(el);
+      };
+      if (sel && sel.id === p.id) attrs['stroke-dasharray'] = toVb(10) + ' ' + toVb(5);
+      if (hasCurve(p)){
+        // con curvas el polígono se dibuja como path (cúbicas C); sin curvas
+        // se mantiene <polygon> (el hit-test del clic lo espera así)
+        overlay.appendChild(S('path', Object.assign({ d: polyPathD(p) }, attrs)));
+      } else {
+        overlay.appendChild(S('polygon', Object.assign({ points: ptsAttr }, attrs)));
+      }
     } else if (p.points.length){
       overlay.appendChild(S('polyline', {
         points: ptsAttr, fill: 'none', stroke: p.color, 'stroke-width': 2,
@@ -551,15 +667,34 @@ function render(){
     if (!show) continue;
     p.points.forEach((pt, i) => {
       const first = i === 0 && !p.closed; // el primero del polígono abierto invita a cerrar
+      const isSel = state.selVertex && state.selVertex.pid === p.id && state.selVertex.idx === i;
       const g = S('g', { 'data-vid': p.id + ':' + i, style: 'cursor:grab' });
       g.appendChild(S('circle', { cx: pt[0], cy: pt[1], r: toVb(10), fill: 'rgba(0,0,0,0)' })); // zona de golpe
       g.appendChild(S('circle', {
-        cx: pt[0], cy: pt[1], r: toVb(2), // 2 px de radio = 4 px de diámetro en pantalla
+        cx: pt[0], cy: pt[1], r: toVb(2), //2 px de radio =4 px de diámetro en pantalla
         fill: first ? '#ffffff' : p.color,
         stroke: first ? '#facc15' : '#0b1220',
         'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke'
       }));
+      if (isSel){
+        g.appendChild(S('circle', { cx: pt[0], cy: pt[1], r: toVb(3.5), fill: 'none',
+          stroke: '#facc15', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke',
+          'pointer-events': 'none' }));
+      }
       overlay.appendChild(g);
+      if (pt.length > 2){
+        // dos controles: naranja = lado del punto anterior, ámbar = lado del siguiente
+        const sides = pt.length >= 6
+          ? [[pt[2], pt[3], '#fb923c'], [pt[4], pt[5], '#fbbf24']]
+          : [[pt[2], pt[3], '#fbbf24']]; // legado defensivo
+        sides.forEach((sd, si) => {
+          const gc = S('g', { 'data-cid': p.id + ':' + i + ':' + si, style: 'cursor:grab' });
+          gc.appendChild(S('circle', { cx: sd[0], cy: sd[1], r: toVb(10), fill: 'rgba(0,0,0,0)' }));
+          gc.appendChild(S('circle', { cx: sd[0], cy: sd[1], r: toVb(2), fill: sd[2],
+            stroke: '#0b1220', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' }));
+          overlay.appendChild(gc);
+        });
+      }
     });
   }
 }
@@ -601,6 +736,72 @@ function undoPoint(){
   render(); renderList(); updateOutputs(); save();
 }
 
+/* ---------------- curvas por vértice ---------------- */
+function selectedVertex(){
+  if (!state.selVertex) return null;
+  const p = byId(state.selVertex.pid);
+  if (!p || !p.closed) return null;
+  const i = state.selVertex.idx;
+  const pt = p.points[i];
+  if (!pt) return null;
+  return { p, i, pt };
+}
+function toggleVertexCurve(){
+  const sv = selectedVertex();
+  if (!sv){ toast('Clic sin arrastrar sobre un vértice de un área cerrada para seleccionarlo'); return; }
+  const { p, i, pt } = sv;
+  if (pt.length > 2){
+    p.points[i] = [pt[0], pt[1]];
+    toast('Curva eliminada del punto');
+  } else {
+    const cc = defaultControls(p.points, i, state.curveT);
+    if (!cc) return;
+    const [cin, cout] = cc;
+    p.points[i] = [pt[0], pt[1], cin[0], cin[1], cout[0], cout[1]];
+    toast('Curva en los dos lados — naranja hacia el punto anterior, ámbar hacia el siguiente (tecla C la quita)');
+  }
+  render(); renderList(); updateOutputs(); save(); updateCurvePanel();
+}
+function setVertexCurveT(t){
+  const sv = selectedVertex();
+  if (!sv || sv.pt.length <= 2) return;
+  state.curveT = t;
+  const cc = defaultControls(sv.p.points, sv.i, t);
+  if (cc){
+    sv.p.points[sv.i] = [sv.pt[0], sv.pt[1], cc[0][0], cc[0][1], cc[1][0], cc[1][1]];
+    render(); updateOutputs(); save();
+  }
+}
+function updateCurvePanel(){
+  const sv = selectedVertex();
+  const empty = $('#curveEmpty'), ctrls = $('#curveControls');
+  if (!empty || !ctrls) return;
+  if (!sv){
+    empty.classList.remove('hidden'); ctrls.classList.add('hidden');
+    $('#curveVtx').textContent = '';
+    return;
+  }
+  empty.classList.add('hidden'); ctrls.classList.remove('hidden');
+  $('#curveVtx').textContent = '· ' + (sv.p.title || ('Área ' + (state.polygons.indexOf(sv.p)+1))) +
+                              ' · punto ' + (sv.i + 1) + '/' + sv.p.points.length;
+  const curved = sv.pt.length > 2;
+  $('#curveOn').checked = curved;
+  $('#curveT').disabled = !curved;
+  $('#curveReset').disabled = !curved;
+  if (curved && sv.pt.length >= 6){
+    // derivar la intensidad media desde los dos controles
+    const n = sv.p.points.length;
+    const prev = sv.p.points[(sv.i - 1 + n) % n], next = sv.p.points[(sv.i + 1) % n];
+    const lu = Math.hypot(sv.pt[0] - prev[0], sv.pt[1] - prev[1]) || 1;
+    const lv = Math.hypot(next[0] - sv.pt[0], next[1] - sv.pt[1]) || 1;
+    const dIn = Math.hypot(sv.pt[2] - sv.pt[0], sv.pt[3] - sv.pt[1]);
+    const dOut = Math.hypot(sv.pt[4] - sv.pt[0], sv.pt[5] - sv.pt[1]);
+    const t = clamp(((dIn + dOut) / 2) / Math.min(lu, lv), 0.05, 0.6);
+    $('#curveT').value = Math.round(t * 100);
+    state.curveT = t;
+  }
+}
+
 /* ---------------- interacción con el ratón ---------------- */
 let gesture = null; // {type:'pan'} | {type:'maybe',...} | {type:'vertex',pid,idx}
 
@@ -618,9 +819,10 @@ viewport.addEventListener('pointerdown', e => {
     if (p){
       if (p.points.length > 3){
         p.points.splice(idx, 1);
+        if (state.selVertex && state.selVertex.pid === p.id) state.selVertex = null;
         render(); renderList(); updateOutputs(); save();
         toast('Vértice eliminado');
-      } else toast('Un área necesita al menos 3 puntos');
+      } else toast('Un área necesita al menos3 puntos');
     }
     return;
   }
@@ -633,11 +835,21 @@ viewport.addEventListener('pointerdown', e => {
   }
   if (e.button !== 0) return;
 
+  // arrastrar un control de curva (naranja = anterior, ámbar = siguiente)
+  const cEl = (t && t.closest) ? t.closest('[data-cid]') : null;
+  if (cEl){
+    const cp = cEl.dataset.cid.split(':');
+    state.selectedId = +cp[0];
+    gesture = { type: 'ctrl', pid: +cp[0], idx: +cp[1], side: cp.length > 2 ? +cp[2] : 0 };
+    render(); renderList();
+    return;
+  }
+
   // arrastrar un vértice
   if (vid !== undefined){
     const parts = vid.split(':'); const pid = +parts[0], idx = +parts[1];
     state.selectedId = pid;
-    gesture = { type: 'vertex', pid, idx };
+    gesture = { type: 'vertex', pid, idx, sx: e.clientX, sy: e.clientY, moved: 0 };
     render(); renderList();
     return;
   }
@@ -655,11 +867,29 @@ viewport.addEventListener('pointermove', e => {
     if (act && act.points.length && state.W) render(); // línea de previsualización del polígono en curso
     return;
   }
+  if (gesture.type === 'ctrl'){
+    const p = byId(gesture.pid);
+    const pt = p && p.points[gesture.idx];
+    if (p && state.W && pt && pt.length > 2 && (gesture.side === 0 || pt.length >= 6)){
+      const v = evtToVb(e);
+      const base = 2 + (gesture.side || 0) * 2;
+      pt[base] = clamp(v[0], 0, state.viewW);
+      pt[base + 1] = clamp(v[1], 0, state.viewH);
+      render(); updateOutputs(); save();
+    }
+    return;
+  }
   if (gesture.type === 'vertex'){
     const p = byId(gesture.pid);
     if (p && state.W){
+      gesture.moved = Math.max(gesture.moved || 0,
+        Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy));
       const v = evtToVb(e);
-      p.points[gesture.idx] = [clamp(v[0], 0, state.viewW), clamp(v[1], 0, state.viewH)];
+      const old = p.points[gesture.idx];
+      // al arrastrar se conservan los controles de curva si el vértice los tiene
+      p.points[gesture.idx] = old.length > 2
+        ? [clamp(v[0], 0, state.viewW), clamp(v[1], 0, state.viewH), ...old.slice(2)]
+        : [clamp(v[0], 0, state.viewW), clamp(v[1], 0, state.viewH)];
       render(); updateOutputs(); save();
     }
     return;
@@ -675,8 +905,16 @@ viewport.addEventListener('pointermove', e => {
 
 function endGesture(e){
   if (!gesture) return;
-  if (gesture.type === 'vertex'){
+  if (gesture.type === 'ctrl'){
     save(); renderList(); updateOutputs();
+  } else if (gesture.type === 'vertex'){
+    if ((gesture.moved || 0) < 4){
+      // clic sin arrastrar → seleccionar el vértice (edición de curva)
+      state.selVertex = { pid: gesture.pid, idx: gesture.idx };
+      render(); renderList();
+    } else {
+      save(); renderList(); updateOutputs();
+    }
   } else if (gesture.type === 'maybe' && !gesture.panning){
     handleClick(gesture.imgX, gesture.imgY, gesture.target, e);
   }
@@ -696,6 +934,7 @@ viewport.addEventListener('dblclick', () => {
 
 function handleClick(ix, iy, target, e){
   if (!state.W) return;
+  state.selVertex = null;
   const act = activePolygon();
   const hitPolygon = target && target.dataset && target.dataset.pid !== undefined &&
                      target.tagName && target.tagName.toLowerCase() === 'polygon';
@@ -752,8 +991,9 @@ window.addEventListener('keydown', e => {
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
   if (e.code === 'Space'){ state.spaceDown = true; viewport.style.cursor = 'grab'; e.preventDefault(); return; }
   if (e.key === 'Enter') closeActive();
-  else if (e.key === 'Escape') cancelActive();
+  else if (e.key === 'Escape'){ state.selVertex = null; cancelActive(); render(); renderList(); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); undoPoint(); }
+  else if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey){ toggleVertexCurve(); }
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'Space'){ state.spaceDown = false; viewport.style.cursor = 'crosshair'; }
@@ -797,7 +1037,7 @@ function renderList(){
     const head = document.createElement('div'); head.className = 'head';
     head.innerHTML = '<span class="dot" style="background:' + p.color + '"></span>' +
                      '<span class="name">' + esc(p.title || ('Área ' + (i+1))) + '</span>' +
-                     '<span class="tag">' + (p.closed ? p.points.length + ' pts' : 'en curso') + '</span>' +
+                     '<span class="tag">' + (p.closed ? p.points.length + ' pts' : 'en curso') + (hasCurve(p) ? ' · curva' : '') + '</span>' +
                      '<span class="spacer" style="flex:1"></span>';
     const bEye = document.createElement('button'); bEye.textContent = p.hidden ? '○' : '●';
     bEye.title = 'Mostrar / ocultar en el lienzo';
@@ -844,6 +1084,9 @@ function renderList(){
   // info en la barra de estado
   const sel = byId(state.selectedId);
   $('#selInfo').textContent = sel ? ('✎ ' + (sel.title || sel.href || ('Área ' + (state.polygons.indexOf(sel)+1)))) : '';
+
+  // panel de curva del punto seleccionado
+  updateCurvePanel();
 }
 
 /* ---------------- importar ---------------- */
@@ -851,8 +1094,14 @@ function importText(silent){
   const txt = $('#importText').value;
   let added = 0;
   txt.split('\n').forEach(line => {
-    const pairs = [...line.matchAll(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/g)]
-                  .map(m => [parseFloat(m[1]), parseFloat(m[2])]);
+    const pairs = [...line.matchAll(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)(?:\s*~\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)(?:,\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?))?)?/g)]
+                  .map(m => {
+                    const x = parseFloat(m[1]), y = parseFloat(m[2]);
+                    if (m[4] === undefined || m[4] === '') return [x, y];
+                    const ax = parseFloat(m[3]), ay = parseFloat(m[4]);
+                    if (m[6] === undefined || m[6] === '') return [x, y, ax, ay, ax, ay]; // legado: duplica
+                    return [x, y, ax, ay, parseFloat(m[5]), parseFloat(m[6])];
+                  });
     if (pairs.length < 3) return;
     const hm = line.match(/href\s*:\s*['"]([^'"]*)['"]/);
     const tm = line.match(/title\s*:\s*['"]([^'"]*)['"]/);
@@ -963,6 +1212,12 @@ $('#btnZoomOut').onclick = () => zoomCenter(1/1.25);
 $('#btnZoom100').onclick = zoom100;
 $('#decimals').addEventListener('change', e => { state.decimals = e.target.checked; updateOutputs(); save(); });
 $('#allHandles').addEventListener('change', e => { state.showAllHandles = e.target.checked; render(); save(); });
+$('#curveOn').addEventListener('change', () => toggleVertexCurve());
+$('#curveT').addEventListener('input', e => setVertexCurveT(Number(e.target.value) / 100));
+$('#curveReset').addEventListener('click', () => {
+  setVertexCurveT(state.curveT);
+  toast('Control restablecido sobre el bisector');
+});
 
 /* ---------------- init ---------------- */
 loadSaved();
@@ -972,6 +1227,7 @@ if (!state.polygons.length && PRESETS[state.preset] && PRESETS[state.preset].pre
 }
 $('#decimals').checked = state.decimals;
 $('#allHandles').checked = state.showAllHandles;
+$('#curveT').value = Math.round(state.curveT * 100);
 $('#mapName').value = state.mapName;
 $('#imgUrl').value = state.imgUrl;
 $('#viewW').value = state.viewW;

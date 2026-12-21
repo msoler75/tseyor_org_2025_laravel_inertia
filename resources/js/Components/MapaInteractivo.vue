@@ -31,9 +31,12 @@
                     role="img" :aria-label="svgLabel">
                     <a v-for="(h, i) in mapa" :key="i" :href="h.href" :title="h.title"
                         @click.prevent="irA(h.href)">
-                        <polygon class="hotspot"
+                        <polygon v-if="!mpHasCurve(h)" class="hotspot"
                             :class="{ 'hotspot-center': mpOpen && mpHint && !mpDesktop && mpCenterIdx.includes(i), 'hotspot-selected': mpOpen && mpSelected && mpSelected.i === i }"
                             :points="h.points" />
+                        <path v-else class="hotspot"
+                            :class="{ 'hotspot-center': mpOpen && mpHint && !mpDesktop && mpCenterIdx.includes(i), 'hotspot-selected': mpOpen && mpSelected && mpSelected.i === i }"
+                            :d="mpPathD(h)" />
                     </a>
                 </svg>
             </div>
@@ -99,6 +102,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { router } from '@inertiajs/vue3'
 import { Maximize2, X, ArrowRight } from 'lucide-vue-next'
+import { parsePoints, hasCurve, pathD } from '@/mapPolygons'
 
 const props = defineProps({
     // Imagen del mapa (p. ej. /almacen/medios/portada/Biblioteca_Tseyor_2027.jpg)
@@ -399,10 +403,16 @@ function mpFrameToVb(fx, fy) {
 }
 
 function mpPoly(h) {
-    return h.points.trim().split(/\s+/).map((tok) => {
-        const [x, y] = tok.split(',')
-        return [Number(x), Number(y)]
-    })
+    // parsePoints ignora el sufijo ~cx,cy de los vértices con curva
+    return parsePoints(h.points)
+}
+
+function mpHasCurve(h) {
+    return hasCurve(h.points)
+}
+
+function mpPathD(h) {
+    return pathD(parsePoints(h.points), true)
 }
 
 function mpPtInPoly(x, y, poly) {
