@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Herramienta · Mapa de biblioteca (Portada)</title>
+<title>Herramienta · Mapas de imagen interactivos (MapaInteractivo)</title>
 <style>
   :root{
     --bg:#0b1220; --panel:#0f172a; --panel2:#111c33; --line:#1e293b;
@@ -30,8 +30,11 @@
   section.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
   section.card h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
   .row{display:flex;gap:8px;align-items:center}
+  label.lbl{flex:0 0 86px;font-size:12px;color:var(--muted)}
   input[type=text],textarea{width:100%;background:#0b1220;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font:12px ui-monospace,Consolas,monospace}
-  input[type=text]:focus,textarea:focus{outline:1px solid var(--accent2)}
+  input[type=number]{background:#0b1220;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 8px;font:12px ui-monospace,Consolas,monospace;width:70px}
+  select{background:#0b1220;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font:12px system-ui;width:100%}
+  input[type=text]:focus,textarea:focus,input[type=number]:focus,select:focus{outline:1px solid var(--accent2)}
   textarea{resize:vertical;min-height:58px}
   button{background:#1e293b;color:var(--txt);border:1px solid #334155;border-radius:8px;padding:6px 10px;font:12px/1.2 system-ui;cursor:pointer}
   button:hover{background:#273549;border-color:#475569}
@@ -66,23 +69,26 @@
   .hidden{display:none!important}
   .muted{color:var(--muted);font-size:12px}
   code{color:#7dd3fc}
+  code.inline{background:#0b1220;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
   @media (max-width:900px){main{flex-direction:column}aside{width:auto;border-left:none;border-top:1px solid var(--line)}#viewportWrap{min-height:55vh}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🎯 Herramienta de mapa de imagen
-    <small>Dibuja áreas sobre la portada y copia las coordenadas para <b>mapaBiblioteca</b> (viewBox 1000 × 750, igual que Portada.vue)</small>
+  <h1>&#9998; Herramienta de mapas de imagen
+    <small>Dibuja &aacute;reas sobre cualquier imagen y copia el array para <b>MapaInteractivo</b> (Portada.vue u otra p&aacute;gina). Un mapa = una variable + una imagen + un viewBox.</small>
   </h1>
   <div class="spacer"></div>
   <div class="row" style="gap:6px">
-    <button id="btnZoomOut" title="Alejar">−</button>
+    <button id="btnZoomOut" title="Alejar">-</button>
     <span class="badge" id="zoomLabel">100%</span>
-    <button id="btnZoomIn" title="Acercar">＋</button>
-    <button id="btnZoom100" title="Tamaño real">100%</button>
+    <button id="btnZoomIn" title="Acercar">+</button>
+    <button id="btnZoom100" title="Tama&ntilde;o real">100%</button>
     <button id="btnFit" title="Ajustar al encuadre">Ajustar</button>
   </div>
-  <span class="badge" id="imgInfo">imagen: —</span>
+  <span class="badge" id="imgInfo">imagen: -</span>
+  <span class="badge" id="viewInfo">viewBox: -</span>
+  <span class="badge" id="mapInfo">mapa: -</span>
 </header>
 
 <main>
@@ -90,49 +96,65 @@
     <div id="viewport">
       <div id="stage">
         <div id="imagewrap">
-          <img id="img" alt="Portada" draggable="false"/>
+          <img id="img" alt="Imagen del mapa" draggable="false"/>
           <svg id="overlay" viewBox="0 0 1000 750" preserveAspectRatio="none"></svg>
         </div>
       </div>
     </div>
     <div id="statusbar">
-      <span id="coords">px: — · mapa: —</span>
+      <span id="coords">px: - &middot; mapa: -</span>
       <span id="selInfo"></span>
       <span style="flex:1"></span>
-      <span id="polyCount">Áreas: 0</span>
+      <span id="polyCount">&Aacute;reas: 0</span>
     </div>
   </div>
 
   <aside>
     <section class="card">
-      <details>
-        <summary>Imagen (URL · archivo)</summary>
-        <div class="row">
-          <input type="text" id="imgUrl" value="/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg"/>
-          <button id="btnLoad" class="primary" style="flex:0 0 auto">Cargar</button>
-        </div>
-      <div class="btnrow">
-        <button id="btnFile">Cargar archivo…</button>
+      <h2>0 &middot; Mapa (secci&oacute;n)</h2>
+      <div class="row" style="margin-bottom:6px">
+        <select id="preset" title="Secciones ya existentes en la app">
+          <option value="biblioteca" selected>Biblioteca &mdash; mapaBiblioteca (Portada)</option>
+          <option value="guias">Gu&iacute;as Estelares &mdash; mapaGuias (Portada)</option>
+          <option value=""> &mdash; Personalizado (otra imagen / secci&oacute;n) &mdash;</option>
+        </select>
+      </div>
+      <div class="row" style="margin-bottom:6px">
+        <label class="lbl" for="mapName">variable</label>
+        <input type="text" id="mapName" value="mapaBiblioteca" spellcheck="false" placeholder="p. ej. mapaComunidad"/>
+      </div>
+      <div class="row" style="margin-bottom:6px">
+        <label class="lbl" for="imgUrl">imagen</label>
+        <input type="text" id="imgUrl" placeholder="/almacen/medios/... o URL completa"/>
+      </div>
+      <div class="btnrow" style="margin-top:0">
+        <button id="btnLoad" class="primary">Cargar imagen</button>
+        <button id="btnFile">Cargar archivo&hellip;</button>
       </div>
       <input type="file" id="fileInput" accept="image/*" class="hidden"/>
-      <p class="muted" style="margin:8px 0 0">Consejo: también puedes <b>pegar</b> una imagen del portapapeles (<kbd>Ctrl</kbd>+<kbd>V</kbd>) o <b>arrastrar</b> un JPG sobre la zona de dibujo. Si la URL /almacen no carga, usa la URL completa de tu servidor (p. ej. <code>http://localhost:8000/almacen/...</code>) o el botón "Cargar archivo".</p>
-      </details>
+      <div class="row" style="margin-top:6px">
+        <label class="lbl" for="viewW">viewBox</label>
+        <input type="number" id="viewW" min="1" step="1" value="1000"/> &times;
+        <input type="number" id="viewH" min="1" step="1" value="750"/>
+        <button id="btnFitVb" title="Ancho 1000 y altura seg&uacute;n la relaci&oacute;n de la imagen">Ajustar al 1000</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0">Consejo: tambi&eacute;n puedes <b>pegar</b> una imagen del portapapeles (<kbd>Ctrl</kbd>+<kbd>V</kbd>) o <b>arrastrar</b> un JPG sobre la zona de dibujo. Si la URL /almacen no carga, usa la URL completa de tu servidor (p. ej. <code>http://localhost:8000/almacen/...</code>) o el bot&oacute;n "Cargar archivo". El <b>viewBox</b> es el espacio de coordenadas del mapa: debe coincidir con los <code>:view-w</code> / <code>:view-h</code> que le pasar&aacute;s a <code>MapaInteractivo</code>. "Ajustar al 1000" fija el ancho a 1000 y calcula la altura proporcional (la app suele usar 1000 de ancho).</p>
     </section>
 
     <section class="card">
-      <h2>1 · Polígono en curso</h2>
+      <h2>1 &middot; Pol&iacute;gono en curso</h2>
       <div class="btnrow" style="margin-top:0">
-        <button id="btnClose" class="primary">Cerrar polígono</button>
+        <button id="btnClose" class="primary">Cerrar pol&iacute;gono</button>
         <button id="btnUndo">Deshacer punto</button>
         <button id="btnCancel">Cancelar</button>
       </div>
-      <p class="muted" style="margin:8px 0 4px">Coordenadas en directo (escala 1000×750):</p>
+      <p class="muted" style="margin:8px 0 4px">Coordenadas en directo (escala <span id="vbScaleLabel">1000&times;750</span>):</p>
       <pre id="activePoints">(haz clic sobre la imagen para empezar)</pre>
     </section>
 
     <section class="card">
-      <h2>2 · Áreas del mapa</h2>
-      <p class="muted" style="margin:0 0 8px">Pulsa un área de la imagen (o su fila) para editarla: el panel la resalta y hace scroll hasta ella.</p>
+      <h2>2 &middot; &Aacute;reas del mapa</h2>
+      <p class="muted" style="margin:0 0 8px">Pulsa un &aacute;rea de la imagen (o su fila) para editarla: el panel la resalta y hace scroll hasta ella.</p>
       <div id="polyList"></div>
       <div class="btnrow">
         <button id="btnNew" class="danger">Nuevo mapa (borrar todo)</button>
@@ -142,63 +164,51 @@
     <section class="card">
       <details>
         <summary>Importar / reemplazar coordenadas</summary>
-      <p class="muted" style="margin:0 0 6px">El <code>textarea</code> viene precargado con el array <code>mapaBiblioteca</code> actual de Portada.vue y se importa solo al abrir (la primera vez). Para añadir otras áreas, pega aquí sus coordenadas y pulsa Importar:</p>
-      <textarea id="importText" rows="8">{ href: '/filosofia', title: 'Cuadro de las montañas', points: '116,13 263,31 263,198 116,208' },
-{ href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '282,25 616,36 616,222 285,230' },
-{ href: '/quienes-somos', title: 'Tseyor: Unidad, Armonía, Sabiduría, Amor, Servicio', points: '767,0 854,0 850,240 767,245' },
-{ href: '/audios', title: 'Audios y meditaciones', points: '384,264 416,214 483,197 553,205 591,246 588,303 552,324 470,315 415,317 400,294' },
-{ href: '/libros/cafe-trascendental', title: 'Un café con Tseyor', points: '877,374 960,374 962,395 991,397 985,461 954,469 945,485 883,485' },
-{ href: '/libros/atlantes-en-un-parentesis', title: 'Atlantes en un paréntesis', points: '18,266 56,257 98,274 99,482 54,491 25,472' },
-{ href: '/libros/autodescubrimiento', title: 'Autodescubrimiento', points: '65,256 105,252 140,272 142,480 99,485 98,274' },
-{ href: '/libros/adn-y-cromosomas', title: 'ADN y Consciencia', points: '113,252 156,250 189,270 190,475 142,480 140,272' },
-{ href: '/libros/el-hermanamiento', title: 'El hermanamiento', points: '163,250 201,247 233,267 234,471 190,475 189,270' },
-{ href: '/libros/las-sociedades-armonicas', title: 'Las sociedades armónicas', points: '208,247 245,245 276,265 277,467 234,471 233,267' },
-{ href: '/libros/dar-dar-dar', title: 'DAR, DAR, DAR', points: '251,245 287,244 316,262 316,464 277,467 276,265' },
-{ href: '/libros/orbes-o-xendras-vehiculos-interdimensionales', title: 'Orbes o Xendras: Vehículos interdimensionales', points: '343,292 595,297 596,343 375,351 344,328' },
-{ href: '/libros/el-amor-la-clave-hermetica-de-la-transmutacion', title: 'El Amor. La clave hermética de la transmutación', points: '344,329 375,351 596,343 596,383 376,393 345,367' },
-{ href: '/libros/particulas-filosoficas-desde-las-estrellas-nos-dicen', title: '777 Partículas filosóficas: Desde las estrellas nos dicen...', points: '345,368 376,393 596,383 595,421 376,434 345,405' },
-{ href: '/libros/los-cuentos-de-tseyor', title: 'Cuentos de Tseyor', points: '345,406 376,434 595,421 595,453 376,467 346,436' },
-{ href: '/libros/pulsar-sanador-de-tseyor', title: 'Pulsar Sanador de Tseyor', points: '617,323 803,328 831,355 831,389 617,382' },
-{ href: '/libros/la-alimentacion-y-las-semillas-de-alto-rendimiento', title: 'La alimentación y las semillas de alto rendimiento', points: '617,382 831,389 831,422 617,414' },
-{ href: '/libros/la-regeneracion-de-cuerpos-y-mentes', title: 'La Regeneración de Cuerpos y Mentes', points: '617,414 831,422 831,452 617,443' },
-{ href: '/libros/los-muulasterios-de-tseyor', title: 'Los Muulasterios de Tseyor', points: '617,443 831,452 831,477 617,467' },
-{ href: '/libros/aium-om', title: 'Aium Om. Un Gran maestro cósmico', points: '16,506 203,489 285,652 283,671 75,709 16,527' },
-{ href: '/libros/viajes-en-el-tiempo', title: 'Viajes en el tiempo. Desatomización y teletransportación', points: '234,487 407,474 484,631 483,650 303,689 234,507' },
-{ href: '/libros/unidad-en-la-diversidad', title: 'Unidad en la diversidad', points: '428,479 576,469 662,634 660,656 494,674 428,499' },
-{ href: '/libros/cosas-de-nuestro-corazon-poesia-y-prosa-de-todos-nosotros', title: 'Cosas de nuestro corazón. Poesía y prosa de todos nosotros', points: '604,482 762,474 845,638 844,656 677,679 604,503' },
-{ href: '/libros/el-rescate-adimensional-como-se-realiza-y-sus-relaciones', title: 'El rescate adimensional', points: '790,491 941,484 1000,602 1000,664 865,680 790,512' },</textarea>
-      <div class="btnrow"><button id="btnImport">Importar (añadir)</button></div>
+      <p class="muted" style="margin:0 0 6px">Formato: una l&iacute;nea por &aacute;rea, <code>{ href: '...', title: '...', points: 'x,y x,y ...' }</code>. Se importa solo al abrir (la primera vez) o cuando cambias de mapa y el nuevo est&aacute; vac&iacute;o. Para a&ntilde;adir &aacute;reas de otro mapa, pega aqu&iacute; sus coordenadas y pulsa Importar:</p>
+      <textarea id="importText" rows="8" placeholder="{ href: '/pagina', title: 'T&iacute;tulo', points: '10,10 100,10 100,100' },
+..."></textarea>
+      <div class="btnrow"><button id="btnImport">Importar (a&ntilde;adir)</button></div>
       </details>
     </section>
 
     <section class="card">
-      <h2>3 · Código generado (mapaBiblioteca)</h2>
+      <h2>3 &middot; C&oacute;digo generado (<span id="outName">mapaBiblioteca</span>)</h2>
       <div class="row" style="margin-bottom:6px">
         <label class="chk"><input type="checkbox" id="decimals"/> decimales</label>
-        <label class="chk"><input type="checkbox" id="allHandles"/> ver todos los vértices</label>
+        <label class="chk"><input type="checkbox" id="allHandles"/> ver todos los v&eacute;rtices</label>
       </div>
       <pre id="output"></pre>
       <div class="btnrow">
         <button id="btnCopyAll" class="primary">Copiar mapaBiblioteca</button>
+        <button id="btnCopyJson" title="&iacute;ndice de &aacute;reas en JSON (si los mapas se cargan desde datos)">Copiar JSON</button>
       </div>
-      <p class="muted" style="margin:8px 0 0">Pega el resultado en <code>resources/js/Pages/Portada.vue</code> sustituyendo el array <code>mapaBiblioteca</code> (conserva los <code>href</code> / <code>title</code> que ya tenías).</p>
+      <p class="muted" style="margin:8px 0 0">C&oacute;mo usarlo en la app: pega el array en el <code>&lt;script setup&gt;</code> de la p&aacute;gina (p. ej. <code>resources/js/Pages/Portada.vue</code>) y p&aacute;salo al componente:</p>
+      <pre id="usageExample" style="margin-top:6px;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:11px/1.5 ui-monospace,Consolas,monospace;color:#a5b4fc;white-space:pre-wrap;word-break:break-all">&lt;MapaInteractivo
+    src="/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg"
+    alt="Biblioteca Tseyor"
+    :mapa="mapaBiblioteca"
+    :view-w="1000" :view-h="750"
+    :img-w="1152" :img-h="864"
+/&gt;</pre>
+      <p class="muted" style="margin:8px 0 0"><b>&iquest;Secci&oacute;n nueva en el futuro?</b> 1) Aqu&iacute;: "Personalizado", nombre de variable (p. ej. <code>mapaComunidad</code>), carga la imagen, ajusta el viewBox ("Ajustar al 1000"). 2) Dibuja las &aacute;reas con su href y t&iacute;tulo. 3) Copia el array y p&eacute;galo en el <code>&lt;script setup&gt;</code> de la p&aacute;gina. 4) A&ntilde;ade <code>&lt;MapaInteractivo :mapa="mapaComunidad" ... /&gt;</code> en el sitio de la imagen. Los &aacute;reas se guardan por separado en este navegador, una por cada nombre de mapa.</p>
     </section>
 
     <section class="card">
       <details class="help">
-        <summary>¿Cómo se dibuja? (ayuda)</summary>
+        <summary>&Cacute;mo se dibuja? (ayuda)</summary>
         <ul>
-          <li><b>Clic</b> sobre la imagen: añade un vértice.</li>
-          <li><b>Clic en el primer vértice</b> (círculo blanco con borde amarillo), <b>doble clic</b>, <kbd>Enter</kbd> o el botón <b>Cerrar</b>: cierra el polígono.</li>
-          <li><b>Arrastrar un vértice</b>: moverlo para afinar. <b>Clic derecho</b> sobre un vértice: eliminarlo.</li>
-          <li><b>Arrastrar el fondo</b> (o <kbd>Espacio</kbd>+arrastrar, o botón central): desplazar la vista.</li>
-          <li><b>Rueda del ratón</b>: zoom hacia el cursor.</li>
-          <li><kbd>Ctrl</kbd>+<kbd>Z</kbd>: deshacer último punto. <kbd>Esc</kbd>: cancelar el polígono en curso.</li>
-          <li>Clic sobre un área cerrada: seleccionarla y ver/editar sus vértices. El panel hace scroll y resalta su fila.</li>
-          <li>Clic cerca de un <b>borde</b> del área seleccionada: inserta un vértice nuevo en ese borde.</li>
-          <li>Botón <b>ver</b> de cada área: centra y acerca la vista. Botón <b>👁</b>: mostrar/ocultar en el lienzo.</li>
-          <li>Al abrir por primera vez se cargan solas las áreas actuales de <code>mapaBiblioteca</code> (sección "Importar", abajo) para que las elijas y edites desde el panel.</li>
-          <li>Todo se guarda automáticamente en el navegador (localStorage). Si cambias de imagen, usa primero "Nuevo mapa".</li>
+          <li><b>Clic</b> sobre la imagen: a&ntilde;ade un v&eacute;rtice.</li>
+          <li><b>Clic en el primer v&eacute;rtice</b> (c&iacute;rculo blanco con borde amarillo), <b>doble clic</b>, <kbd>Enter</kbd> o el bot&oacute;n <b>Cerrar</b>: cierra el pol&iacute;gono.</li>
+          <li><b>Arrastrar un v&eacute;rtice</b>: moverlo para afinar. <b>Clic derecho</b> sobre un v&eacute;rtice: eliminarlo.</li>
+          <li><b>Arrastrar el fondo</b> (o <kbd>Espacio</kbd>+arrastrar, o bot&oacute;n central): desplazar la vista.</li>
+          <li><b>Rueda del rat&oacute;n</b>: zoom hacia el cursor.</li>
+          <li><kbd>Ctrl</kbd>+<kbd>Z</kbd>: deshacer &uacute;ltimo punto. <kbd>Esc</kbd>: cancelar el pol&iacute;gono en curso.</li>
+          <li>Clic sobre un &aacute;rea cerrada: seleccionarla y ver/editar sus v&eacute;rtices. El panel hace scroll y resalta su fila.</li>
+          <li>Clic cerca de un <b>borde</b> del &aacute;rea seleccionada: inserta un v&eacute;rtice nuevo en ese borde.</li>
+          <li>Bot&oacute;n <b>ver</b> de cada &aacute;rea: centra y acerca la vista. Bot&oacute;n <b>ojo</b>: mostrar/ocultar en el lienzo.</li>
+          <li>Al cambiar de mapa (preset o nombre de variable) se carga su &aacute;rea de trabajo guardada; si est&aacute; vac&iacute;a y el preset tiene datos actuales de la app, se precargan.</li>
+          <li>Todo se guarda autom&aacute;ticamente en el navegador (localStorage), <b>por separado para cada mapa</b>. Si cambias de imagen dentro del mismo mapa, usa primero "Nuevo mapa".</li>
+          <li>El viewBox no tiene por qu&eacute; coincidir con la relaci&oacute;n de aspecto de la imagen (la app recorta con cover al embeber y muestra la imagen completa a pantalla completa), pero si coincide el mapeo es 1:1 y las &aacute;reas no se deforman.</li>
         </ul>
       </details>
     </section>
@@ -210,21 +220,68 @@
 <script>
 'use strict';
 /* ============================================================
-   Herramienta de dibujo de mapas de imagen para Portada.vue
-   - Las coordenadas internas son las del viewBox 1000x750
-     (el mismo espacio que el <svg> de mapaBiblioteca).
+   Herramienta de dibujo de mapas de imagen para MapaInteractivo.vue
+   - Coordenadas internas = el viewBox del mapa activo
+     (el mismo espacio que el <svg> de la app; vista "Ajustar al 1000").
    - Al hacer clic se convierte px de imagen -> viewBox.
+   - Cada mapa (nombre de variable) tiene su propio guardado local.
    ============================================================ */
 const $ = s => document.querySelector(s);
 const SVGNS = 'http://www.w3.org/2000/svg';
-const VIEW_W = 1000, VIEW_H = 750; // viewBox del svg de Portada.vue
 const PALETTE = ['#38bdf8','#f472b6','#a3e635','#fb923c','#c084fc','#34d399','#f87171','#facc15','#818cf8','#2dd4bf'];
 
 const viewport = $('#viewport'), stage = $('#stage'), imagewrap = $('#imagewrap'),
       img = $('#img'), overlay = $('#overlay');
 
+/* -------- presets: secciones que ya existen en la app -------- */
+const PREFILL_BIBLIOTECA = `{ href: '/filosofia', title: 'Cuadro de las montañas', points: '136,18 247,25 250,139 141,134' },
+{ href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '281,29 615,50 611,224 285,230' },
+{ href: '/biblioteca', title: 'Biblioteca tseyor.org', points: '718,228 930,240 920,368 704,348' },
+{ href: '/quienes-somos', title: 'Tseyor: Unidad, Armonía, Sabiduría, Amor, Servicio', points: '771,5 852,12 850,182 768,181' },
+{ href: '/audios', title: 'Audios y meditaciones', points: '386,259 388,239 401,221 416,214 438,213 482,203 520,205 567,221 587,239 591,254 587,279 577,291 536,295 517,307 493,308 472,297 463,279 444,297 424,298 405,292 392,280' },
+{ href: '/libros/cafe-trascendental', title: 'Un café con Tseyor', points: '880,383 921,377 961,386 984,406 984,453 945,484 897,483 876,470' },
+{ href: '/libros/atlantes-en-un-parentesis', title: 'Atlantes en un paréntesis', points: '19,258 56,257 94,274 98,486 47,494 26,457' },
+{ href: '/libros/autodescubrimiento', title: 'Autodescubrimiento', points: '65,256 104,256 140,272 140,483 102,487 98,274' },
+{ href: '/libros/adn-y-cromosomas', title: 'ADN y Consciencia', points: '117,255 151,254 189,270 188,479 143,483 140,272' },
+{ href: '/libros/el-hermanamiento', title: 'El hermanamiento', points: '165,254 199,251 229,267 231,475 194,479 189,270' },
+{ href: '/libros/las-sociedades-armonicas', title: 'Las sociedades armónicas', points: '214,253 246,251 276,265 277,473 235,477 233,267' },
+{ href: '/libros/dar-dar-dar', title: 'DAR, DAR, DAR', points: '256,253 281,253 315,265 315,469 281,473 276,265' },
+{ href: '/libros/orbes-o-xendras-vehiculos-interdimensionales', title: 'Orbes o Xendras: Vehículos interdimensionales', points: '346,290 562,285 595,306 596,343 376,352 344,328' },
+{ href: '/libros/el-amor-la-clave-hermetica-de-la-transmutacion', title: 'El Amor. La clave hermética de la transmutación', points: '344,329 375,351 596,343 596,383 376,393 345,367' },
+{ href: '/libros/particulas-filosoficas-desde-las-estrellas-nos-dicen', title: '777 Partículas filosóficas: Desde las estrellas nos dicen...', points: '345,366 377,392 595,386 595,418 377,430 345,398' },
+{ href: '/libros/los-cuentos-de-tseyor', title: 'Cuentos de Tseyor', points: '345,401 378,429 595,420 595,453 376,466 343,425' },
+{ href: '/libros/pulsar-sanador-de-tseyor', title: 'Pulsar Sanador de Tseyor', points: '627,325 825,332 831,355 831,389 616,380 617,352' },
+{ href: '/libros/la-alimentacion-y-las-semillas-de-alto-rendimiento', title: 'La alimentación y las semillas de alto rendimiento', points: '615,380 831,389 829,419 615,410' },
+{ href: '/libros/la-regeneracion-de-cuerpos-y-mentes', title: 'La Regeneración de Cuerpos y Mentes', points: '615,411 831,420 828,448 615,439' },
+{ href: '/libros/los-muulasterios-de-tseyor', title: 'Los Muulasterios de Tseyor', points: '614,438 829,448 829,475 614,464' },
+{ href: '/libros/aium-om', title: 'Aium Om. Un Gran maestro cósmico', points: '16,506 203,489 285,652 283,671 75,709 16,527' },
+{ href: '/libros/viajes-en-el-tiempo', title: 'Viajes en el tiempo. Desatomización y teletransportación', points: '237,492 396,477 484,646 480,666 303,689 234,507' },
+{ href: '/libros/unidad-en-la-diversidad', title: 'Unidad en la diversidad', points: '430,483 575,472 658,639 660,656 494,674 426,501' },
+{ href: '/libros/cosas-de-nuestro-corazon-poesia-y-prosa-de-todos-nosotros', title: 'Cosas de nuestro corazón. Poesía y prosa de todos nosotros', points: '604,482 762,474 850,643 845,664 677,679 604,503' },
+{ href: '/libros/el-rescate-adimensional-como-se-realiza-y-sus-relaciones', title: 'El rescate adimensional', points: '790,491 941,484 1000,602 1000,664 865,680 790,512' },`;
+
+const PRESETS = {
+  biblioteca: {
+    id: 'biblioteca',
+    mapName: 'mapaBiblioteca',
+    imgUrl: '/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg',
+    viewW: 1000, viewH: 750,
+    prefill: PREFILL_BIBLIOTECA
+  },
+  guias: {
+    id: 'guias',
+    mapName: 'mapaGuias',
+    imgUrl: '/almacen/medios/portada/guias_2027_preview.jpg',
+    viewW: 1000, viewH: 702, // 1920x1348 -> ancho 1000, altura proporcional
+    prefill: ''
+  }
+};
+
 const state = {
-  imgUrl: '/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg',
+  preset: 'biblioteca',
+  mapName: 'mapaBiblioteca',
+  imgUrl: PRESETS.biblioteca.imgUrl,
+  viewW: 1000, viewH: 750,
   W: 0, H: 0,
   zoom: 1, panX: 0, panY: 0,
   polygons: [],        // {id,color,href,title,points:[[vx,vy]...],closed}
@@ -243,11 +300,12 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 function S(tag, attrs){ const el = document.createElementNS(SVGNS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; }
 function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
 function fmt(n){ return state.decimals ? (Math.round(n*10)/10).toString() : String(Math.round(n)); }
-function pxToVb(px,py){ return [px/state.W*VIEW_W, py/state.H*VIEW_H]; }
-function vbToPx(vx,vy){ return [vx/VIEW_W*state.W, vy/VIEW_H*state.H]; }
+function pxToVb(px,py){ return [px/state.W*state.viewW, py/state.H*state.viewH]; }
+function vbToPx(vx,vy){ return [vx/state.viewW*state.W, vy/state.viewH*state.H]; }
 function pointsStr(p){ return p.points.map(pt => fmt(pt[0])+','+fmt(pt[1])).join(' '); }
 function activePolygon(){ return state.polygons.find(p => !p.closed) || null; }
 function byId(id){ return state.polygons.find(p => p.id === id); }
+function slug(s){ return String(s || 'mapa').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
 
 let toastTimer;
 function toast(msg){
@@ -267,30 +325,44 @@ function copyText(t, msg){
   }
 }
 
-/* ---------------- persistencia (localStorage) ---------------- */
-const LSKEY = 'herramientaMapaBiblioteca.v1';
+/* ---------------- persistencia (localStorage, por mapa) ---------------- */
+function lsKey(){ return 'herramientaMapa.' + slug(state.mapName) + '.v2'; }
+const LSKEY_V1 = 'herramientaMapaBiblioteca.v1'; // clave de la versiòn anterior (migraciòn)
+function snapshot(){
+  return {
+    mapName: state.mapName, imgUrl: state.imgUrl,
+    viewW: state.viewW, viewH: state.viewH,
+    decimals: state.decimals, showAllHandles: state.showAllHandles,
+    polygons: state.polygons.filter(p=>p.closed), nextId
+  };
+}
 let saveT = null;
+function writeLS(key, data){
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch(_){}
+}
 function save(){
   clearTimeout(saveT);
-  saveT = setTimeout(()=>{
-    try {
-      localStorage.setItem(LSKEY, JSON.stringify({
-        imgUrl: state.imgUrl, decimals: state.decimals, showAllHandles: state.showAllHandles,
-        polygons: state.polygons.filter(p=>p.closed), nextId
-      }));
-    } catch(_){}
-  }, 250);
+  saveT = setTimeout(()=>writeLS(lsKey(), snapshot()), 250);
+}
+function persistNow(){ clearTimeout(saveT); writeLS(lsKey(), snapshot()); }
+function readLS(key){
+  try { const d = JSON.parse(localStorage.getItem(key) || 'null'); return (d && typeof d === 'object') ? d : null; } catch(_){ return null; }
 }
 function loadSaved(){
-  try {
-    const d = JSON.parse(localStorage.getItem(LSKEY) || 'null');
-    if (!d) return;
-    state.decimals = !!d.decimals;
-    state.showAllHandles = !!d.showAllHandles;
-    if (d.imgUrl) state.imgUrl = d.imgUrl;
-    if (Array.isArray(d.polygons)) state.polygons = d.polygons;
-    if (d.nextId) nextId = d.nextId;
-  } catch(_){}
+  let d = readLS(lsKey());
+  if (!d && slug(state.mapName) === 'mapabiblioteca') {
+    d = readLS(LSKEY_V1); // migraciòn desde la versiòn 1 (mapa ùnico)
+    if (d) writeLS(lsKey(), d);
+  }
+  if (!d) return;
+  state.decimals = !!d.decimals;
+  state.showAllHandles = !!d.showAllHandles;
+  if (d.imgUrl) state.imgUrl = d.imgUrl;
+  if (d.viewW) state.viewW = d.viewW;
+  if (d.viewH) state.viewH = d.viewH;
+  if (d.mapName) state.mapName = d.mapName;
+  if (Array.isArray(d.polygons)) state.polygons = d.polygons;
+  if (d.nextId) nextId = d.nextId;
 }
 
 /* ---------------- imagen ---------------- */
@@ -299,16 +371,17 @@ function setImage(src){
   $('#imgUrl').value = src;
   img.src = src;
 }
-img.addEventListener('load', () => {
+function onImageReady(){
   state.W = img.naturalWidth; state.H = img.naturalHeight;
   imagewrap.style.width = state.W+'px'; imagewrap.style.height = state.H+'px';
   img.style.width = state.W+'px'; img.style.height = state.H+'px';
   overlay.style.width = state.W+'px'; overlay.style.height = state.H+'px';
   $('#imgInfo').textContent = 'imagen: ' + state.W + '×' + state.H + ' px';
   fit(); render(); updateOutputs(); save();
-});
+}
+img.addEventListener('load', onImageReady);
 img.addEventListener('error', () => {
-  toast('No se pudo cargar la imagen. Usa "Cargar archivo…" o una URL completa (p. ej. http://localhost:8000/almacen/...)');
+  toast('No se pudo cargar la imagen. Usa "Cargar archivo..." o una URL completa (p. ej. http://localhost:8000/almacen/...)');
 });
 
 /* ---------------- vista: zoom / pan ---------------- */
@@ -355,19 +428,89 @@ function evtToImg(e){
 function evtToVb(e){ const p = evtToImg(e); return pxToVb(p.x, p.y); }
 function updateReadout(){
   const el = $('#coords');
-  if (!state.mouse || !state.W){ el.textContent = 'px: — · mapa: —'; return; }
+  if (!state.mouse || !state.W){ el.textContent = 'px: - · mapa: -'; return; }
   const v = pxToVb(state.mouse.x, state.mouse.y);
   el.textContent = 'px: ' + Math.round(state.mouse.x) + ', ' + Math.round(state.mouse.y) +
-                   '   ·   mapa 1000×750: ' + fmt(v[0]) + ', ' + fmt(v[1]);
+                   '   ·   mapa ' + state.viewW + '×' + state.viewH + ': ' + fmt(v[0]) + ', ' + fmt(v[1]);
 }
+
+/* ---------------- viewBox / mapa activo ---------------- */
+function setViewBox(){
+  overlay.setAttribute('viewBox', '0 0 ' + state.viewW + ' ' + state.viewH);
+  $('#viewInfo').textContent = 'viewBox: ' + state.viewW + '×' + state.viewH;
+  $('#mapInfo').textContent = 'mapa: ' + state.mapName;
+  $('#vbScaleLabel').textContent = state.viewW + '×' + state.viewH;
+  $('#outName').textContent = state.mapName;
+  $('#btnCopyAll').textContent = 'Copiar ' + state.mapName;
+}
+function commitViewBox(){
+  const w = Math.max(1, parseInt($('#viewW').value, 10) || state.viewW);
+  const h = Math.max(1, parseInt($('#viewH').value, 10) || state.viewH);
+  state.viewW = w; state.viewH = h;
+  $('#viewW').value = w; $('#viewH').value = h;
+  setViewBox(); render(); updateOutputs(); save();
+}
+$('#viewW').addEventListener('change', commitViewBox);
+$('#viewH').addEventListener('change', commitViewBox);
+$('#viewW').addEventListener('keydown', e => { if (e.key === 'Enter') commitViewBox(); });
+$('#viewH').addEventListener('keydown', e => { if (e.key === 'Enter') commitViewBox(); });
+$('#btnFitVb').onclick = () => {
+  if (!state.W){ toast('Carga primero una imagen'); return; }
+  state.viewW = 1000;
+  state.viewH = Math.max(1, Math.round(state.H / state.W * 1000));
+  $('#viewW').value = state.viewW; $('#viewH').value = state.viewH;
+  setViewBox(); render(); updateOutputs(); save();
+  toast('viewBox ajustado a 1000×' + state.viewH + ' (ancho 1000, altura proporcional a la imagen)');
+};
+
+/* Cambiar de mapa (preset o nombre de variable): guarda el actual y carga
+   el espacio de trabajo del nuevo (imagen, viewBox y áreas propias). */
+function switchTo(name, preset){
+  if (!name) return;
+  persistNow();
+  state.mapName = name;
+  if (preset){
+    state.imgUrl = preset.imgUrl;
+    state.viewW = preset.viewW;
+    state.viewH = preset.viewH;
+  }
+  state.polygons = []; state.selectedId = null; nextId = 1;
+  loadSaved(); // restaura imagen/viewBox/decimals/áreas si había guardadas
+  if (!state.polygons.length && preset && preset.prefill){
+    $('#importText').value = preset.prefill;
+    importText(true);
+  }
+  $('#mapName').value = state.mapName;
+  $('#imgUrl').value = state.imgUrl;
+  $('#viewW').value = state.viewW; $('#viewH').value = state.viewH;
+  $('#preset').value = preset ? preset.id : '';
+  setViewBox();
+  renderList(); updateOutputs();
+  setImage(state.imgUrl); // al cargar: fit + render + save
+  toast('Mapa activo: ' + name + (preset ? ' (preset)' : ''));
+}
+$('#preset').addEventListener('change', e => {
+  const p = PRESETS[e.target.value];
+  if (p) switchTo(p.mapName, p);
+  // '' = personalizado: el usuario edita los campos a mano
+});
+$('#mapName').addEventListener('change', e => {
+  const name = e.target.value.trim().replace(/\s+/g, '');
+  if (!name || name === state.mapName){ e.target.value = state.mapName; return; }
+  if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)){
+    toast('Nombre de variable no válido: letras, números, _ y $, sin empezar por número');
+    e.target.value = state.mapName; return;
+  }
+  switchTo(name, null); // misma imagen y viewBox; áreas del espacio de ese nombre
+});
 
 /* ---------------- render del SVG ---------------- */
 function render(){
   overlay.innerHTML = '';
   const sel = byId(state.selectedId);
   const act = activePolygon();
-  // escala: px de pantalla por unidad del viewBox (el svg mide W x H px pero su viewBox es 1000x750)
-  const sPerVb = state.W ? (state.W / VIEW_W) * state.zoom : 1;
+  // escala: px de pantalla por unidad del viewBox (el svg mide W x H px pero su viewBox es viewW x viewH)
+  const sPerVb = state.W ? (state.W / state.viewW) * state.zoom : 1;
   const toVb = px => px / sPerVb; // px de pantalla -> unidades viewBox
 
   for (const p of state.polygons){
@@ -509,14 +652,14 @@ viewport.addEventListener('pointermove', e => {
   if (state.W){ state.mouse = evtToImg(e); updateReadout(); }
   if (!gesture){
     const act = activePolygon();
-    if (act && act.points.length && state.W) render(); // línea de previsualización
+    if (act && act.points.length && state.W) render(); // línea de previsualización del polígono en curso
     return;
   }
   if (gesture.type === 'vertex'){
     const p = byId(gesture.pid);
     if (p && state.W){
       const v = evtToVb(e);
-      p.points[gesture.idx] = [clamp(v[0], 0, VIEW_W), clamp(v[1], 0, VIEW_H)];
+      p.points[gesture.idx] = [clamp(v[0], 0, state.viewW), clamp(v[1], 0, state.viewH)];
       render(); updateOutputs(); save();
     }
     return;
@@ -625,14 +768,19 @@ function polygonLine(p){
 function fullSnippet(){
   const closed = state.polygons.filter(p => p.closed);
   if (!closed.length) return '(cierra al menos un polígono para ver el resultado)';
-  return 'const mapaBiblioteca = [\n' + closed.map(polygonLine).join('\n') + '\n];';
+  return 'const ' + state.mapName + ' = [\n' + closed.map(polygonLine).join('\n') + '\n];';
+}
+function jsonSnippet(){
+  const closed = state.polygons.filter(p => p.closed);
+  if (!closed.length) return '[]';
+  return JSON.stringify(closed.map(p => ({ href: p.href, title: p.title, points: pointsStr(p) })), null, 2);
 }
 function updateOutputs(){
   $('#output').textContent = fullSnippet();
   const act = activePolygon();
   $('#activePoints').textContent = act
     ? (act.points.length ? pointsStr(act) : '(pulsa en la imagen para añadir el primer punto)')
-    : '(sin polígono en curso — haz clic en la imagen)';
+    : '(sin polígono en curso - haz clic en la imagen)';
 }
 
 /* ---------------- lista de áreas ---------------- */
@@ -651,7 +799,7 @@ function renderList(){
                      '<span class="name">' + esc(p.title || ('Área ' + (i+1))) + '</span>' +
                      '<span class="tag">' + (p.closed ? p.points.length + ' pts' : 'en curso') + '</span>' +
                      '<span class="spacer" style="flex:1"></span>';
-    const bEye = document.createElement('button'); bEye.textContent = p.hidden ? '·' : '👁';
+    const bEye = document.createElement('button'); bEye.textContent = p.hidden ? '○' : '●';
     bEye.title = 'Mostrar / ocultar en el lienzo';
     bEye.style.opacity = p.hidden ? 0.4 : 1;
     bEye.onclick = ev => { ev.stopPropagation(); p.hidden = !p.hidden; render(); renderList(); save(); };
@@ -801,9 +949,10 @@ $('#btnClose').onclick = closeActive;
 $('#btnUndo').onclick = undoPoint;
 $('#btnCancel').onclick = cancelActive;
 $('#btnImport').onclick = importText;
-$('#btnCopyAll').onclick = () => copyText(fullSnippet(), 'mapaBiblioteca copiado');
+$('#btnCopyAll').onclick = () => copyText(fullSnippet(), state.mapName + ' copiado');
+$('#btnCopyJson').onclick = () => copyText(jsonSnippet(), 'JSON copiado');
 $('#btnNew').onclick = () => {
-  if (confirm('¿Borrar todas las áreas?')){
+  if (confirm('¿Borrar todas las áreas del mapa actual (' + state.mapName + ')?')){
     state.polygons = []; state.selectedId = null;
     render(); renderList(); updateOutputs(); save();
   }
@@ -817,11 +966,18 @@ $('#allHandles').addEventListener('change', e => { state.showAllHandles = e.targ
 
 /* ---------------- init ---------------- */
 loadSaved();
-if (!state.polygons.length) importText(true); // primera visita: cargar las áreas actuales de mapaBiblioteca
+if (!state.polygons.length && PRESETS[state.preset] && PRESETS[state.preset].prefill){
+  $('#importText').value = PRESETS[state.preset].prefill;
+  importText(true); // primera visita: cargar las áreas actuales de la app
+}
 $('#decimals').checked = state.decimals;
 $('#allHandles').checked = state.showAllHandles;
+$('#mapName').value = state.mapName;
 $('#imgUrl').value = state.imgUrl;
-overlay.setAttribute('viewBox', '0 0 ' + VIEW_W + ' ' + VIEW_H);
+$('#viewW').value = state.viewW;
+$('#viewH').value = state.viewH;
+$('#preset').value = state.preset || '';
+setViewBox();
 setImage(state.imgUrl);
 renderList(); updateOutputs(); applyTransform();
 </script>

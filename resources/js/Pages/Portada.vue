@@ -418,15 +418,20 @@
     <section id="guias-estelares" class="py-24 lg:py-32 bg-base-100 seccion-diferida">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
             <div class="grid md:grid-cols-2 gap-12 items-center">
-                <div class="relative min-h-[300px] md:min-h-[450px] rounded-2xl overflow-hidden bg-base-200 hidden md:block order-1">
-                    <Image src="/almacen/medios/portada/guias_2027_preview.jpg" alt="Guías Estelares"
-                        src-width="1920" src-height="1348"
-                        class="absolute inset-0 w-full h-full object-cover"
-                        loading="lazy" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
-                </div>
+                <MapaInteractivo
+                    src="/almacen/medios/portada/guias_2027_preview.jpg?w=1200"
+                    alt="Guías Estelares"
+                    :mapa="mapaGuias"
+                    :img-w="1920" :img-h="1348"
+                    :view-w="1000" :view-h="702"
+                    svg-label="Mapa interactivo de los Guías Estelares"
+                    entry-label="Explorar el mapa de los Guías Estelares"
+                    :lens="true"
+                    height-class="min-h-[300px] md:min-h-[450px]"
+                    frame-class="order-2 lg:order-1"
+                />
 
-                <div class="order-2">
+                <div class="order-1 lg:order-2">
                     <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6">
                         <Stars class="w-3.5 h-3.5" />
                         El mensaje desde las estrellas
@@ -434,10 +439,6 @@
                     <h2 class="text-3xl sm:text-4xl font-display font-black text-base-content tracking-tight leading-tight mb-6">
                         ¿Quiénes son los Guías Estelares?
                     </h2>
-                    <Image src="/almacen/medios/paginas/todos-los-guias.jpg" alt="Guías Estelares"
-                        src-width="1920" src-height="1348"
-                        class="md:hidden w-full h-full object-cover"
-                        loading="lazy" />
                     <p class="text-base-content/60 leading-relaxed mb-6">
                         Son seres de la <strong>Confederación de Mundos Habitados de la Galaxia</strong> que, desde hace más de 40 años, se comunican con nuestro canalizador <strong>Chac-Mool Puente</strong> a través de la <strong>telepatía externa</strong>. Su mensaje es claro: estamos en un momento de cambio y la humanidad está llamada a despertar.
                     </p>
@@ -504,65 +505,20 @@
     <section class="py-24 lg:py-32 bg-base-100 seccion-diferida">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-2 gap-12 items-center">
-                <!-- Teleport: en modo interactivo el frame pasa a position:fixed.
-                     Como la sección tiene seccion-diferida (content-visibility →
-                     contain:paint), la sección actuaría de bloque contenedor del
-                     fixed y el "pantalla completa" se anclaría a la caja (colapsada)
-                     de la sección en vez del viewport. Al abrir, sacamos el frame
-                     del árbol contenido y lo fijamos al body. -->
-                <Teleport to="body" :disabled="!mpOpen">
-                <div ref="frameEl" class="relative min-h-[300px] lg:min-h-[400px] rounded-2xl overflow-hidden bg-base-200 order-2 lg:order-1 lens-frame cursor-zoom-in"
-                    :class="{ 'lens-zoom': lensZoom, 'mp-open': mpOpen, 'mp-enabled': mpEnabled, 'mp-anim': mpAnim }"
-                    @mousemove="lensMove" @mouseleave="lensLeave"
-                    @pointerdown="mpPointerDown" @pointermove="mpPointerMove"
-                    @pointerup="mpPointerUp" @pointercancel="mpPointerCancel"
-                    @lostpointercapture="mpPointerCancel"
-                    @click.capture="mpClickCapture" @contextmenu="mpCtx">
-                    <Image src="/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg" alt="Biblioteca Tseyor"
-                        src-width="1152" src-height="864" :sharpen="7" :quality="90" :request-scale="1.8"
-                        class="absolute inset-0 w-full h-full lens-img lens-layer"
-                        :class="mpOpen ? 'object-contain' : 'object-cover'"
-                        loading="lazy" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
-                    <div class="lens-layer absolute inset-0">
-                        <svg class="w-full h-full" viewBox="0 0 1000 750"
-                            :preserveAspectRatio="mpOpen ? 'xMidYMid meet' : 'xMidYMid slice'"
-                            role="img" aria-label="Mapa interactivo de la Biblioteca Tseyor">
-                            <a v-for="(h, i) in mapaBiblioteca" :key="i" :href="h.href" :title="h.title"
-                                @click.prevent="irA(h.href)">
-                                <polygon class="hotspot" :class="{ 'hotspot-center': mpOpen && mpHint && mpCenterIdx.includes(i), 'hotspot-selected': mpOpen && mpSelected && mpSelected.i === i }" :points="h.points" />
-                            </a>
-                        </svg>
-                    </div>
-
-                    <!-- Botón de entrada al modo interactivo (solo táctiles) -->
-                    <button v-if="mpEnabled && !mpOpen" type="button" data-mp-ui @click="mpEnter"
-                        class="mp-btn mp-entry bg-primary text-primary-content shadow-lg border border-white/25"
-                        aria-label="Explorar el mapa de la biblioteca" title="Explorar la biblioteca">
-                        <Maximize2 class="w-5 h-5" />
-                    </button>
-
-                    <!-- UI del modo interactivo (imagen a pantalla completa) -->
-                    <div v-if="mpOpen" class="mp-ui" data-mp-ui>
-                        <div v-if="mpHint" class="mp-hint">Desliza para explorar · toca un elemento para seleccionarlo · doble toque para ajustar</div>
-                        <div v-if="mpCenterTitle && !mpSelected && mpHint" class="mp-caption" aria-live="polite">{{ mpCenterTitle }}</div>
-                        <button type="button" class="mp-btn mp-close bg-black/60 text-white border border-white/30" data-mp-ui
-                            aria-label="Cerrar vista interactiva" @click="mpClose">
-                            <X class="w-4 h-4" />
-                            <span>Cerrar</span>
-                        </button>
-                        <div v-if="mpSelected" class="mp-bar" data-mp-ui>
-                            <span class="mp-bar-title">{{ mpSelected.title }}</span>
-                            <button type="button" class="mp-bar-btn bg-primary text-primary-content" data-mp-ui
-                                @click="mpGoSelected">
-                                Abrir enlace
-                                <ArrowRight class="w-3.5 h-3.5" />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                </Teleport>
-
+                <!-- Mapa interactivo de la biblioteca (componente compartido
+                     MapaInteractivo; los polígonos viven en mapaBiblioteca). -->
+                <MapaInteractivo
+                    src="/almacen/medios/portada/Biblioteca_Tseyor_2027.jpg?w=1200"
+                    alt="Biblioteca Tseyor"
+                    :mapa="mapaBiblioteca"
+                    :img-w="1152" :img-h="864"
+                    :view-w="1000" :view-h="750"
+                    :sharpen="7" :quality="90" :request-scale="1.8"
+                    svg-label="Mapa interactivo de la Biblioteca Tseyor"
+                    entry-label="Explorar el mapa de la biblioteca"
+                    :lens="true"
+                    frame-class="order-2 lg:order-1"
+                />
                 <div class="order-1 lg:order-2">
                     <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-6">
                         <BookOpen class="w-3.5 h-3.5" />
@@ -893,8 +849,8 @@
 
 <script setup>
 import { computed } from 'vue'
-import { router } from '@inertiajs/vue3'
 import Suscribe from "@/Components/Suscribe.vue"
+import MapaInteractivo from "@/Components/MapaInteractivo.vue"
 import usePlayer from '@/Stores/player.js'
 import { getSrcUrl } from '@/composables/srcutils.js'
 
@@ -905,10 +861,8 @@ import {
   Compass,
   HelpCircle,
   Mail,
-  Maximize2,
   Users,
   Stars,
-  X,
 } from 'lucide-vue-next'
 
 const player = usePlayer()
@@ -924,26 +878,6 @@ const h2sel = ref(0)
 const h1size = ref(64)
 const h2size = ref(86)
 
-const lensZoom = ref(false)
-let lensRect = null
-
-const lensMove = (e) => {
-    if (mpOpen.value) return
-    const el = e.currentTarget
-    if (!lensRect) lensRect = el.getBoundingClientRect()
-    const px = Math.max(0, Math.min(1, (e.clientX - lensRect.left) / lensRect.width))
-    const py = Math.max(0, Math.min(1, (e.clientY - lensRect.top) / lensRect.height))
-    el.style.setProperty('--lens-px', px.toFixed(4))
-    el.style.setProperty('--lens-py', py.toFixed(4))
-    lensZoom.value = true
-}
-
-const lensLeave = () => {
-    lensZoom.value = false
-    lensRect = null
-}
-
-const irA = (url) => router.visit(url)
 
 const mapaBiblioteca = [
     { href: '/filosofia', title: 'Cuadro de las montañas', points: '136,18 247,25 250,139 141,134' },
@@ -973,309 +907,34 @@ const mapaBiblioteca = [
     { href: '/libros/el-rescate-adimensional-como-se-realiza-y-sus-relaciones', title: 'El rescate adimensional', points: '790,491 941,484 1000,602 1000,664 865,680 790,512' },
 ];
 
-/* ==========================================================================
-   Móvil / táctil (mapaBiblioteca): modo interactivo a pantalla completa.
-   - Inactivo por defecto: imagen normal, SIN zoom y con los hotspots
-     "muertos" (no clicables). Un botón (Maximize2) o tocar la imagen entra
-     al modo interactivo.
-   - Modo interactivo: imagen a pantalla completa y COMPLETA (contain/meet,
-     con letterbox) para que el pan llegue a todos los extremos, zoom suave x1.5,
-     doble toque ajusta/quita zoom, el polígono más cercano al centro iluminado
-     (solo en este modo) y ✕ arriba a la derecha para cerrar.
-   - Tocar un elemento lo ILUMINA y muestra una barra inferior con su título y
-     "Abrir enlace": navegar es un acto explícito, nunca un toque accidental.
-   - La "invitación" (chip + pulsos de los polígonos centrales) solo se ve hasta
-     la primera interacción; después solo brilla lo que el usuario elige.
-   El transform se aplica con vars CSS sobre .lens-layer (scale + translate,
-   origen centro): mantener centrada la fracción (cx, cy) del elemento.
-   ========================================================================== */
-const frameEl = ref(null)
-const mpEnabled = ref(false) // dispositivo táctil (admite el modo interactivo)
-const mpOpen = ref(false) // modo interactivo activo (imagen a pantalla completa)
-const mpAnim = ref(false)
-const mpCenterIdx = ref([])
-const mpCenterTitle = ref('')
-const mpHint = ref(true)
-const mpSelected = ref(null) // { i, href, title }: elemento seleccionado en modo interactivo
-
-const MP = {
-    s: 1, cx: 0.5, cy: 0.5, // transform actual (s=1 => imagen normal, inactivo)
-    tracking: false, pid: null,
-    sx: 0, sy: 0, lx: 0, ly: 0,
-    moved: false, t0: 0,
-    lastTap: 0, ltx: 0, lty: 0,
-    animTimer: 0,
-    suppressClick: false,
-}
-
-const mpClampC = (v, s) => Math.max(0.5 / s, Math.min(1 - 0.5 / s, v))
-
-function mpInit() {
-    const q = window.matchMedia && window.matchMedia('(pointer: coarse)')
-    const upd = () => {
-        mpEnabled.value = !!(q && q.matches) || 'ontouchstart' in window
-        if (!mpEnabled.value && mpOpen.value) mpClose()
-    }
-    if (q && q.addEventListener) q.addEventListener('change', upd)
-    upd()
-    // Red de seguridad: si se pierde un pointerup (p. ej. interrupción del SO),
-    // no queda el estado "tracking" bloqueado.
-    window.addEventListener('pointerup', () => { MP.tracking = false })
-    window.addEventListener('pointercancel', () => { MP.tracking = false })
-}
-
-function mpEnter(hit) {
-    if (!mpEnabled.value || mpOpen.value) return
-    MP.s = 1.5
-    MP.cx = 0.5
-    MP.cy = 0.5
-    mpHint.value = !hit // invitación (chip + pulsos centrales): solo si entra "en frío" con el botón
-    mpSelected.value = hit || null // si el toque de entrada cayó sobre un elemento, queda preseleccionado
-    mpOpen.value = true
-    document.body.style.overflow = 'hidden'
-    mpApply()
-}
-
-function mpClose() {
-    if (!mpOpen.value) return
-    mpOpen.value = false
-    MP.s = 1
-    MP.cx = 0.5
-    MP.cy = 0.5
-    mpCenterIdx.value = []
-    mpCenterTitle.value = ''
-    mpSelected.value = null
-    document.body.style.overflow = ''
-    const el = frameEl.value
-    if (el) {
-        el.style.removeProperty('--mp-s')
-        el.style.removeProperty('--mp-cx')
-        el.style.removeProperty('--mp-cy')
-    }
-}
-
-function mpGoSelected() {
-    if (mpSelected.value) irA(mpSelected.value.href)
-}
-
-function mpApply() {
-    const el = frameEl.value
-    if (!el) return
-    el.style.setProperty('--mp-s', String(MP.s))
-    el.style.setProperty('--mp-cx', MP.cx.toFixed(4))
-    el.style.setProperty('--mp-cy', MP.cy.toFixed(4))
-    mpScheduleCenter()
-}
-
-function mpAnimOn() {
-    mpAnim.value = true
-    clearTimeout(MP.animTimer)
-    MP.animTimer = setTimeout(() => { mpAnim.value = false }, 480)
-}
-
-function mpToggleZoom() {
-    if (MP.s === 1) {
-        MP.s = 1.5
-    } else {
-        MP.s = 1
-        MP.cx = 0.5
-        MP.cy = 0.5
-    }
-    MP.cx = mpClampC(MP.cx, MP.s)
-    MP.cy = mpClampC(MP.cy, MP.s)
-    mpAnimOn()
-    mpApply()
-}
-
-/* Recorte del SVG: embebido = cover/slice (como el <img>); en modo interactivo
-   la imagen se ve COMPLETA (contain/meet) para que el pan alcance los extremos. */
-function mpSlice() {
-    const r = frameEl.value.getBoundingClientRect()
-    const sc = mpOpen.value
-        ? Math.min(r.width / 1000, r.height / 750)
-        : Math.max(r.width / 1000, r.height / 750)
-    return { r, sc, ox: (r.width - 1000 * sc) / 2, oy: (r.height - 750 * sc) / 2 }
-}
-
-/* Fracción del marco (0..1) -> coordenadas del viewBox (0 0 1000 750),
-   deshaciendo el pan/zoom y el recorte del SVG. */
-function mpFrameToVb(fx, fy) {
-    const { r, sc, ox, oy } = mpSlice()
-    const ex = MP.cx + (fx - 0.5) / MP.s
-    const ey = MP.cy + (fy - 0.5) / MP.s
-    return [(ex * r.width - ox) / sc, (ey * r.height - oy) / sc]
-}
-
-function mpPoly(h) {
-    return h.points.trim().split(/\s+/).map((tok) => {
-        const [x, y] = tok.split(',')
-        return [Number(x), Number(y)]
-    })
-}
-
-function mpPtInPoly(x, y, poly) {
-    let inside = false
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const xi = poly[i][0], yi = poly[i][1]
-        const xj = poly[j][0], yj = poly[j][1]
-        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
-    }
-    return inside
-}
-
-function mpSegDist(px, py, ax, ay, bx, by) {
-    const dx = bx - ax, dy = by - ay
-    const l2 = dx * dx + dy * dy
-    let t = l2 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0
-    t = Math.max(0, Math.min(1, t))
-    const qx = ax + t * dx, qy = ay + t * dy
-    return Math.hypot(px - qx, py - qy)
-}
-
-function mpPolyDist(x, y, poly) {
-    let d = Infinity
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        d = Math.min(d, mpSegDist(x, y, poly[j][0], poly[j][1], poly[i][0], poly[i][1]))
-    }
-    return d
-}
-
-/* Hit-test tolerante (interior + margen de borde) para dedos gordos. */
-function mpHitTest(fx, fy) {
-    const [x, y] = mpFrameToVb(fx, fy)
-    const { sc } = mpSlice()
-    const tol = 20 / (sc * MP.s) // ~20 px de pantalla, en unidades viewBox
-    let best = null, bestD = Infinity
-    mapaBiblioteca.forEach((h, i) => {
-        const poly = mpPoly(h)
-        const d = mpPtInPoly(x, y, poly) ? 0 : mpPolyDist(x, y, poly)
-        /* '<=' (no '<'): ante empate (polígonos solapados o bordes compartidos
-           entre lomos adyacentes) gana el ÚLTIMO del array, es decir el pintado
-           ENCIMA en el SVG (orden de documento = pila z). Así el tap elige
-           siempre el polígono visualmente superior. Un interior (d=0) sigue
-           ganando a cualquier proximidad de borde, sin importar el orden. */
-        if (d <= bestD) { bestD = d; best = { href: h.href, title: h.title, i } }
-    })
-    return bestD <= tol ? best : null
-}
-
-/* Iluminar los polígonos más cercanos al centro del marco. */
-let mpCenterRaf = 0
-function mpScheduleCenter() {
-    if (mpCenterRaf) return
-    mpCenterRaf = requestAnimationFrame(() => {
-        mpCenterRaf = 0
-        const el = frameEl.value
-        if (!el || !mpOpen.value) return
-        const { r, sc, ox, oy } = mpSlice()
-        const x = (MP.cx * r.width - ox) / sc
-        const y = (MP.cy * r.height - oy) / sc
-        const tol = 60 // unidades viewBox: zona "cerca del centro"
-        const scored = mapaBiblioteca.map((h, i) => {
-            const poly = mpPoly(h)
-            return { i, h, d: mpPtInPoly(x, y, poly) ? 0 : mpPolyDist(x, y, poly) }
-        }).sort((a, b) => a.d - b.d)
-        // Solo el MÁS cercano al centro (uno, no varios): contiene el centro,
-        // está dentro de la zona tolerante, o es el vecino más próximo.
-        let lit = []
-        if (scored.length && scored[0].d <= Math.max(tol, 170)) lit = [scored[0].i]
-        mpCenterIdx.value = lit
-        mpCenterTitle.value = lit.length ? scored[0].h.title : ''
-    })
-}
-
-function mpPointerDown(e) {
-    if (!mpEnabled.value || e.pointerType === 'mouse') return
-    if (e.target.closest && e.target.closest('[data-mp-ui]')) return
-    if (MP.tracking) return
-    MP.tracking = true
-    MP.pid = e.pointerId
-    MP.sx = MP.lx = e.clientX
-    MP.sy = MP.ly = e.clientY
-    MP.moved = false
-    MP.t0 = Date.now()
-    MP.suppressClick = false
-    if (mpOpen.value) {
-        // Dentro del modo interactivo capturamos el gesto (touch-action: none)
-        try { frameEl.value.setPointerCapture(e.pointerId) } catch (_) { /* sin captura sigue funcionando */ }
-        mpAnim.value = false
-    }
-}
-
-function mpPointerMove(e) {
-    if (!MP.tracking || e.pointerId !== MP.pid) return
-    const dx = e.clientX - MP.lx
-    const dy = e.clientY - MP.ly
-    MP.lx = e.clientX
-    MP.ly = e.clientY
-    if (!MP.moved && Math.hypot(e.clientX - MP.sx, e.clientY - MP.sy) > 8) {
-        MP.moved = true
-        mpHint.value = false // primer gesto: se retira la invitación (pulsos + chip + caption)
-    }
-    if (!MP.moved || !mpOpen.value) return // el pan solo existe dentro del modo interactivo
-    const r = frameEl.value.getBoundingClientRect()
-    if (r.width > 0) MP.cx = mpClampC(MP.cx - dx / r.width / MP.s, MP.s)
-    if (r.height > 0) MP.cy = mpClampC(MP.cy - dy / r.height / MP.s, MP.s)
-    mpApply()
-}
-
-function mpPointerUp(e) {
-    if (!MP.tracking || (e.pointerId !== undefined && e.pointerId !== MP.pid)) return
-    MP.tracking = false
-    const dt = Date.now() - MP.t0
-    const wasTap = !MP.moved && dt < 600
-    if (!wasTap) {
-        if (mpOpen.value) mpHint.value = false
-        return
-    }
-    // Toque: lo gestionamos nosotros (luego se suprime el click sintético)
-    MP.suppressClick = true
-    const r = frameEl.value.getBoundingClientRect()
-    const fx = (e.clientX - r.left) / r.width
-    const fy = (e.clientY - r.top) / r.height
-    const hit = mpHitTest(fx, fy)
-    if (mpOpen.value) {
-        mpHint.value = false // cualquier toque retira la invitación (pulsos + chip + caption)
-        const now = Date.now()
-        const dbl = now - MP.lastTap < 320 && Math.hypot(e.clientX - MP.ltx, e.clientY - MP.lty) < 48
-        MP.lastTap = now
-        MP.ltx = e.clientX
-        MP.lty = e.clientY
-        if (dbl) {
-            MP.lastTap = 0
-            mpToggleZoom()
-            return
-        }
-        if (hit) {
-            // Seleccionar (o cambiar): se ilumina y aparece la barra con "Abrir enlace"
-            mpSelected.value = { i: hit.i, href: hit.href, title: hit.title }
-        } else {
-            mpSelected.value = null // tocar fuera deselecciona
-        }
-    } else {
-        // Inactivo: NUNCA navega. Cualquier toque abre el modo interactivo;
-        // si cayó sobre un elemento, queda preseleccionado (iluminado + barra)
-        mpEnter(hit ? { i: hit.i, href: hit.href, title: hit.title } : null)
-    }
-}
-
-function mpPointerCancel() {
-    MP.tracking = false
-}
-
-function mpClickCapture(e) {
-    // En modo interactivo los <a> hotspots nunca navegan directamente:
-    // se seleccionan y se navega de forma explícita desde la barra.
-    const onLink = mpOpen.value && e.target.closest && e.target.closest('a')
-    if (!MP.suppressClick && !onLink) return
-    MP.suppressClick = false
-    e.preventDefault()
-    e.stopPropagation()
-}
-
-function mpCtx(e) {
-    if (mpEnabled.value) e.preventDefault()
-}
+/* Guías Estelares (sección "¿Quiénes son los Guías Estelares?", Portada):
+   el mismo mapa interactivo que la biblioteca, con su propia imagen
+   (guias_2027_preview.jpg, viewBox 1000x702) y su propio mapa de
+   polígonos. Se dibuja con public/herramienta-mapa.html (preset
+   "Guías Estelares") y se pega aquí. Vacío hasta tener áreas dibujadas. */
+const mapaGuias = [
+    { href: '/guias/aium-om', title: 'Aium Om', points: '6,8 142,8 145,233 6,233' },
+    { href: '/guias/aumnor', title: 'Aumnor', points: '153,10 290,9 291,232 154,233' },
+    { href: '/guias/shilcars', title: 'Shilcars', points: '299,9 437,10 437,232 299,232' },
+    { href: '/guias/sili-nur', title: 'Sili-Nur', points: '446,10 576,9 576,233 445,232' },
+    { href: '/guias/melinus', title: 'Melinus', points: '585,9 721,10 721,234 583,233' },
+    { href: '/guias/melcor', title: 'Melcor', points: '730,9 853,10 853,231 729,232' },
+    { href: '/guias/noiwanak', title: 'Noiwanak', points: '861,9 991,9 992,231 861,231' },
+    { href: '/guias/los-peques-del-espacio', title: 'Peques del espacio', points: '7,240 143,241 144,471 7,470' },
+    { href: '/guias/eanur-om', title: 'Eanur Om', points: '153,240 290,241 290,471 151,470' },
+    { href: '/guias/mo-y-rhaum', title: 'Mo', points: '300,241 437,240 436,472 298,471' },
+    { href: '/guias/mo-y-rhaum', title: 'Rhaum', points:  '445,238 574,241 575,471 446,470' },
+    { href: '/guias/eanur-om', title: 'Eanur Om', points: '583,240 721,240 722,471 584,471' },
+    { href: '/guias/icotrem', title: 'Icotrem', points: '730,240 853,240 853,471 730,470'},
+    { href: '/guias/ostracita', title: 'Ostracita', points:  '861,242 990,242 992,470 861,469' },
+    { href: '/guias/los-peques-del-espacio', title: 'Peques del espacio', points: '7,479 144,479 144,695 6,694' },
+    { href: '/guias/jalied', title: 'Jalied', points: '153,479 290,480 290,694 153,693'},
+    { href: '/guias/olion', title: 'Olión', points:  '299,478 437,480 437,694 298,694'},
+    { href: '/guias/orsil', title: 'Orsil', points:  '447,479 576,479 575,696 445,696'},
+    { href: '/guias/exael', title: 'Exael', points:  '584,480 721,480 722,694 584,694' },
+    { href: '/guias/orjain', title: 'Orjaín', points: '729,478 852,480 853,694 731,694' },
+    { href: '/guias/rasbek', title: 'Rasbek', points: '861,480 990,479 991,694 861,693'},
+]
 
 const props = defineProps({
     hayProximosEventos: Boolean,
@@ -1365,11 +1024,6 @@ const estiloFondo = (url) =>
 
 onMounted(() => {
     fondoA.value = urlFondoHero()
-    mpInit()
-})
-
-onBeforeUnmount(() => {
-    document.body.style.overflow = ''
 })
 
 </script>
@@ -1408,270 +1062,4 @@ onBeforeUnmount(() => {
   transform: translateY(-10px);
 }
 
-.lens-frame {
-    --lens-s: 0;
-    --lens-px: 0.5;
-    --lens-py: 0.5;
-    --lens-zoom: 1.8;
-    transition: --lens-s 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-        --lens-px 0.15s ease-out,
-        --lens-py 0.15s ease-out;
-}
-
-.lens-frame.lens-zoom {
-    --lens-s: 1;
-}
-
-.lens-frame :deep(.lens-layer) {
-    scale: calc(1 + var(--lens-s) * (var(--lens-zoom) - 1));
-    translate: calc((0.5 - var(--lens-px)) * (var(--lens-zoom) - 1) * var(--lens-s) * 100%)
-        calc((0.5 - var(--lens-py)) * (var(--lens-zoom) - 1) * var(--lens-s) * 100%);
-}
-
-.lens-frame :deep(.lens-img) {
-    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.hotspot {
-    fill: rgba(255, 255, 255, 0);
-    stroke: rgba(255, 255, 255, 0);
-    stroke-width: 2;
-    transition: all 0.25s ease;
-    cursor: pointer;
-}
-
-/* :hover solo en dispositivos con hover real (ratón): en táctiles el hover
-   se queda "pegado" tras tocar y dejaría libros iluminados sin querer */
-@media (hover: hover) {
-    .hotspot:hover {
-        fill: rgba(56, 189, 248, 0.22);
-        stroke: rgba(255, 255, 255, 0.85);
-        filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6));
-    }
-}
-
-/* --- Móvil/táctil: modo interactivo (imagen fija a pantalla completa) --- */
-.lens-frame.mp-open {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    min-height: 0;
-    border-radius: 0;
-    background: #0b0b10; /* letterbox del contain a pantalla completa */
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    -webkit-tap-highlight-color: transparent;
-    cursor: default;
-    animation: mp-in 0.22s ease;
-}
-
-@keyframes mp-in {
-    from {
-        opacity: 0.4;
-        scale: 0.985;
-    }
-}
-
-/* Transform del modo interactivo (sobrescribe al lens de escritorio gracias
-   a la mayor especificidad). translate en % del propio elemento; origen = centro. */
-.lens-frame.mp-open :deep(.lens-layer) {
-    scale: var(--mp-s, 1);
-    translate: calc((0.5 - var(--mp-cx)) * var(--mp-s) * 100%)
-        calc((0.5 - var(--mp-cy)) * var(--mp-s) * 100%);
-    will-change: transform;
-}
-
-.lens-frame.mp-open.mp-anim :deep(.lens-layer) {
-    transition: scale 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-        translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* En modo inactivo (táctil) los hotspots están "muertos": ni clicables ni
-   navegables, para que un toque accidental no abra una página por error */
-.lens-frame.mp-enabled:not(.mp-open) .hotspot {
-    pointer-events: none;
-}
-
-/* Elemento SELECCIONADO (toque en modo interactivo): sólido y sin pulso,
-   distinto del pulso de "cerca del centro" */
-.hotspot-selected {
-    fill: rgba(56, 189, 248, 0.45);
-    stroke: #fff;
-    stroke-width: 3;
-    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 1));
-    animation: none;
-}
-
-/* Polígono(s) cercanos al centro: pulso luminoso como invitación a pulsar */
-.hotspot-center {
-    fill: rgba(56, 189, 248, 0.2);
-    stroke: rgba(255, 255, 255, 0.9);
-    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
-    animation: hotspot-pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes hotspot-pulse {
-    0%, 100% {
-        fill: rgba(56, 189, 248, 0.1);
-        stroke: rgba(255, 255, 255, 0.45);
-    }
-    50% {
-        fill: rgba(56, 189, 248, 0.32);
-        stroke: rgba(255, 255, 255, 0.95);
-    }
-}
-
-.mp-ui {
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-    pointer-events: none;
-}
-
-.mp-hint {
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: 92%;
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    text-align: center;
-    padding: 6px 12px;
-    border-radius: 999px;
-    backdrop-filter: blur(4px);
-    opacity: 0.9;
-    transition: opacity 0.6s ease;
-}
-
-.mp-caption {
-    position: absolute;
-    bottom: max(10px, env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: 88%;
-    background: rgba(0, 0, 0, 0.6);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(4px);
-    text-align: center;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Botones compartidos del modo táctil */
-.mp-btn {
-    pointer-events: auto;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    backdrop-filter: blur(4px);
-    transition: transform 0.15s ease, opacity 0.3s ease;
-}
-
-.mp-btn:active {
-    transform: scale(0.92);
-}
-
-/* Botón de entrada (imagen embebida, abajo a la derecha) */
-.mp-entry {
-    position: absolute;
-    bottom: 12px;
-    right: 12px;
-    z-index: 20;
-    width: 46px;
-    height: 46px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-}
-
-/* Botón de cerrar (modo interactivo, arriba a la derecha) */
-.mp-close {
-    position: absolute;
-    top: max(12px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    height: 40px;
-    padding: 0 14px;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-
-/* Barra inferior del elemento seleccionado (modo interactivo) */
-.mp-bar {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    z-index: 25;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(0, 0, 0, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 14px;
-    padding: 10px 12px;
-    color: #fff;
-    backdrop-filter: blur(6px);
-    pointer-events: auto;
-}
-
-.mp-bar-title {
-    flex: 1;
-    min-width: 0;
-    font-size: 13px;
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.mp-bar-btn {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 8px 14px;
-    border-radius: 999px;
-    cursor: pointer;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .lens-frame {
-        transition: none;
-    }
-    .lens-frame.mp-open.mp-anim :deep(.lens-layer) {
-        transition: none;
-    }
-    .lens-frame.mp-open {
-        animation: none;
-    }
-    .hotspot-center {
-        animation: none;
-    }
-}
-</style>
-
-<style>
-@property --lens-s {
-    syntax: '<number>';
-    inherits: true;
-    initial-value: 0;
-}
 </style>
