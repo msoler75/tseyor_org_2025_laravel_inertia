@@ -66,33 +66,118 @@ const maskId = `gh-mask-${uid}`
 
 const rootRef = ref(null)
 const sizeProbeRef = ref(null)
-const svgRef = ref(null)
-const measureTextRef = ref(null)
 
 const themeTick = ref(0)
-const viewportWidth = ref(
-  typeof window !== 'undefined' ? window.innerWidth : 1024,
-)
 const computedFontSizePx = ref(
-  typeof props.fontSize === 'number' ? props.fontSize : DESIGN_SIZE,
+  typeof props.fontSize === 'number' && Number.isFinite(props.fontSize)
+    ? Math.max(0, props.fontSize)
+    : DESIGN_SIZE,
 )
 
-const activeLines = computed(() => {
-  if (Array.isArray(props.lines) && props.lines.length > 0) {
-    return props.lines
-  }
-  if (
+// ------------------------------------------------------------------
+// Líneas: se renderizan AMBAS disposiciones (desktop y mobile) y una
+// media query inline (variantCss) elige en el primer pintado. El server
+// no conoce el viewport: si la elección dependiera de JS, el SSR serviría
+// siempre la línea única y el móvil saltaría1→2 líneas al hidratar.
+// ------------------------------------------------------------------
+const desktopLines = computed(() =>
+  Array.isArray(props.lines) && props.lines.length > 0
+    ? props.lines
+    : [props.text],
+)
+
+const hasMobileVariant = computed(
+  () =>
+    !(Array.isArray(props.lines) && props.lines.length > 0) &&
     Array.isArray(props.mobileLines) &&
-    props.mobileLines.length > 0 &&
-    viewportWidth.value < props.mobileBreakpoint
-  ) {
-    return props.mobileLines
+    props.mobileLines.length > 0,
+)
+
+const renderVariants = computed(() => {
+  const out = [{ key: 'd', lines: desktopLines.value }]
+  if (hasMobileVariant.value) {
+    out.push({ key: 'm', lines: props.mobileLines })
   }
-  return [props.text]
+  return out
 })
 
-const lineCount = computed(() => Math.max(1, activeLines.value.length))
-const lineHeight = computed(() => DESIGN_SIZE * props.lineHeightRatio)
+const variantCss = computed(() => {
+  // Clases únicas por instancia: sin ellas, la regla sin media query de
+  // otra instancia (p.ej. TSEYOR) pisaba en la cascada la ocultación de
+  // esta (mismo especificidad, orden posterior en el DOM).
+  const d = `ghd-${uid}`
+  const base = `.${d}{display:block}`
+  if (!hasMobileVariant.value) {
+    return base
+  }
+  const m = `ghm-${uid}`
+  const max = Math.max(1, Math.floor(props.mobileBreakpoint) - 1)
+  return (
+    `${base}.${m}{display:none}` +
+    `@media(max-width:${max}px){.${d}{display:none}.${m}{display:block}}`
+  )
+})
+
+// Ancho determinista (mismo valor en server y cliente): el getBBox tras
+// fonts.ready redefinía el viewBox y el svg "saltaba" al montar.
+function estimateWidth(lines) {
+  let maxLen = 0
+  for (const line of lines) maxLen = Math.max(maxLen, line.length)
+  return Math.ceil(maxLen * DESIGN_SIZE * 0.66)
+}
+
+const lineHeightUnits = computed(() => DESIGN_SIZE * props.lineHeightRatio)
+const paddingX = computed(() => DESIGN_SIZE * Math.max(0, props.paddingRatio))
+
+function vbHeightFor(lineCount) {
+  return Math.ceil(
+    DESIGN_SIZE + (lineCount - 1) * lineHeightUnits.value + DESIGN_SIZE * 0.24,
+  )
+}
+
+function vbWidthFor(lines) {
+  return Math.ceil(estimateWidth(lines) + paddingX.value * 2)
+}
+
+function viewBoxFor(v) {
+  return `0 0 ${vbWidthFor(v.lines)} ${vbHeightFor(v.lines.length)}`
+}
+
+function centerXFor(v) {
+  return Math.round(vbWidthFor(v.lines) / 2)
+}
+
+function sheenHeightFor(v) {
+  return Math.round(vbHeightFor(v.lines.length) * 0.46)
+}
+
+const baselineY = computed(() => Math.round(DESIGN_SIZE * 0.94))
+
+// Tamaño del svg responsive: alto en em (proporción del viewBox) + la clase
+// fontClass pone el font-size en el propio svg → el navegador aplica el
+// tamaño por breakpoint en el primer pintado, sin JS ni saltos.
+function styleFor(v) {
+  if (props.sizeMode === 'fit') {
+    return { width: '100%', height: 'auto' }
+  }
+  const vbH = vbHeightFor(v.lines.length)
+  if (props.sizeMode === 'fixed') {
+    const fs = parseStaticFontSize(props.fontSize) ?? DESIGN_SIZE
+    const h = +(fs * (vbH / DESIGN_SIZE)).toFixed(2)
+    const w = +(h * (vbWidthFor(v.lines) / vbH)).toFixed(2)
+    return { width: `${w}px`, height: `${h}px` }
+  }
+  const style = {
+    height: `calc(${(vbH / DESIGN_SIZE).toFixed(4)} * 1em)`,
+  }
+  if (!props.fontClass) {
+    style.fontSize =
+      typeof props.fontSize === 'number'
+        ? `${props.fontSize}px`
+        : String(props.fontSize)
+  }
+  return style
+}
 
 function parseStaticFontSize(value) {
   if (typeof value === 'number' && Number.isFinite(value)) {
@@ -152,6 +237,31 @@ function syncComputedFontSize() {
 
 const targetFontSizePx = computed(() => computedFontSizePx.value)
 
+const probeStyle = computed(() => {
+  if (props.fontClass) return null
+  if (typeof props.fontSize === 'string') {
+    return { fontSize: props.fontSize }
+  }
+  return null
+})
+
+const bevelRadius = computed(() => {
+  const raw = DESIGN_SIZE * props.bevelRatio
+  return +Math.min(6, Math.max(0.4, raw)).toFixed(2)
+})
+const bevelShift = computed(() => +(bevelRadius.value * 0.5).toFixed(2))
+const bevelBlur = computed(() =>
+  +(bevelRadius.value * 0.375 * props.bevelBlurFactor).toFixed(2),
+)
+
+// ------------------------------------------------------------------
+// Colores: los nombres de daisyUI (primary, secondary…) se emiten como
+// var(--color-…, fallback) en vez del nombre crudo. El server no puede
+// leer variables CSS: emitir stop-color="primary" pintaba NEGRO (color
+// inválido → valor por defecto de stop-color). Con var() el navegador
+// resuelve al primer pintado (el CSS va inline en el HTML) y además el
+// color sigue al tema sin re-render.
+// ------------------------------------------------------------------
 const DAISY_VAR_MAP = {
   primary: ['--color-primary', '--p'],
   'primary-content': ['--color-primary-content', '--pc'],
@@ -165,29 +275,18 @@ const DAISY_VAR_MAP = {
   error: ['--color-error', '--er'],
 }
 
-let colorProbeEl = null
-
-function ensureColorProbe() {
-  if (typeof document === 'undefined') return null
-  if (colorProbeEl && colorProbeEl.isConnected) return colorProbeEl
-  const el = document.createElement('span')
-  el.style.position = 'fixed'
-  el.style.pointerEvents = 'none'
-  el.style.opacity = '0'
-  el.style.visibility = 'hidden'
-  ;(rootRef.value || document.body).appendChild(el)
-  colorProbeEl = el
-  return el
-}
-
-function readCssVar(name) {
-  if (typeof document === 'undefined') return ''
-  const targets = [rootRef.value, document.documentElement].filter(Boolean)
-  for (const target of targets) {
-    const val = getComputedStyle(target).getPropertyValue(name).trim()
-    if (val) return val
-  }
-  return ''
+// Valores del tema light (app.css) por si la variable no está disponible
+const DAISY_FALLBACKS = {
+  primary: 'oklch(0.52 0.14 254)',
+  'primary-content': 'oklch(0.99 0.005 254)',
+  secondary: 'oklch(0.65 0.15 33)',
+  'secondary-content': 'oklch(0.99 0.02 33)',
+  accent: 'oklch(0.55 0.08 290)',
+  neutral: 'oklch(0.45 0.02 265)',
+  info: 'oklch(0.78 0.06 240)',
+  success: 'oklch(0.6 0.15 160)',
+  warning: 'oklch(0.68 0.13 75)',
+  error: 'oklch(0.55 0.18 30)',
 }
 
 function resolveColor(input) {
@@ -197,34 +296,17 @@ function resolveColor(input) {
 
   const candidates = DAISY_VAR_MAP[raw]
   if (candidates) {
-    for (const varName of candidates) {
-      const val = readCssVar(varName)
-      if (val) {
-        const normalized =
-          val.includes(' ') && !val.includes('(') ? `oklch(${val})` : val
-        return normalizeForSvg(normalized) || normalized
-      }
+    const fb = DAISY_FALLBACKS[raw] || '#808080'
+    let expr = `var(${candidates[candidates.length - 1]}, ${fb})`
+    for (let i = candidates.length - 2; i >= 0; i--) {
+      expr = `var(${candidates[i]}, ${expr})`
     }
+    return expr
   }
 
-  if (raw.startsWith('var(')) {
-    const match = raw.match(/var\(\s*(--[^,\s)]+)/)
-    if (match) {
-      const val = readCssVar(match[1])
-      if (val) return normalizeForSvg(val) || raw
-    }
-  }
-
-  return normalizeForSvg(raw) || raw
-}
-
-function normalizeForSvg(colorStr) {
-  const probe = ensureColorProbe()
-  if (!probe) return colorStr
-  probe.style.color = ''
-  probe.style.color = colorStr
-  const computed = getComputedStyle(probe).color
-  return computed && computed !== '' ? computed : colorStr
+  // hex, nombres CSS (orange, yellow…) y var(…): válidos tal cual, y
+  // distintos entre server/cliente solo si se normalizaban — no hacerlo.
+  return raw
 }
 
 const resolvedStops = computed(() => [
@@ -236,29 +318,6 @@ const resolvedBevelColor = computed(() => resolveColor(props.bevelColor))
 const resolvedSheenColor = computed(() => resolveColor(props.sheenColor))
 const resolvedShadowColor = computed(() => resolveColor(props.shadowColor))
 
-const contentWidth = ref(900)
-const paddingX = computed(() => DESIGN_SIZE * Math.max(0, props.paddingRatio))
-const viewBoxWidth = computed(() =>
-  Math.max(1, Math.ceil(contentWidth.value + paddingX.value * 2)),
-)
-const textBlockHeight = computed(
-  () => DESIGN_SIZE + (lineCount.value - 1) * lineHeight.value,
-)
-const viewBoxHeight = computed(() =>
-  Math.ceil(textBlockHeight.value + DESIGN_SIZE * 0.24),
-)
-const baselineY = computed(() => Math.round(DESIGN_SIZE * 0.94))
-const centerX = computed(() => viewBoxWidth.value / 2)
-const sheenHeight = computed(() => Math.round(viewBoxHeight.value * 0.46))
-
-const bevelRadius = computed(() => {
-  const raw = DESIGN_SIZE * props.bevelRatio
-  return +Math.min(6, Math.max(0.4, raw)).toFixed(2)
-})
-const bevelShift = computed(() => +(bevelRadius.value * 0.5).toFixed(2))
-const bevelBlur = computed(() =>
-  +(bevelRadius.value * 0.375 * props.bevelBlurFactor).toFixed(2),
-)
 const effectiveBevelOpacity = computed(() => {
   const px = targetFontSizePx.value
   if (px <= 0) return 0
@@ -310,72 +369,16 @@ const resolvedShadows = computed(() => {
     })
 })
 
-const aspectRatio = computed(() => viewBoxWidth.value / viewBoxHeight.value)
-
-const svgStyle = computed(() => {
-  if (props.sizeMode === 'fit') {
-    return { width: '100%', height: 'auto' }
-  }
-
-  const heightPx = Math.max(
-    1,
-    +(targetFontSizePx.value * (viewBoxHeight.value / DESIGN_SIZE)).toFixed(2),
-  )
-  const widthPx = Math.max(1, +(heightPx * aspectRatio.value).toFixed(2))
-
-  if (props.sizeMode === 'responsive') {
-    return {
-      width: `${widthPx}px`,
-      maxWidth: '100%',
-      height: 'auto',
-    }
-  }
-
-  return {
-    width: `${widthPx}px`,
-    height: `${heightPx}px`,
-    maxWidth: '100%',
-  }
-})
-
-const probeStyle = computed(() => {
-  if (props.fontClass) return null
-  if (typeof props.fontSize === 'string') {
-    return { fontSize: props.fontSize }
-  }
-  return null
-})
-
 let resizeObserver = null
 let themeObserver = null
 
 function onWindowResize() {
-  viewportWidth.value = window.innerWidth
   syncComputedFontSize()
-}
-
-async function measure() {
-  if (typeof document !== 'undefined' && 'fonts' in document) {
-    try {
-      await document.fonts.ready
-    } catch {
-      // Ignorar si falla en algún entorno
-    }
-  }
-  await nextTick()
-  syncComputedFontSize()
-  const el = measureTextRef.value
-  if (!el) return
-  const bbox = el.getBBox()
-  if (bbox.width > 0) {
-    contentWidth.value = Math.ceil(bbox.width)
-  }
 }
 
 onMounted(() => {
   themeTick.value++
-  viewportWidth.value = window.innerWidth
-  measure()
+  syncComputedFontSize()
 
   window.addEventListener('resize', onWindowResize, { passive: true })
 
@@ -408,16 +411,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onWindowResize)
   resizeObserver?.disconnect()
   themeObserver?.disconnect()
-  colorProbeEl?.remove()
-  colorProbeEl = null
 })
-
-watch(
-  () => [props.text, props.fontFamily, props.fontWeight],
-  () => measure(),
-)
-
-watch(activeLines, () => measure())
 
 watch(
   () => [props.fontSize, props.fontClass],
@@ -443,22 +437,30 @@ watch(
       :style="probeStyle"
     />
 
+    <!-- Elegición de líneas por CSS: el server emite ambas disposiciones
+         y el navegador elige en el primer pintado (sin salto1→2 líneas).
+         Ojo: un <style> literal se ignora en templates de cliente
+         (ignoreSideEffectTags) — por eso va como componente dinámico. -->
+    <component :is="'style'">{{ variantCss }}</component>
+
     <svg
-      ref="svgRef"
-      :viewBox="`0 0 ${viewBoxWidth} ${viewBoxHeight}`"
-      :style="svgStyle"
-      class="block overflow-visible select-none"
+      v-for="v in renderVariants"
+      :key="v.key"
+      :class="[v.key === 'd' ? `ghd-${uid}` : `ghm-${uid}`, 'overflow-visible select-none', sizeMode === 'responsive' ? fontClass : null]"
+      :style="styleFor(v)"
+      style="width: auto; max-width: 100%"
+      :viewBox="viewBoxFor(v)"
       role="img"
       :aria-label="text"
     >
       <defs>
-        <linearGradient :id="gradId" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient :id="gradId + '-' + v.key" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" :stop-color="resolvedStops[0]" />
           <stop offset="50%" :stop-color="resolvedStops[1]" />
           <stop offset="100%" :stop-color="resolvedStops[2]" />
         </linearGradient>
 
-        <linearGradient :id="sheenId" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient :id="sheenId + '-' + v.key" x1="0" y1="0" x2="0" y2="1">
           <stop
             offset="0%"
             :stop-color="resolvedSheenColor"
@@ -478,7 +480,7 @@ watch(
 
         <filter
           v-if="resolvedShadows.length"
-          :id="shadowId"
+          :id="shadowId + '-' + v.key"
           x="-30%"
           y="-35%"
           width="160%"
@@ -496,7 +498,7 @@ watch(
         </filter>
 
         <filter
-          :id="bevelId"
+          :id="bevelId + '-' + v.key"
           x="-5%"
           y="-5%"
           width="110%"
@@ -549,11 +551,14 @@ watch(
           </feMerge>
         </filter>
 
-        <mask :id="maskId">
-          <rect :width="viewBoxWidth" :height="viewBoxHeight" fill="black" />
+        <mask :id="maskId + '-' + v.key">
+          <rect
+            :width="vbWidthFor(v.lines)"
+            :height="vbHeightFor(v.lines.length)"
+            fill="black"
+          />
           <text
-            ref="measureTextRef"
-            :x="centerX"
+            :x="centerXFor(v)"
             :y="baselineY"
             text-anchor="middle"
             fill="white"
@@ -562,10 +567,10 @@ watch(
             :font-size="DESIGN_SIZE"
           >
             <tspan
-              v-for="(line, idx) in activeLines"
+              v-for="(line, idx) in v.lines"
               :key="`m-${idx}`"
-              :x="centerX"
-              :dy="idx === 0 ? 0 : lineHeight"
+              :x="centerXFor(v)"
+              :dy="idx === 0 ? 0 : lineHeightUnits"
             >
               {{ line }}
             </tspan>
@@ -573,22 +578,26 @@ watch(
         </mask>
       </defs>
 
-      <g :filter="resolvedShadows.length ? `url(#${shadowId})` : null">
+      <g
+        :filter="
+          resolvedShadows.length ? `url(#${shadowId}-${v.key})` : null
+        "
+      >
         <text
-          :x="centerX"
+          :x="centerXFor(v)"
           :y="baselineY"
           text-anchor="middle"
-          :fill="`url(#${gradId})`"
-          :filter="`url(#${bevelId})`"
+          :fill="`url(#${gradId}-${v.key})`"
+          :filter="`url(#${bevelId}-${v.key})`"
           :font-family="fontFamily"
           :font-weight="fontWeight"
           :font-size="DESIGN_SIZE"
         >
           <tspan
-            v-for="(line, idx) in activeLines"
+            v-for="(line, idx) in v.lines"
             :key="`t-${idx}`"
-            :x="centerX"
-            :dy="idx === 0 ? 0 : lineHeight"
+            :x="centerXFor(v)"
+            :dy="idx === 0 ? 0 : lineHeightUnits"
           >
             {{ line }}
           </tspan>
@@ -597,10 +606,10 @@ watch(
         <rect
           x="0"
           y="0"
-          :width="viewBoxWidth"
-          :height="sheenHeight"
-          :fill="`url(#${sheenId})`"
-          :mask="`url(#${maskId})`"
+          :width="vbWidthFor(v.lines)"
+          :height="sheenHeightFor(v)"
+          :fill="`url(#${sheenId}-${v.key})`"
+          :mask="`url(#${maskId}-${v.key})`"
           pointer-events="none"
         />
       </g>
