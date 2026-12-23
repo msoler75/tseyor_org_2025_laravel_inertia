@@ -54,8 +54,10 @@
 
         </PageWide>
 
-         <Section class="bg-base-300 mt-12 py-12">
+         <Section class="mt-12 py-12 bg-linear-to-br from-base-200 via-blue-50 dark:via-slate-900 to-base-300"
+         >
             <PageWide>
+                <Image src="/almacen/medios/paginas/destello.png" class="w-48 -translate-x-12"/>
                 <h2>Novedades</h2>
 
                 <GridAppear class="max-w-[100vw] gap-4
@@ -75,8 +77,9 @@
            </PageWide>
         </Section>
 
-        <Section class="mt-12 py-12">
+        <Section class="mt-2 py-12">
             <PageWide>
+                <Image src="/almacen/medios/paginas/destello.png" class="w-48 -translate-x-12"/>
                 <h2>Otros contenidos</h2>
 
                 <GridAppear class="mt-12 grid-cols-1 md:grid-cols-2 gap-4">
@@ -102,19 +105,23 @@
             </PageWide>
         </Section>
 
-        <Section class="bg-stone-800 mt-12 py-16">
+        <Section class="bg-slate-900 mt-12 py-16">
             <PageWide class="text-center">
 
-                <h3 class="font-monserrat leading-[1.05] text-[clamp(20px,3.3vw,66px)] font-extrabold  text-stone-200">Escucha nuestra Radio Tseyor</h3>
-                <p class="text-stone-400">
+                <h3 class="font-monserrat leading-[1.05] text-[clamp(20px,3.3vw,66px)] font-extrabold  text-slate-200">Escucha nuestra Radio Tseyor</h3>
+                <p class="text-slate-400">
                 Relájate y sintoniza nuestra radio 24/7 y escucha comunicados, entrevistas y talleres que nutren el espíritu
                 </p>
 
+                <Link class="mt-14 btn btn-lg rounded-full btn-primary" href="/radio">
+                    <Icon icon="ph:headphones-duotone"/>
+                    Escucha Radio Tseyor</Link>
+
                 <div class="flex justify-center">
-                    <Link class="btn btn-primary" href="/radio">Escucha Radio Tseyor</Link>
+                    <Image src="/almacen/medios/paginas/biblioteca/escucha_radio_tseyor.png"
+                    class="w-full h-full mx-auto lg:-translate-y-12 rounded-3xl pointer-events-none" loading="lazy" />
                 </div>
 
-                <Image src="/almacen/medios/paginas/biblioteca/escucha_radio_tseyor.png" class="mx-auto lg:-translate-y-12 rounded-3xl pointer-events-none" loading="lazy" />
 
             </PageWide>
         </Section>
