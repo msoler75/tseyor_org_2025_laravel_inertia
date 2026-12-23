@@ -48,7 +48,7 @@
             </div>
             <div class="w-full lg:w-2/3 shrink-0 text-left bg-base-100 px-4 py-12 sm:px-8 max-w-[60ch] mx-auto lg:mx-0 rounded-lg shadow-2xs">
                 <h1 class="text-center lg:text-left">{{ guia.nombre }}</h1>
-                <h3 class="text-center lg:text-left">{{ guia.descripcion }}</h3>
+                <p class="font-lora text-xl italic text-center lg:text-left">{{ guia.descripcion }}</p>
                 <p class="prose text-gray-600 my-5 text-right">
                     <span class="text-xs">
                         Última actualización:
@@ -62,16 +62,17 @@
                 >
                     <div
                         v-for="(seccion, index) of secciones"
+                        class="mt-12"
                         :key="index"
                         :name="seccion.titulo"
                     >
-                        <div
+                        <h2
                             v-if="seccion.titulo"
                             :class="`text-${seccion.level-2}xl font-bold mb-4`"
                         >
                             <span v-if="isHtml" v-html="seccion.titulo" />
                             <span v-else>{{ seccion.titulo }}</span>
-                        </div>
+                        </h2>
                         <Prose>
                             <div
                                 v-if="!isHtml"
@@ -84,7 +85,7 @@
                         </Prose>
                     </div>
 
-                    <div v-if="libros" name="Bibliografía">
+                    <div v-if="libros" name="Bibliografía" class="mt-12">
                         <h2 class="text-2xl font-bold mt-8 mb-4">Bibliografía</h2>
                         <Prose v-if="guia.bibliografia" class="mb-12">
                             <div v-html="bibliografiaHtml" />
@@ -94,8 +95,26 @@
                                 v-for="(libro, index) of libros"
                                 :key="index"
                                 :libro="libro"
-                                imageClass="w-[150px]"
+                                imageClass="w-[100px]"
                             />
+                        </div>
+                    </div>
+
+                    <div v-if="lugares && lugares.length" class="mt-12">
+                        <h2 class="text-2xl font-bold mt-8 mb-4">Lugares</h2>
+                        <div class="flex flex-wrap gap-4">
+                            <Link v-for="lugar of lugares" :key="lugar.id || lugar.slug"
+                                :href="route('lugar', lugar.slug)"
+                                class="group w-32 flex flex-col overflow-hidden rounded-2xl border border-base-300/70 bg-base-100 shadow-xs transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
+                                <div class="overflow-hidden bg-base-200 aspect-[4/3]">
+                                    <Image :src="lugar.imagen ? lugar.imagen + '?w=360' : ''" :alt="lugar.nombre"
+                                        loading="lazy"
+                                        class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                </div>
+                                <div class="p-3">
+                                    <div class="text-sm text-center font-bold leading-snug transition-colors group-hover:text-primary">{{ lugar.nombre }}</div>
+                                </div>
+                            </Link>
                         </div>
                     </div>
 
@@ -145,6 +164,10 @@ const props = defineProps({
     libros: {
         type: Array,
         required: false,
+    },
+    lugares: {
+        type: Array,
+        default: () => [],
     },
     siguiente: {
         type: [Object, null],

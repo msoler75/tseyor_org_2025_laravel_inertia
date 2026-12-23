@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Lugar;
+use App\Models\LugarImagen;
 use App\Traits\CrudContenido;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
@@ -21,13 +22,17 @@ use Backpack\ReviseOperation\ReviseOperation;
  */
 class LugarCrudController extends CrudController
 {
-    use CreateOperation;
+    use CreateOperation {
+        store as traitStore;
+    }
     use CrudContenido;
     use DeleteOperation;
     use ListOperation;
     use ReviseOperation;
     use ShowOperation;
-    use UpdateOperation;
+    use UpdateOperation {
+        update as traitUpdate;
+    }
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
@@ -121,6 +126,15 @@ class LugarCrudController extends CrudController
 
         CRUD::field('libros')->type('textarea')->hint('slug de libros, separados comas o saltos de linea. Ejemplo: los-guias-estelares, el-rayo-sincronizador, ...')->attributes(['rows' => 4]);
 
+        CRUD::field('guias')->type('textarea')->label('Guías estelares')->hint('slug de guías estelares, separados por comas o saltos de línea. Ejemplo: guia-de-los-maestros, ...')->attributes(['rows' => 4])->after('libros');
+
+        CRUD::field('lugar_imagenes')
+            ->type('lugar_imagenes')
+            ->label('Imágenes del lugar')
+            ->attributes(['folder' => $folder])
+            ->hint('Imágenes que se mostrarán como tarjetas en la ficha del lugar, con título y descripción opcionales.')
+            ->after('guias');
+
         CRUD::field('visibilidad')->type('visibilidad');
     }
 
@@ -141,5 +155,130 @@ class LugarCrudController extends CrudController
         $lugar = Lugar::find($id);
 
         return $lugar->visibilidad == 'P' ? redirect("/lugares/$id") : redirect("/lugares/$id?borrador");
+    }
+
+    /**
+     * Store a newly created resource in the database.
+     */
+    public function store()
+    {
+        $this->crud->setRequest($this->crud->validateRequest());
+
+        $req = $this->crud->getRequest();
+        $imagenes = $this->extractLugarImagenes($req);
+
+        $this->crud->unsetValidation(); // validation has already been run
+
+        $response = $this->traitStore();
+
+        if ($imagenes !== null && $this->crud->entry) {
+            $this->syncLugarImagenes($this->crud->entry, $imagenes);
+        }
+
+        return $response;
+    }
+
+    /**
+     * Update the specified resource in the database.
+     */
+    public function update()
+    {
+        $this->crud->setRequest($this->crud->validateRequest());
+
+        $req = $this->crud->getRequest();
+        $imagenes = $this->extractLugarImagenes($req);
+
+        $this->crud->unsetValidation();
+
+        $response = $this->traitUpdate();
+
+        if ($imagenes !== null && $this->crud->entry) {
+            $this->syncLugarImagenes($this->crud->entry, $imagenes);
+        }
+
+        return $response;
+    }
+
+    /**
+     * Extrae el JSON de imágenes del request y lo elimina para evitar mass assignment.
+     * Devuelve null si el campo no viene o si no es un JSON válido (para no borrar imágenes).
+     */
+    protected function extractLugarImagenes($req): ?array
+    {
+        if (! $req->exists('lugar_imagenes')) {
+            return null;
+        }
+
+        $raw = $req->input('lugar_imagenes');
+        $req->request->remove('lugar_imagenes');
+
+        if (is_string($raw)) {
+            $raw = json_decode($raw, true);
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                return null;
+            }
+        }
+
+        if (! is_array($raw)) {
+            return null;
+        }
+
+        return $raw;
+    }
+
+    /**
+     * Sincroniza las imágenes del lugar: actualiza existentes, crea nuevas y elimina las ausentes.
+     */
+    protected function syncLugarImagenes(Lugar $lugar, array $rows): void
+    {
+        $normalized = [];
+
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $imagen = isset($row['imagen']) ? trim((string) $row['imagen']) : '';
+            if ($imagen === '') {
+                continue;
+            }
+
+            $normalized[] = [
+                'id' => isset($row['id']) && is_numeric($row['id']) ? (int) $row['id'] : null,
+                'titulo' => isset($row['titulo']) && $row['titulo'] !== '' ? (string) $row['titulo'] : null,
+                'descripcion' => isset($row['descripcion']) && $row['descripcion'] !== '' ? (string) $row['descripcion'] : null,
+                'imagen' => $imagen,
+            ];
+        }
+
+        $existing = $lugar->imagenes()->get()->keyBy('id');
+        $keptIds = [];
+
+        foreach ($normalized as $index => $data) {
+            $orden = $index + 1;
+
+            if ($data['id'] && $existing->has($data['id'])) {
+                $imagen = $existing->get($data['id']);
+                $imagen->fill([
+                    'titulo' => $data['titulo'],
+                    'descripcion' => $data['descripcion'],
+                    'imagen' => $data['imagen'],
+                    'orden' => $orden,
+                ]);
+                $imagen->save();
+                $keptIds[] = $imagen->id;
+            } else {
+                $imagen = $lugar->imagenes()->create([
+                    'titulo' => $data['titulo'],
+                    'descripcion' => $data['descripcion'],
+                    'imagen' => $data['imagen'],
+                    'orden' => $orden,
+                ]);
+                $keptIds[] = $imagen->id;
+            }
+        }
+
+        LugarImagen::where('lugar_id', $lugar->id)->whereNotIn('id', $keptIds)->delete();
     }
 }

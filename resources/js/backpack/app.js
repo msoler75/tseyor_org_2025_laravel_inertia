@@ -16,6 +16,7 @@ import TipTapEditorFullField from "../Components/Backpack/TipTapEditorFullField.
 import TipTapEditorSimpleField from "../Components/Backpack/TipTapEditorSimpleField.vue";
 import ImageCoverField from "../Components/Backpack/ImageCoverField.vue";
 import EventoImagenesField from "../Components/Backpack/EventoImagenesField.vue";
+import LugarImagenesField from "../Components/Backpack/LugarImagenesField.vue";
 // import JSONEditorField from "../Components/Backpack/JSONEditorField.vue";
 import SelectField from "../Components/Backpack/SelectField.vue";
 import FechasEventoField from "../Components/Backpack/FechasEventoField.vue";
@@ -42,6 +43,7 @@ if (elem) {
     //.component("tinymcesimplefield", TinyMCESimpleField)
     .component("imagecoverfield", ImageCoverField)
     .component("eventoimagenesfield", EventoImagenesField)
+    .component("lugarimagenesfield", LugarImagenesField)
    // .component("jsoneditorfield", JSONEditorField)
     .component("selectfield", SelectField)
     .component("FechasEventoField", FechasEventoField)

@@ -50,6 +50,8 @@ class LugaresController extends Controller
             abort(404);
         }
 
+        $lugar->load('imagenes');
+
         $libros = [];
 
         // obtiene el campo 'libros' de $lugar, y separa por comas, y obtiene el slug
@@ -58,12 +60,20 @@ class LugaresController extends Controller
             $libros = Libro::whereIn('slug', $slugs)->get()->toArray();
         }
 
-        $lugares = Lugar::select(['nombre', 'slug'])->take(50)->get();
+        $siguiente = Lugar::select(['id', 'slug', 'nombre', 'imagen'])
+            ->publicado()
+            ->where('nombre', '>', $lugar->nombre)->orderBy('nombre', 'asc')->first();
+
+        $anterior = Lugar::select(['id', 'slug', 'nombre', 'imagen'])
+            ->publicado()
+            ->where('nombre', '<', $lugar->nombre)->orderBy('nombre', 'desc')->first();
 
         return Inertia::render('Lugares/Lugar', [
-            'lugares' => $lugares,
             'lugar' => $lugar,
             'libros' => $libros,
+            'guias' => $lugar->guias(),
+            'siguiente' => $siguiente,
+            'anterior' => $anterior,
         ])
             ->withViewData(SEO::from($lugar));
     }

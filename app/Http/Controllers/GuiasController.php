@@ -71,6 +71,7 @@ class GuiasController extends Controller
         return Inertia::render('Guias/Guia', [
             'guia' => $guia,
             'libros' => $libros,
+            'lugares' => $guia->lugares(),
             'siguiente' => $siguiente,
             'anterior' => $anterior,
         ])

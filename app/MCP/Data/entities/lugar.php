@@ -37,6 +37,7 @@ return [
             'imagen' => ['type' => 'string', 'description' => 'Ruta o URL de la imagen'],
             'texto' => ['type' => 'string', 'description' => 'Contenido en markdown'],
             'libros' => ['type' => 'string', 'description' => 'Libros asociados'],
+            'guias' => ['type' => 'string', 'description' => 'Guías estelares asociadas (slugs separados por comas)'],
             'relacionados' => ['type' => 'string', 'description' => 'Lugares relacionados'],
             'visibilidad' => ['type' => 'string', 'description' => '"P"=publicado, "B"=borrador'],
         ],
