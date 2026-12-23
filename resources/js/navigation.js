@@ -55,6 +55,13 @@ export default [
               description: "Consulta términos clave de la filosofía TSEYOR.",
               icon: "ph:text-a-underline-duotone",
             },
+             {
+              title: "Lugares",
+              route: "lugares",
+              description: "Enclaves, centros y espacios vinculados a TSEYOR y a la Confederación de Mundos Habitados.",
+              icon: "ph:map-pin-duotone",
+              mobileShow: true,
+            },
           ],
         },
       ],
@@ -77,11 +84,11 @@ export default [
               icon: "ph:flying-saucer-duotone",
               mobileShow: true,
             },
-            {
-              title: "Radio Tseyor",
-              route: "radio",
-              description: "Escucha la radio online de TSEYOR.",
-              icon: "ph:radio-duotone",
+             {
+              title: "Libros",
+              route: "libros",
+              description: "Libros y monografías sobre la filosofía TSEYOR.",
+              icon: "ph:book-bookmark-duotone",
               mobileShow: true,
             },
             {
@@ -89,13 +96,6 @@ export default [
               route: "audios",
               description: "Meditaciones, talleres, cuentos, canciones y materiales sonoros.",
               icon: "ph:music-notes-duotone",
-              mobileShow: true,
-            },
-            {
-              title: "Libros",
-              route: "libros",
-              description: "Libros y monografías sobre la filosofía TSEYOR.",
-              icon: "ph:book-bookmark-duotone",
               mobileShow: true,
             },
             {
@@ -115,6 +115,7 @@ export default [
               route: "biblioteca",
               description: "Libros, comunicados, audios y materiales de libre descarga.",
               icon: "ph:books-duotone",
+              // hidden: true
             },
             {
               title: "Psicografías",
@@ -133,6 +134,14 @@ export default [
               route: "galerias",
               description: "Fotografías, arte y memoria visual de la comunidad.",
               icon: "ph:image-duotone",
+              hidden: true
+            },
+             {
+              title: "Radio Tseyor",
+              route: "radio",
+              description: "Escucha la radio online de TSEYOR.",
+              icon: "ph:radio-duotone",
+              mobileShow: true,
             },
           ],
         },

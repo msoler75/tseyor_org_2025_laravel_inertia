@@ -40,7 +40,7 @@
                                 <div class="collapse-content px-0 bg-base-100/50" v-if="tab.hasItems">
                                     <template v-for="section, index of tab.submenu.sections" :key="index">
                                         <template v-for="group, index of section.groups" :key="index">
-                                        <component :is="item.disabled ? 'div' : (item.external ? 'a' : Link)"
+                                        <component  :is="item.disabled ? 'div' : (item.external ? 'a' : Link)"
                                             :target="item.target" :href="item.url"
                                             v-for="item of group.items" :key="item.url" @click="close"
                                             class="nav-item p-5 flex justify-start items-center space-x-6 w-full transition duration-200 hover:bg-base-300"
