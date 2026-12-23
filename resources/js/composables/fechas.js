@@ -1,12 +1,19 @@
 // Helpers de fecha en español: parseo, validación, futuro y formateo localizado
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
+import timezone from 'dayjs/plugin/timezone'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
 import localizedFormat from 'dayjs/plugin/localizedFormat'
 
 dayjs.extend(utc)
+dayjs.extend(timezone)
 dayjs.extend(customParseFormat)
 dayjs.extend(localizedFormat)
+
+// Zona horaria del sitio (config('app.timezone')). Las fechas y horas de los
+// eventos se guardan como hora local de Madrid sin zona horaria: deben
+// interpretarse en esta zona, no en la del navegador del visitante.
+const ZONA_HORARIA = 'Europe/Madrid'
 
 // aFecha: devuelve objeto Date si puede parsear, o null
 function aFecha(raw) {
@@ -28,9 +35,21 @@ function esValida(raw) {
 }
 
 function esFechaFutura(raw, referencia = new Date()) {
+  if (!raw) return false
+  const ref = dayjs(referencia)
+
+  // Fecha sin hora (YYYY-MM-DD): es futura si su día calendario en la zona
+  // del sitio es hoy o posterior (no depende del huso del navegador).
+  if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) {
+    const dia = parseFechaHoraSitio(raw.trim())
+    if (!dia || !dia.isValid()) return false
+    const hoy = ref.tz(ZONA_HORARIA).startOf('day')
+    return !dia.isBefore(hoy)
+  }
+
   const d = aFecha(raw)
   if (!d) return false
-  return dayjs(d).isAfter(dayjs(referencia)) || dayjs(d).isSame(dayjs(referencia))
+  return !dayjs(d).isBefore(ref)
 }
 
 const fechaFormatoEsp = function (fecha, options) {
@@ -51,28 +70,16 @@ function formatDateOnly(dateInput, addDays = 0) {
   return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}`;
 }
 
-// Formatea fecha+hora local como instancia UTC para Google Calendar: YYYYMMDDTHHMMSSZ
-// dateInput admite Date, string ISO o 'YYYY-MM-DD' / 'YYYY-MM-DD HH:MM:SS'.
-// timeInput puede ser 'HH:MM' o 'HH:MM:SS'. Si timeInput está vacío, intentará usar la hora presente en dateInput.
+// Formatea fecha+hora del sitio (Europe/Madrid) como instante UTC para Google
+// Calendar: YYYYMMDDTHHMMSSZ. dateInput admite Date, string ISO o 'YYYY-MM-DD'
+// / 'YYYY-MM-DD HH:MM:SS'. timeInput puede ser 'HH:MM' o 'HH:MM:SS'; si está
+// vacío, intenta usar la hora presente en dateInput.
 function formatDateTimeLocalToUTC(dateInput, timeInput) {
   if (!dateInput && !timeInput) return ''
 
-  // Construir un dayjs en zona local usando formatos conocidos
-  let d
-  if (timeInput) {
-    // Preferir parse con formato concreto
-    const combined = `${String(dateInput || '').trim()} ${String(timeInput || '').trim()}`.trim()
-    d = dayjs(combined, ['YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD HH:mm', 'YYYY-MM-DD[T]HH:mm:ss', dayjs.ISO_8601], true)
-  } else {
-    d = dayjs(String(dateInput || '').trim(), ['YYYY-MM-DD', 'YYYY-MM-DD HH:mm:ss', dayjs.ISO_8601], true)
-  }
+  const d = parseFechaHoraSitio(dateInput, timeInput)
+  if (!d || !d.isValid()) return ''
 
-  if (!d.isValid()) {
-    // fallback lax
-    d = timeInput ? dayjs(`${dateInput} ${timeInput}`) : dayjs(dateInput)
-  }
-
-  if (!d.isValid()) return ''
   // Convertir a UTC y formatear para Google Calendar
   return d.utc().format('YYYYMMDDTHHmmss') + 'Z'
 }
@@ -112,19 +119,9 @@ function buildGoogleCalendarDates(evento) {
       end = formatDateTimeLocalToUTC(evento.fecha_fin || evento.fecha_inicio, evento.hora_fin);
     } else {
       // No hay hora de fin: asumir 1 hora de duración a partir de fecha+hora_inicio
-      const parsed = parseLocalDateTime(evento.fecha_inicio, evento.hora_inicio);
-      if (parsed) {
-        end = dayjs(parsed).add(1, 'hour').utc().format('YYYYMMDDTHHmmss') + 'Z'
-      } else {
-        // Intentar fallback usando formatDateTimeLocalToUTC (si puede parsear)
-        const isoStart = formatDateTimeLocalToUTC(evento.fecha_inicio, evento.hora_inicio);
-        if (isoStart) {
-          const std = isoStart.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z');
-          const parsed2 = dayjs(std)
-          if (parsed2.isValid()) {
-            end = parsed2.add(1, 'hour').utc().format('YYYYMMDDTHHmmss') + 'Z'
-          }
-        }
+      const inicio = parseFechaHoraSitio(evento.fecha_inicio, evento.hora_inicio);
+      if (inicio && inicio.isValid()) {
+        end = inicio.add(1, 'hour').utc().format('YYYYMMDDTHHmmss') + 'Z'
       }
     }
   } else {
@@ -140,68 +137,92 @@ function buildGoogleCalendarDates(evento) {
   return { start, end };
 }
 
+// Parsea fecha (YYYY-MM-DD o ISO) + hora (HH:mm[:ss]) interpretándolas como hora
+// local de la zona del sitio (Europe/Madrid). Devuelve un dayjs o null.
+function parseFechaHoraSitio(fecha, hora = null) {
+  if (!fecha) return null
+
+  if (fecha instanceof Date || dayjs.isDayjs(fecha)) {
+    if (!hora) {
+      const d = dayjs(fecha)
+      return d.isValid() ? d : null
+    }
+    const base = dayjs(fecha).tz(ZONA_HORARIA).format('YYYY-MM-DD')
+    return parseFechaHoraSitio(base, hora)
+  }
+
+  const s = String(fecha).trim()
+  if (!s) return null
+
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})/)
+  if (!m) {
+    const lax = dayjs(s)
+    return lax.isValid() ? lax : null
+  }
+
+  const fechaSolo = m[1]
+
+  if (!hora) {
+    const conZona = /(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(s)
+    if (conZona) {
+      // ISO con zona explícita: ya es un instante absoluto
+      const abs = dayjs(s)
+      return abs.isValid() ? abs : null
+    }
+    // Fecha y hora sin zona ("YYYY-MM-DD HH:mm[:ss]" o "YYYY-MM-DDTHH:mm[:ss]"):
+    // son hora local del sitio
+    const sinZona = s.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?$/)
+    if (sinZona) {
+      return parseFechaHoraSitio(sinZona[1], sinZona[2])
+    }
+    if (s.length > 10) {
+      const abs = dayjs(s)
+      return abs.isValid() ? abs : null
+    }
+    const d = dayjs.tz(fechaSolo, 'YYYY-MM-DD', ZONA_HORARIA)
+    return d.isValid() ? d : null
+  }
+
+  const h = String(hora).trim()
+  const formato = /^\d{1,2}:\d{2}:\d{2}$/.test(h) ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD HH:mm'
+  const d = dayjs.tz(`${fechaSolo} ${h}`, formato, ZONA_HORARIA)
+  return d.isValid() ? d : null
+}
+
 // Determina si un evento está actualmente en curso.
-// Considera fecha_inicio, fecha_fin, hora_inicio y aplica un margen de seguridad.
-// Para eventos sin fecha_fin, asume hora_fin = hora_inicio + 2 horas.
-// Para eventos con fecha_fin, asume hora_fin = '22:00'.
-// Para eventos sin hora_inicio, asume duración de 2 horas (todo el día si no hay hora).
-// margenHoras: margen de seguridad en horas (default 2) para compensar cambios de horario/husos horarios
+// Considera fecha_inicio, fecha_fin y hora_inicio, y aplica un margen de seguridad.
+// Las fechas/horas del evento se interpretan en la zona del sitio (Europe/Madrid),
+// nunca en la del navegador del visitante.
+// Para eventos sin fecha_fin, asume duración de 2 horas desde la hora_inicio.
+// Para eventos con fecha_fin, el último día termina a las '22:00'.
+// Para eventos sin hora_inicio, dura todo el día.
+// margenHoras: margen de seguridad en horas (default 2) antes del inicio y tras el fin
 function esEventoEnCurso(fechaInicio, horaInicio = null, fechaFin = null, margenHoras = 2) {
   if (!fechaInicio) return false
 
   const ahora = dayjs()
-  let duracionHoras = 2; // Duración por defecto en horas si no hay hora_inicio
+  const duracionHoras = 2
 
-  // Calcular hora_fin según reglas
-  let horaFin = null;
-  if (!fechaFin) {
-    // No hay fecha_fin, hora_fin = hora_inicio + 2 horas
-    if (horaInicio) {
-      const inicio = dayjs(horaInicio, 'HH:mm');
-      horaFin = inicio.add(duracionHoras, 'hour').format('HH:mm');
-    }
-  } else {
-    // Hay fecha_fin, hora_fin = '22:00'
-    horaFin = '22:00';
-  }
-
-  // Parsear fecha/hora de inicio
-  const inicio = parseLocalDateTime(fechaInicio, horaInicio)
+  const inicio = parseFechaHoraSitio(fechaInicio, horaInicio)
   if (!inicio) return false
 
-  // Aplicar margen de inicio (restar margenHoras)
-  const inicioConMargen = dayjs(inicio).subtract(margenHoras, 'hour')
-
   // Si aún no ha comenzado (incluso con margen), no está en curso
-  if (ahora.isBefore(inicioConMargen)) return false
+  if (ahora.isBefore(inicio.subtract(margenHoras, 'hour'))) return false
 
-  // Parsear fecha/hora de fin
-  const fechaFinReal = fechaFin || fechaInicio
-  const fin = parseLocalDateTime(fechaFinReal, horaFin)
-
-  // Si no hay hora de fin pero sí hay fecha de fin diferente, asumimos que dura todo el día
-  // hasta el final de fecha_fin
-  let finConMargen
-  if (!fin && fechaFin && fechaFin !== fechaInicio) {
-    // Evento multi-día sin hora específica: fin del día fecha_fin
-    finConMargen = dayjs(fechaFinReal).endOf('day').add(margenHoras, 'hour')
-  } else if (fin) {
-    // Aplicar margen de fin (sumar margenHoras)
-    finConMargen = dayjs(fin).add(margenHoras, 'hour')
+  let fin
+  if (fechaFin) {
+    fin = parseFechaHoraSitio(fechaFin, '22:00')
+  } else if (horaInicio) {
+    // add() soporta el cruce de medianoche (p. ej. 23:00 -> 01:00 del día siguiente)
+    fin = inicio.add(duracionHoras, 'hour')
   } else {
-    // Evento de un solo momento/día: si tiene hora_inicio, asumimos 2 horas de duración
-    // si no tiene hora, asumimos todo el día
-    if (horaInicio) {
-      finConMargen = dayjs(inicio).add(duracionHoras + margenHoras, 'hour')
-    } else {
-      finConMargen = dayjs(fechaInicio).endOf('day').add(margenHoras, 'hour')
-    }
+    // Evento de todo el día
+    fin = inicio.endOf('day')
   }
 
   // Si ya pasó el fin (incluso con margen), no está en curso
-  if (ahora.isAfter(finConMargen)) return false
+  if (fin && fin.isValid() && ahora.isAfter(fin.add(margenHoras, 'hour'))) return false
 
-  // Está en curso: ya comenzó y aún no terminó
   return true
 }
 

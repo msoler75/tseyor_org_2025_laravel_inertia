@@ -40,7 +40,7 @@ Lista de tareas pendientes. Revisada contra el código el 07/10/2026: se elimina
 ## 🟡 P3 — Funcionalidades pendientes
 
 ### Eventos
-- [ ] Corregir eventos en curso (ver eventos_en_curso.md)
+- [x] Corregir eventos en curso (ver eventos_en_curso.md): `esEventoEnCurso` y `esFechaFutura` ahora interpretan las fechas de eventos en `Europe/Madrid` (dayjs timezone), corrigen el cruce de medianoche y los eventos de todo el día; `CardEvent` usa `dateEnd` (antes `fechaFin`, prop inexistente); tests en `resources/js/composables/fechas.test.js`
 
 
 ### Equipos

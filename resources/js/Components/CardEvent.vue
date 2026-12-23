@@ -55,7 +55,7 @@ const fechaFormateada = computed(() => {
 
 // Determina si el evento está actualmente en curso
 const enCurso = computed(() =>
-	esEventoEnCurso(props.dateStart, props.timeStart, props.fechaFin)
+	esEventoEnCurso(props.dateStart, props.timeStart, props.dateEnd)
 )
 
 const futuro = computed(() => {
