@@ -1,7 +1,7 @@
 <template>
     <!-- App layout -->
      <TransitionFade>
-     <div v-if="ui.tools.mostrarTools" class="bottom-toolbar text-4xl fixed right-7 z-40 flex flex-col justify-center items-center gap-2"
+     <div v-if="ui.tools.mostrarTools" class="bottom-toolbar text-white text-4xl fixed right-7 z-40 flex flex-col justify-center items-center gap-2 mix-blend-exclusion"
       :class="
       [
           ui.folderExplorer.seleccionando
@@ -13,17 +13,18 @@
                 : 'bottom-14'
         ]">
 
+        <!-- Icono de búsqueda -->
+        <Icon v-if="ui.tools.hayContenido"
+            icon="ph:magnifying-glass-duotone"
+            @click="ui.tools.toggleSearch()"
+        />
+
         <!-- icono de scroll to top -->
         <Icon
             icon="ph:arrow-circle-up-duotone"
             @click="nav.scrollToTopSmart('smooth')"
         />
 
-        <!-- Icono de búsqueda -->
-        <Icon v-if="ui.tools.hayContenido"
-            icon="ph:magnifying-glass-duotone"
-            @click="ui.tools.toggleSearch()"
-        />
 
      </div>
      </TransitionFade>

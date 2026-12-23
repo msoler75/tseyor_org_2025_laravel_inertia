@@ -1,6 +1,6 @@
 <template>
 	<!-- Reusa CardContent internamente para conservar apariencia y props comunes -->
-	<CardContent :title="title" :image="image" :href="href" :description="description" :date="date" :draft="draft">
+	<CardContent :title="title" :image="image" :href="href" :description="description" :date="date" :draft="draft" image-class="h-64">
 		<template #default>
 
 
