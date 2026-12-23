@@ -37,10 +37,18 @@ class GenerarLqipLibros extends Command
 
             try {
                 $libro->generarLqip();
+
+                if (empty($libro->imagen_lqip)) {
+                    $this->warn(" - libro #{$libro->id}: imagen no encontrada — {$libro->titulo}");
+                    $skipped++;
+
+                    continue;
+                }
+
                 $libro->timestamps = false;
                 $libro->saveQuietly();
 
-                $size = round(strlen(str_replace('data:image/jpeg;base64,', '', $libro->imagen_lqip ?? '')) / 1024, 1);
+                $size = round(strlen(str_replace('data:image/jpeg;base64,', '', $libro->imagen_lqip)) / 1024, 1);
                 $this->line(" <info>✓</info> libro #{$libro->id}: {$size}KB — {$libro->titulo}");
                 $count++;
             } catch (\Throwable $e) {

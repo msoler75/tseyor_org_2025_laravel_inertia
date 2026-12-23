@@ -73,6 +73,13 @@ class Libro extends ContenidoBaseModel
      */
     public function afterSave()
     {
+        // Genera el LQIP si falta (portadas ya existentes o editadas sin mover desde temp)
+        if ($this->imagen && empty($this->imagen_lqip)) {
+            $this->generarLqip();
+            if ($this->imagen_lqip) {
+                $this->saveQuietly();
+            }
+        }
 
         if (! $this->pdf) {
             return;
