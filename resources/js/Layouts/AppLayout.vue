@@ -9,7 +9,7 @@
         </ClientOnly>
 
         <ClientOnly>
-            <AudioVideoPlayer v-if="$page.component !== 'Portada'" />
+            <AudioVideoPlayer v-if="$page.component !== 'Portada' || !player.globalPlayerHidden" />
         </ClientOnly>
 
         <Announcement

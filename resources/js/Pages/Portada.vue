@@ -621,8 +621,8 @@
         </div>
 
         <div class="relative flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-            <div class="max-w-lg ml-auto">
-                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
+            <div class="w-full lg:max-w-lg ml-auto">
+                <div ref="meditacionPanel" class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
                     <div class="flex items-center gap-2 mb-4">
                         <span class="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span class="text-xs font-bold tracking-wider uppercase text-white/70">Meditación diaria</span>
@@ -653,7 +653,7 @@
                             </div>
 
                             <div class="overflow-hidden relative" style="mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);">
-                                <p class="text-sm font-semibold text-white whitespace-nowrap animate-marquee">
+                                <p class="text-sm font-semibold text-white whitespace-nowrap animate-marquee max-w-[90vw]">
                                     <span>{{ meditacionActual?.titulo }}</span>
                                     <span class="inline-block mx-8 opacity-0">|</span>
                                     <span>{{ meditacionActual?.titulo }}</span>
@@ -848,7 +848,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import Suscribe from "@/Components/Suscribe.vue"
 import MapaInteractivo from "@/Components/MapaInteractivo.vue"
 import usePlayer from '@/Stores/player.js'
@@ -973,6 +973,18 @@ const esMeditacionActiva = computed(() => {
     return player.music.src === meditacionUrl.value
 })
 
+// Oculta el reproductor global mientras el panel de la meditación diaria
+// (con sus propios controles) está visible en pantalla; lo muestra al alejarse.
+const meditacionPanel = ref(null)
+const meditacionPanelVisible = ref(false)
+let meditacionObserver = null
+
+function actualizarReproductorGlobal() {
+    player.globalPlayerHidden = meditacionPanelVisible.value && esMeditacionActiva.value
+}
+
+watch([meditacionPanelVisible, esMeditacionActiva], actualizarReproductorGlobal)
+
 function toggleMeditacion() {
     if (!meditacionActual.value || !meditacionUrl.value) return
     if (esMeditacionActiva.value) {
@@ -1024,6 +1036,20 @@ const estiloFondo = (url) =>
 
 onMounted(() => {
     fondoA.value = urlFondoHero()
+
+    if ('IntersectionObserver' in window && meditacionPanel.value) {
+        meditacionObserver = new IntersectionObserver((entries) => {
+            meditacionPanelVisible.value = entries[0]?.isIntersecting ?? false
+            actualizarReproductorGlobal()
+        })
+        meditacionObserver.observe(meditacionPanel.value)
+    }
+})
+
+onBeforeUnmount(() => {
+    meditacionObserver?.disconnect()
+    meditacionObserver = null
+    player.globalPlayerHidden = false
 })
 
 </script>

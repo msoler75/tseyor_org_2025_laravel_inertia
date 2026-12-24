@@ -15,6 +15,8 @@ export const usePlayerStore = defineStore('player', {
     radioMode: false,
     audioClosed: true,
     videoClosed: true,
+    // Oculta el reproductor global cuando la página muestra controles propios visibles
+    globalPlayerHidden: false,
     mini: true,
     expanded: false,
     autoplay: true,
